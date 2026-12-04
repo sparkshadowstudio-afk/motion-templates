@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-spotlight-sweep-moves--slide-spotlight-pan",
+  "revision": 0,
+  "rootInstanceId": "c502e805-837e-432d-a1d8-ff9795728a00",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.4
+  },
+  "instances": {
+    "c502e805-837e-432d-a1d8-ff9795728a00": {
+      "componentId": "sc-spotlight-sweep-moves--slide-spotlight-pan",
+      "values": {
+        "accent": "#3c3c3a"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

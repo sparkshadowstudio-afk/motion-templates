@@ -1,0 +1,42 @@
+{
+  "index": 136,
+  "slug": "shotcraft-ui-strip-away-outro-ui-strip-away-outro-3e483b",
+  "id": "shotcraft:ui-strip-away-outro:ui-strip-away-outro",
+  "title_zh": "减法收尾",
+  "category_zh": "04-片头片尾与品牌",
+  "category_slug": "04-intro-outro-brand",
+  "description": "减法式收尾——点击 Publish 后整个编辑器 UI 从外围到中心层层错峰蒸发，黑场上只剩那颗按钮滑到屏心放大，按钮再淡出交棒字标定版",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.8,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "27f6be19b0b5029766db50eb4a78bad3d434a56d8342a8e30a152a10bc9d33a2",
+  "vmgRelPath": "04-片头片尾与品牌/减法收尾--3e483b3f/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · LAYERS；文案 2 · Frame；文案 3 · X；文案 4 · Y；文案 5 · W；文案 6 · H；文案 7 · Layout；文案 8 · Gap；文案 9 · Pad；文案 10 · Fill",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\136_04_shotcraft-ui-strip-away-outro-ui-strip-away-outro-3e483b.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\04-intro-outro-brand\\shotcraft-ui-strip-away-outro-ui-strip-away-outro-3e483b\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\04-intro-outro-brand\\shotcraft-ui-strip-away-outro-ui-strip-away-outro-3e483b\\hyperframes"
+}

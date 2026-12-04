@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-impact-feedback--anime-impact",
+  "title": "冲击反馈 · anime-impact 打击帧",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "accent": "主画面配色"
+  },
+  "values": {
+    "accent": "#0d0e12"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "compositionId": "sc-gradient-transition--gradient-transition",
+  "title": "渐变参数变奏",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Bend light.",
+    "copy2": "文案 2 · Focus it.",
+    "copy3": "文案 3 · Introducing"
+  },
+  "values": {
+    "copy1": "Bend light.",
+    "copy2": "Focus it.",
+    "copy3": "Introducing"
+  }
+}

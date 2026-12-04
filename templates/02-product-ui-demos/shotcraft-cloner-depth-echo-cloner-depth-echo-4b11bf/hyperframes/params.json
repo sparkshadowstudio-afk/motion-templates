@@ -1,0 +1,20 @@
+{
+  "compositionId": "sc-cloner-depth-echo--cloner-depth-echo",
+  "title": "克隆纵深回响",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.6,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · launch-film",
+    "copy2": "文案 2 · fps",
+    "copy3": "文案 3 · 1080p"
+  },
+  "values": {
+    "copy1": "launch-film",
+    "copy2": "fps",
+    "copy3": "1080p"
+  }
+}

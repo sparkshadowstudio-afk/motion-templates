@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-tension-camera-moves--bullet-time-freeze-orbit",
+  "revision": 0,
+  "rootInstanceId": "863c3a23-44dc-4d94-9e8a-4d63776fbe04",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.666666666666667
+  },
+  "instances": {
+    "863c3a23-44dc-4d94-9e8a-4d63776fbe04": {
+      "componentId": "sc-tension-camera-moves--bullet-time-freeze-orbit",
+      "values": {
+        "copy1": "Render farm · promo",
+        "copy2": "Frames rendered",
+        "copy3": "k"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

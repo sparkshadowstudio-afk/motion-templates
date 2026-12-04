@@ -1,0 +1,22 @@
+{
+  "compositionId": "sc-terminal-3d--terminal-3d",
+  "title": "终端空间飞行",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.2,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · — zsh",
+    "copy2": "文案 2 · shots",
+    "copy3": "文案 3 · READY",
+    "copy4": "文案 4 · launch-film.mp4"
+  },
+  "values": {
+    "copy1": "— zsh",
+    "copy2": "shots",
+    "copy3": "READY",
+    "copy4": "launch-film.mp4"
+  }
+}

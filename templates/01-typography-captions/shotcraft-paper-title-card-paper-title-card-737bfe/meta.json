@@ -1,0 +1,40 @@
+{
+  "index": 92,
+  "slug": "shotcraft-paper-title-card-paper-title-card-737bfe",
+  "id": "shotcraft:paper-title-card:paper-title-card",
+  "title_zh": "纸张标题卡",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "一句话逐词压印上纸、一个词标强调色斜体、短划线收束",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 1.833,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "a4f855be031144757124f3900435f0a7fc97289d8a360972fac3ae4fcb0081ed",
+  "vmgRelPath": "01-文字与字幕/纸张标题卡--737bfe4c/工程.vmg",
+  "paramCount": 8,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8"
+  ],
+  "editScope": "文案 1 · Direct；文案 2 · the；文案 3 · film.；文案 4 · Let；文案 5 · the；文案 6 · agent；文案 7 · shoot；文案 8 · it.",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\092_01_shotcraft-paper-title-card-paper-title-card-737bfe.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-paper-title-card-paper-title-card-737bfe\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-paper-title-card-paper-title-card-737bfe\\hyperframes"
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-transition-hidden-cut--light-leak-burn",
+  "revision": 0,
+  "rootInstanceId": "89f6af28-7271-410b-8d63-0a90edd6b252",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.333333333333333
+  },
+  "instances": {
+    "89f6af28-7271-410b-8d63-0a90edd6b252": {
+      "componentId": "sc-transition-hidden-cut--light-leak-burn",
+      "values": {
+        "accent": "#080a12"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

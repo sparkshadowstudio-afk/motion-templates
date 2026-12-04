@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-type-assembly-moves--drift-assembly",
+  "revision": 0,
+  "rootInstanceId": "92e3168b-df99-456e-a662-d1b30b9f9ff0",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "92e3168b-df99-456e-a662-d1b30b9f9ff0": {
+      "componentId": "sc-type-assembly-moves--drift-assembly",
+      "values": {
+        "accent": "#5b63d3"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

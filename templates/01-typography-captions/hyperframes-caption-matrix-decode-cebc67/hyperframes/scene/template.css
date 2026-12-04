@@ -1,0 +1,73 @@
+
+      .template-scene *,
+      .template-scene *::before,
+      .template-scene *::after {
+        box-sizing: border-box;
+      }
+      .template-scene {
+        width: 1920px;
+        height: 1080px;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+      #matrix-decode {
+        pointer-events: none;
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+      .sc-overlay {
+        position: absolute;
+        inset: 0;
+        background: transparent;
+        z-index: 1;
+        pointer-events: none;
+      }
+      #sc-container {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+      }
+      .sc-group {
+        position: absolute;
+        bottom: 120px;
+        left: 0;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 24px;
+        padding: 0 80px;
+        opacity: 0;
+        visibility: hidden;
+      }
+      .sc-word-wrap {
+        font-family: "Space Grotesk", var(--cjk-font), sans-serif;
+        font-weight: 700;
+        font-size: 96px;
+        color: #00ff41;
+        display: inline-block;
+        letter-spacing: 0.04em;
+        line-height: 1;
+        position: relative;
+      }
+      .sc-real {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .sc-scr0,
+      .sc-scr1 {
+        position: absolute;
+        left: 0;
+        top: 0;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+      }
+    
+.template-scene{background:#000;}

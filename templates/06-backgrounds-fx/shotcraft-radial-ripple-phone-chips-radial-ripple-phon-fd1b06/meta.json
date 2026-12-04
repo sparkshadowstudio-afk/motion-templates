@@ -1,0 +1,42 @@
+{
+  "index": 99,
+  "slug": "shotcraft-radial-ripple-phone-chips-radial-ripple-phon-fd1b06",
+  "id": "shotcraft:radial-ripple-phone-chips:radial-ripple-phone-chips",
+  "title_zh": "同心波纹手机",
+  "category_zh": "06-背景与特效",
+  "category_slug": "06-backgrounds-fx",
+  "description": "暖沙底四层同心圆错相呼吸如水波，中央手机 mockup 屏内 feed 自动缓滚，两侧白色 chip 先后 spring pop 入场并悬浮",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.6,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "6c82674ac16909504e3d7d3fa708a4df57a270c482df98a5dac4d23d0d0cd999",
+  "vmgRelPath": "06-背景与特效/同心波纹手机--fd1b0638/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Graze face tour；文案 2 · Riso print hit；文案 3 · Text as mask；文案 4 · Timeline travel；文案 5 · Grain dissolve；文案 6 · Cursor flyover；文案 7 · Logo sting；文案 8 · Exploded view；文案 9 · Today · 3 new shots；文案 10 · Shot library",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\099_06_shotcraft-radial-ripple-phone-chips-radial-ripple-phon-fd1b06.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-radial-ripple-phone-chips-radial-ripple-phon-fd1b06\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-radial-ripple-phone-chips-radial-ripple-phon-fd1b06\\hyperframes"
+}

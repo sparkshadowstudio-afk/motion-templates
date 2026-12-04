@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "sc-hashtag-to-pill-materialize--hashtag-to-pill-materialize",
+  "revision": 0,
+  "rootInstanceId": "dd92a082-0ecf-4b59-b16b-5173183a734a",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4
+  },
+  "instances": {
+    "dd92a082-0ecf-4b59-b16b-5173183a734a": {
+      "componentId": "sc-hashtag-to-pill-materialize--hashtag-to-pill-materialize",
+      "values": {
+        "copy1": "shots",
+        "copy2": "Notes",
+        "copy3": "Shots",
+        "copy4": "Edited just now",
+        "copy5": "My favorite shots",
+        "copy6": "A few camera moves I keep stealing from",
+        "copy7": "video-shotcraft: the crash zoom, the orbit,",
+        "copy8": "the whip pan. Welcome. Bring popcorn."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

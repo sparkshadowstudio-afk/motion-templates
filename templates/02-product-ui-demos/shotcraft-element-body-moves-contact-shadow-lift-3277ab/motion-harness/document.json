@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "compositionId": "sc-element-body-moves--contact-shadow-lift",
+  "revision": 0,
+  "rootInstanceId": "fca2748d-b99f-408e-9a3c-ff48e50500f9",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "fca2748d-b99f-408e-9a3c-ff48e50500f9": {
+      "componentId": "sc-element-body-moves--contact-shadow-lift",
+      "values": {
+        "copy1": "SHOT RECIPES · LAUNCH FILM",
+        "copy2": "Pick your shot."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

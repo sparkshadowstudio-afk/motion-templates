@@ -1,0 +1,10 @@
+import {defineComposition,defineComponent,field,ControlPanel,ControlGroup,defineFont,useFont,useAsset} from '@motionharness/sdk';
+import chinese from '../assets/NotoSansSC.ttf';
+import {Scene} from './Terminal';
+const KEYS=["title", "command", "prompt", "typeDuration", "output1", "output2", "output3", "output4", "output5", "output6", "output7", "output8", "output9"] as const;
+const component=defineComponent({id:"code-snippet-apple-terminal-homebrew",parameters:{title:field.text({"label": "窗口标题", "default": "bash — 80×24"}),command:field.text({"label": "演示命令（仅显示文字）", "default": "brew outdated"}),prompt:field.text({"label": "命令提示符", "default": "user@Mac ~ % "}),typeDuration:field.number({"label": "打字时长（秒；输出拍点固定）", "default": 1.5, "min": 0.4, "max": 1.6, "step": 0.1}),output1:field.text({"label": "输出第1行", "default": "Last login: Mon Jun 2 09:14:22 on ttys005"}),output2:field.text({"label": "输出第2行", "default": "==> Updating Homebrew..."}),output3:field.text({"label": "输出第3行", "default": "Already up-to-date."}),output4:field.text({"label": "输出第4行", "default": "==> Outdated formulae"}),output5:field.text({"label": "输出第5行", "default": "node 20.11.0 -> 22.3.0"}),output6:field.text({"label": "输出第6行", "default": "python 3.11.6 -> 3.12.4"}),output7:field.text({"label": "输出第7行", "default": "git 2.43.0 -> 2.45.2"}),output8:field.text({"label": "输出第8行", "default": "ffmpeg 6.1.1 -> 7.0.0"}),output9:field.text({"label": "输出第9行", "default": "==> Run `brew upgrade` to update 4 formulae."})},
+controls:{main:{label:'模板快捷参数',placement:'standard',parameters:KEYS,
+ component({instanceId,renderField}){return <ControlPanel><ControlGroup label="内容与节奏" defaultOpen>
+ {KEYS.map(name=><div key={name}>{renderField({$instance:instanceId},name)}</div>)}
+ </ControlGroup></ControlPanel>}}},component(p){const cjk=useFont(chinese);const font='';return <Scene values={{...p,font,cjk}}/>;}});
+export default defineComposition({id:"code-snippet-apple-terminal-homebrew-pro",component,width:1920,height:1080,fps:30,duration:12.0});

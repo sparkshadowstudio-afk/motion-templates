@@ -1,0 +1,169 @@
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        background: #000;
+      }
+      #ssc-root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", var(--cjk-font), sans-serif;
+      }
+      #ssc-scene {
+        position: absolute;
+        inset: 0;
+      }
+
+      /* ---------------- fullscreen grounds ---------------- */
+      /* the ground behind the sheet is the current slide blown up and blurred,
+         exactly as the source footage was */
+      .ssc-bg {
+        position: absolute;
+        left: -80px;
+        top: -80px;
+        width: 1240px;
+        height: 2080px;
+        object-fit: cover;
+        filter: blur(46px) saturate(1.1) brightness(0.88);
+      }
+
+      /* ---------------- the share sheet ---------------- */
+      /* geometry measured from the reference: 668x974 card at (206,473),
+         spring entry sampled frame-by-frame (spec provenance: measured) */
+      #ssc-card {
+        position: absolute;
+        left: 206px;
+        top: 473px;
+        width: 668px;
+        height: 974px;
+        background: #f9f9f9;
+        border-radius: 34px;
+        box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+        opacity: 0;
+      }
+      #ssc-cardclipper {
+        position: absolute;
+        inset: 0;
+        border-radius: 34px;
+        overflow: hidden;
+      }
+      #ssc-title {
+        position: absolute;
+        top: 49px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-size: 44px;
+        font-weight: 600;
+        color: #101010;
+        line-height: 44px;
+        letter-spacing: 0.2px;
+      }
+      #ssc-subtitle {
+        position: absolute;
+        top: 117px;
+        left: 0;
+        width: 100%;
+        text-align: center;
+        font-size: 29px;
+        font-weight: 400;
+        color: #313131;
+        line-height: 29px;
+      }
+      #ssc-subtitle b {
+        font-weight: 700;
+      }
+      #ssc-imagebox {
+        position: absolute;
+        left: 43px;
+        top: 191px;
+        width: 582px;
+        height: 632px;
+        border-radius: 24px;
+        overflow: hidden;
+      }
+      .ssc-slide {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 582px;
+        height: 476px;
+        object-fit: cover;
+      }
+      /* the brand strip riding the bottom of the preview, as the reference had */
+      #ssc-strip {
+        position: absolute;
+        left: 0;
+        top: 476px;
+        width: 582px;
+        height: 156px;
+        background: #f2ecdf;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 14px;
+      }
+      #ssc-strip img {
+        height: 38px;
+        display: block;
+      }
+      #ssc-strip-text {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: 2.4px;
+        color: #4a4438;
+        text-transform: uppercase;
+      }
+      #ssc-hdivider {
+        position: absolute;
+        left: 0;
+        top: 859px;
+        width: 100%;
+        height: 1.5px;
+        background: #dfdfdf;
+      }
+      #ssc-vdivider {
+        position: absolute;
+        left: 333px;
+        top: 861px;
+        width: 1.5px;
+        bottom: 0;
+        background: #dfdfdf;
+      }
+      #ssc-presscell {
+        position: absolute;
+        left: 335px;
+        top: 861px;
+        right: 0;
+        bottom: 0;
+        background: #e9e9e9;
+        border-radius: 0 0 34px 0;
+        opacity: 0;
+      }
+      .ssc-btn {
+        position: absolute;
+        top: 861px;
+        bottom: 0;
+        display: grid;
+        place-items: center;
+        font-size: 34px;
+      }
+      #ssc-decline {
+        left: 0;
+        width: 333px;
+        color: #6f6f73;
+        font-weight: 400;
+      }
+      #ssc-accept {
+        left: 335px;
+        right: 0;
+        color: var(--hf-ui-accent, #087a57);
+        font-weight: 600;
+      }
+    

@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-brand-ink-open--brand-ink-open",
+  "title": "品牌墨印开场",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.466666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "accent": "主画面配色"
+  },
+  "values": {
+    "accent": "#faf7f2"
+  }
+}

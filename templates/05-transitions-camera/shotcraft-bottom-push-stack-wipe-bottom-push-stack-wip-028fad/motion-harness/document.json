@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-bottom-push-stack-wipe--bottom-push-stack-wipe",
+  "revision": 0,
+  "rootInstanceId": "31c3634e-b7fb-4622-a6fd-098415cc7818",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.666666666666667
+  },
+  "instances": {
+    "31c3634e-b7fb-4622-a6fd-098415cc7818": {
+      "componentId": "sc-bottom-push-stack-wipe--bottom-push-stack-wipe",
+      "values": {
+        "copy1": "One prompt.\nOne film.",
+        "copy2": "Cut on\nthe beat.",
+        "copy3": "Delivery,\nautomated.",
+        "copy4": "Cut a 30s launch film for our app.",
+        "copy5": "Storyboard ready: 12 shots, on beat.",
+        "copy6": "# launch-film",
+        "copy7": "3 members",
+        "copy8": "Ines",
+        "copy9": "Render it ↗",
+        "copy10": "Beat sync · 128 BPM"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

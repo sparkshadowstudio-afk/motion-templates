@@ -1,0 +1,38 @@
+{
+  "index": 192,
+  "slug": "hyperframes-instagram-follow-b2d3cb",
+  "id": "hyperframes:instagram-follow",
+  "title_zh": "Instagram关注卡",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "动态展示个人资料卡与关注按钮，可叠加在视频画面上。",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-dmsans.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 21,
+  "vmgSha256": "794f1a87a60a146b8a054ce278b058fd4216ef101918919976eaa7dd810e2059",
+  "vmgRelPath": "02-产品界面与演示/Instagram关注卡--b2d3cb4e/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · HeyGen；文案 2 · @heygen_official；文案 3 · 47.5K followers；文案 4 · Follow；文案 5 · Following",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\192_02_hyperframes-instagram-follow-b2d3cb.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-instagram-follow-b2d3cb\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-instagram-follow-b2d3cb\\hyperframes"
+}

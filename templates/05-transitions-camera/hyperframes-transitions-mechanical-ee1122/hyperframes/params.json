@@ -1,0 +1,40 @@
+{
+  "compositionId": "hf-transitions-mechanical",
+  "title": "机械快门转场集",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 15.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "copy1": "文案 1 · TRANSITION CATALOG",
+    "copy2": "文案 2 · Mechanical Transitions",
+    "copy3": "文案 3 · 2 transitions",
+    "copy4": "文案 4 · ONE",
+    "copy5": "文案 5 · SCENE A",
+    "copy6": "文案 6 · TWO",
+    "copy7": "文案 7 · SCENE B",
+    "copy8": "文案 8 · Shutter",
+    "copy9": "文案 9 · Use a shutter close/open ",
+    "copy10": "文案 10 · Clock Wipe",
+    "copy11": "文案 11 · Use a clock wipe transiti",
+    "copy12": "文案 12 · MECHANICAL TRANSITIONS",
+    "copy13": "文案 13 · 2 Transitions"
+  },
+  "values": {
+    "copy1": "TRANSITION CATALOG",
+    "copy2": "Mechanical Transitions",
+    "copy3": "2 transitions",
+    "copy4": "ONE",
+    "copy5": "SCENE A",
+    "copy6": "TWO",
+    "copy7": "SCENE B",
+    "copy8": "Shutter",
+    "copy9": "Use a shutter close/open transition",
+    "copy10": "Clock Wipe",
+    "copy11": "Use a clock wipe transition",
+    "copy12": "MECHANICAL TRANSITIONS",
+    "copy13": "2 Transitions"
+  }
+}

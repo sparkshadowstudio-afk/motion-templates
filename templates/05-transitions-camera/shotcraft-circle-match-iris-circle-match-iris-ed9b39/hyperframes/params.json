@@ -1,0 +1,32 @@
+{
+  "compositionId": "sc-circle-match-iris--circle-match-iris",
+  "title": "圆心匹配光圈切",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · · Berlin Studio",
+    "copy2": "文案 2 · Week 41",
+    "copy3": "文案 3 · Shots rendered",
+    "copy4": "文案 4 · MK",
+    "copy5": "文案 5 · of 54-shot goal",
+    "copy6": "文案 6 · Your week · Mara K.",
+    "copy7": "文案 7 · Almost there.",
+    "copy8": "文案 8 · 7 shots left — one more re",
+    "copy9": "文案 9 · 6 shots to pass Aiko for"
+  },
+  "values": {
+    "copy1": "· Berlin Studio",
+    "copy2": "Week 41",
+    "copy3": "Shots rendered",
+    "copy4": "MK",
+    "copy5": "of 54-shot goal",
+    "copy6": "Your week · Mara K.",
+    "copy7": "Almost there.",
+    "copy8": "7 shots left — one more render.",
+    "copy9": "6 shots to pass Aiko for"
+  }
+}

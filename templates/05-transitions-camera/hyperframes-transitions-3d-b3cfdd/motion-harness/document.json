@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-3d",
+  "revision": 0,
+  "rootInstanceId": "d6f519ff-3fd9-43fc-b18c-5de1fd700078",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 11
+  },
+  "instances": {
+    "d6f519ff-3fd9-43fc-b18c-5de1fd700078": {
+      "componentId": "hf-transitions-3d",
+      "values": {
+        "copy1": "3D Transitions",
+        "copy2": "1 Transition",
+        "copy3": "ONE",
+        "copy4": "Scene A",
+        "copy5": "TWO",
+        "copy6": "Scene B",
+        "copy7": "Transition Name",
+        "copy8": "End of 3D Transitions"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

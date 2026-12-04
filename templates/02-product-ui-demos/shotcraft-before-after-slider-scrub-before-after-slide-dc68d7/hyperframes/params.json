@@ -1,0 +1,18 @@
+{
+  "compositionId": "sc-before-after-slider-scrub--before-after-slider-scrub",
+  "title": "前后对比拉杆",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Before",
+    "copy2": "文案 2 · After"
+  },
+  "values": {
+    "copy1": "Before",
+    "copy2": "After"
+  }
+}

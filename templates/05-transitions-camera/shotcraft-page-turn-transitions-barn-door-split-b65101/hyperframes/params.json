@@ -1,0 +1,32 @@
+{
+  "compositionId": "sc-page-turn-transitions--barn-door-split",
+  "title": "翻页转场",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Median render",
+    "copy2": "文案 2 · Manual keyframes",
+    "copy3": "文案 3 · Preview fps",
+    "copy4": "文案 4 · Current release",
+    "copy5": "文案 5 · Shotcraft 3",
+    "copy6": "文案 6 · Shot recipes for product f",
+    "copy7": "文案 7 · Introducing",
+    "copy8": "文案 8 · Shotcraft",
+    "copy9": "文案 9 · One prompt to a finished p"
+  },
+  "values": {
+    "copy1": "Median render",
+    "copy2": "Manual keyframes",
+    "copy3": "Preview fps",
+    "copy4": "Current release",
+    "copy5": "Shotcraft 3",
+    "copy6": "Shot recipes for product films.",
+    "copy7": "Introducing",
+    "copy8": "Shotcraft",
+    "copy9": "One prompt to a finished promo."
+  }
+}

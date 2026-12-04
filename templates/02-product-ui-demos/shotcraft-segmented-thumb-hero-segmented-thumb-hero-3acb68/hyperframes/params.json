@@ -1,0 +1,18 @@
+{
+  "compositionId": "sc-segmented-thumb-hero--segmented-thumb-hero",
+  "title": "分段控件特写",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.6666666666666665,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Prompt",
+    "copy2": "文案 2 · Film"
+  },
+  "values": {
+    "copy1": "Prompt",
+    "copy2": "Film"
+  }
+}

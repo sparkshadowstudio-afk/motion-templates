@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-bezier-source-converge-merge--bezier-source-converge-merge",
+  "title": "曲线汇流吞并",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.6,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "accent": "主画面配色"
+  },
+  "values": {
+    "accent": "#17181c"
+  }
+}

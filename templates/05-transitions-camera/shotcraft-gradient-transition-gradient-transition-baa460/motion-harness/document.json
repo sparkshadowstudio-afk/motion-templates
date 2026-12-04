@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-gradient-transition--gradient-transition",
+  "revision": 0,
+  "rootInstanceId": "fac72e0d-534a-4649-bec4-8425820ae037",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6.666666666666667
+  },
+  "instances": {
+    "fac72e0d-534a-4649-bec4-8425820ae037": {
+      "componentId": "sc-gradient-transition--gradient-transition",
+      "values": {
+        "copy1": "Bend light.",
+        "copy2": "Focus it.",
+        "copy3": "Introducing"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-theme-switch-moves--theme-sweep-toggle",
+  "revision": 0,
+  "rootInstanceId": "e797bd91-6bcc-494a-bb46-de6c19dd035f",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "e797bd91-6bcc-494a-bb46-de6c19dd035f": {
+      "componentId": "sc-theme-switch-moves--theme-sweep-toggle",
+      "values": {
+        "copy1": "Today",
+        "copy2": "September 14 – 18",
+        "copy3": "WEEK 38",
+        "copy4": "Launch film · ships Friday"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

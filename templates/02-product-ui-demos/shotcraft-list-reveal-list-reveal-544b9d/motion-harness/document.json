@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "sc-list-reveal--list-reveal",
+  "revision": 0,
+  "rootInstanceId": "20115513-6039-4b1c-8b75-d95afa4354f9",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4
+  },
+  "instances": {
+    "20115513-6039-4b1c-8b75-d95afa4354f9": {
+      "componentId": "sc-list-reveal--list-reveal",
+      "values": {
+        "copy1": "Home",
+        "copy2": "Shots",
+        "copy3": "Renders",
+        "copy4": "Reviews",
+        "copy5": "Settings",
+        "copy6": "Sign out",
+        "copy7": "video-shotcraft · workbench"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

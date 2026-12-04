@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-terminal-3d--terminal-3d",
+  "revision": 0,
+  "rootInstanceId": "5553dfc4-33c6-4829-9ee5-94cd9161c7b0",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 8.2
+  },
+  "instances": {
+    "5553dfc4-33c6-4829-9ee5-94cd9161c7b0": {
+      "componentId": "sc-terminal-3d--terminal-3d",
+      "values": {
+        "copy1": "— zsh",
+        "copy2": "shots",
+        "copy3": "READY",
+        "copy4": "launch-film.mp4"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

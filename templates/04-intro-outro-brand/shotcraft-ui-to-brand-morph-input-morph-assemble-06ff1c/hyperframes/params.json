@@ -1,0 +1,20 @@
+{
+  "compositionId": "sc-ui-to-brand-morph--input-morph-assemble",
+  "title": "UI 变品牌 · input-morph-assemble",
+  "category": "04-片头片尾与品牌",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.6,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · launch-film",
+    "copy2": "文案 2 · 12 members",
+    "copy3": "文案 3 · Render the launch film. Sh"
+  },
+  "values": {
+    "copy1": "launch-film",
+    "copy2": "12 members",
+    "copy3": "Render the launch film. Ship it."
+  }
+}

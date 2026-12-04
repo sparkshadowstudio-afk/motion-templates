@@ -1,0 +1,28 @@
+{
+  "compositionId": "hf-thread-message-stack",
+  "title": "可编辑聊天气泡栈",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "message1": "对话 1",
+    "message2": "对话 2",
+    "message3": "对话 3",
+    "message4": "对话 4",
+    "message5": "对话 5",
+    "message6": "对话 6",
+    "sender": "发送方"
+  },
+  "values": {
+    "message1": "wait, that is actually wild",
+    "message2": "can you fix it?",
+    "message3": "way ahead of you",
+    "message4": "you are unreal",
+    "message5": "he owes you dinner for this one",
+    "message6": "already booked",
+    "sender": "Northbeam support"
+  }
+}

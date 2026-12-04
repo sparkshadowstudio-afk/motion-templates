@@ -1,0 +1,40 @@
+{
+  "index": 173,
+  "slug": "hyperframes-transitions-light-df194c",
+  "id": "hyperframes:transitions-light",
+  "title_zh": "闪光辉光转场集",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "集中展示以光晕、辉光和闪光切换画面的转场。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 21.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 17,
+  "vmgSha256": "24e60223275d25a1cb72707bd9d07e163551832a361fea2bbcafea4c01df0724",
+  "vmgRelPath": "05-转场与镜头/闪光辉光转场集--df194c1a/工程.vmg",
+  "paramCount": 8,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8"
+  ],
+  "editScope": "文案 1 · Light Transitions；文案 2 · 3 transition styles；文案 3 · ONE；文案 4 · SCENE A；文案 5 · TWO；文案 6 · SCENE B；文案 7 · Light Transitions；文案 8 · End of showcase",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\173_05_hyperframes-transitions-light-df194c.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\hyperframes-transitions-light-df194c\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\hyperframes-transitions-light-df194c\\hyperframes"
+}

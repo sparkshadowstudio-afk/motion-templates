@@ -1,0 +1,40 @@
+{
+  "index": 56,
+  "slug": "shotcraft-cursor-flyover-cursor-flyover-74b1d1",
+  "id": "shotcraft:cursor-flyover:cursor-flyover",
+  "title_zh": "四角巡览指点",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "整页俯瞰后，相机依次飞到四个功能区 zoom-in 特写，SVG 光标先一步到位指点、点击留下涟漪并触发界面响应，最后拉回俯瞰",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "166ad4cd3a4deb278884914271ec6e99e84a3282cb8403393c5d004a5e9f51ca",
+  "vmgRelPath": "05-转场与镜头/四角巡览指点--74b1d185/工程.vmg",
+  "paramCount": 8,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8"
+  ],
+  "editScope": "文案 1 · Frames rendered；文案 2 · Shot previews；文案 3 · 48.2k；文案 4 · Sep 22；文案 5 · Release · v4.2；文案 6 · Rolling out ·；文案 7 · Top shots；文案 8 · Search shots ⌘K",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\056_05_shotcraft-cursor-flyover-cursor-flyover-74b1d1.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-cursor-flyover-cursor-flyover-74b1d1\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-cursor-flyover-cursor-flyover-74b1d1\\hyperframes"
+}

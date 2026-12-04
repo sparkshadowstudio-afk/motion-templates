@@ -1,0 +1,100 @@
+
+      .template-scene *,
+      .template-scene *::before,
+      .template-scene *::after {
+        box-sizing: border-box;
+      }
+
+      .template-scene {
+        width: 1920px;
+        height: 1080px;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Inter", var(--cjk-font), sans-serif;
+      }
+
+      #editorial-emphasis {
+        pointer-events: none;
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .caption-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        transform: translateZ(0);
+      }
+
+      .safe-zone {
+        position: absolute;
+        top: 580px;
+        left: 60px;
+        width: 1800px;
+        height: 430px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: flex-start;
+      }
+
+      .caption-block {
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        transform-origin: 0% 0%;
+        will-change: transform, opacity;
+        backface-visibility: hidden;
+      }
+
+      .caption-line {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+
+      .caption-line + .caption-line {
+        margin-top: 8px;
+      }
+
+      .word {
+        display: inline-block;
+        color: #f5f0d0;
+        text-shadow:
+          0 2px 12px rgba(0, 0, 0, 0.6),
+          0 4px 24px rgba(0, 0, 0, 0.35);
+        will-change: transform, opacity;
+        backface-visibility: hidden;
+      }
+
+      .word--normal {
+        font-family: "Inter", var(--cjk-font), sans-serif;
+        font-size: 86px;
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      .word--italic {
+        font-family: "Inter", var(--cjk-font), sans-serif;
+        font-size: 86px;
+        font-weight: 400;
+        font-style: italic;
+      }
+
+      .word--emphasis {
+        font-family: "Playfair Display", serif;
+        font-size: 180px;
+        font-weight: 800;
+        font-style: italic;
+        line-height: 0.9;
+        color: #f5f0d0;
+      }
+    
+.template-scene{background:#000;}

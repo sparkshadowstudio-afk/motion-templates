@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-type-rhythm-sync--karaoke-fill-sync",
+  "revision": 0,
+  "rootInstanceId": "bd356aad-9c31-4b82-b9cd-9260a5728dc6",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "bd356aad-9c31-4b82-b9cd-9260a5728dc6": {
+      "componentId": "sc-type-rhythm-sync--karaoke-fill-sync",
+      "values": {
+        "copy1": "FRAME",
+        "copy2": "MOTION",
+        "copy3": "CRAFT",
+        "copy4": "SHOTS"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

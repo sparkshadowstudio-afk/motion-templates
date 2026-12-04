@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-scroll-brake-moves--changelog-scroll-brake",
+  "title": "滚动刹停 · changelog-scroll-brake",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Crash zoom shot card",
+    "copy2": "文案 2 · Faster Remotion renders",
+    "copy3": "文案 3 · Fix: audio drift on long r",
+    "copy4": "文案 4 · Beat grid from any BGM",
+    "copy5": "文案 5 · Dolly zoom shot card",
+    "copy6": "文案 6 · Real page captures",
+    "copy7": "文案 7 · Fix: caption timing at 60 ",
+    "copy8": "文案 8 · Gallery style filters",
+    "copy9": "文案 9 · Whip pans",
+    "copy10": "文案 10 · Ink Press template"
+  },
+  "values": {
+    "copy1": "Crash zoom shot card",
+    "copy2": "Faster Remotion renders",
+    "copy3": "Fix: audio drift on long renders",
+    "copy4": "Beat grid from any BGM",
+    "copy5": "Dolly zoom shot card",
+    "copy6": "Real page captures",
+    "copy7": "Fix: caption timing at 60 fps",
+    "copy8": "Gallery style filters",
+    "copy9": "Whip pans",
+    "copy10": "Ink Press template"
+  }
+}

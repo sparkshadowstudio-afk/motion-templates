@@ -1,0 +1,35 @@
+{
+  "index": 138,
+  "slug": "shotcraft-ui-to-brand-morph-input-morph-assemble-06ff1c",
+  "id": "shotcraft:ui-to-brand-morph:input-morph-assemble",
+  "title_zh": "UI 变品牌 · input-morph-assemble",
+  "category_zh": "04-片头片尾与品牌",
+  "category_slug": "04-intro-outro-brand",
+  "description": "光标点发送→文字飞走→输入框 x/y/w/h/r 五量 spring 插值成标志的竖框→上下横条与琥珀斜切从虚线构造框里依次落位拼成「镜刻」标志→左移让位、字标逐字落定",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.6,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "184620b28f0a4e123811ba4a0d039369af1ccb94c799720c81a242b41078fe20",
+  "vmgRelPath": "04-片头片尾与品牌/UI 变品牌 · input-morph-assemble--06ff1c53/工程.vmg",
+  "paramCount": 3,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3"
+  ],
+  "editScope": "文案 1 · launch-film；文案 2 · 12 members；文案 3 · Render the launch film. Sh",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\138_04_shotcraft-ui-to-brand-morph-input-morph-assemble-06ff1c.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\04-intro-outro-brand\\shotcraft-ui-to-brand-morph-input-morph-assemble-06ff1c\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\04-intro-outro-brand\\shotcraft-ui-to-brand-morph-input-morph-assemble-06ff1c\\hyperframes"
+}

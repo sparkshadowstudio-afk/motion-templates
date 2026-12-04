@@ -1,0 +1,6 @@
+{
+  "deduped": "NotoSansSC.ttf",
+  "sharedPath": "../../../../shared/fonts/NotoSansSC.ttf",
+  "restoreTarget": "assets/NotoSansSC.ttf",
+  "note": "为避免 Git 仓库体积膨胀，全库共享一份 NotoSansSC.ttf；运行 restore-fonts 脚本或手动复制到 assets/NotoSansSC.ttf 即可在 MotionHarness Studio 中打开。"
+}

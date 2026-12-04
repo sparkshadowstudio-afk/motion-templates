@@ -1,0 +1,37 @@
+{
+  "index": 37,
+  "slug": "shotcraft-blur-slide-blur-slide-f1ff8b",
+  "id": "shotcraft:blur-slide:blur-slide",
+  "title_zh": "逐词模糊入场",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "标题逐词入场，y 0.38em→0 + blur 18→0 + opacity 0→1 三通道走同一条 ease-out 同步收敛，词间隔约 4f；副标题在标题收完前就错峰跟进",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "dcddd4213ad85777b64d84e1b0de02fe272982352eab23dc75c3bea70505d56e",
+  "vmgRelPath": "01-文字与字幕/逐词模糊入场--f1ff8bb1/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · feel；文案 2 · cinematic.；文案 3 · N° 07 — OCTOBER 2026；文案 4 · PAGE 07；文案 5 · RELEASE NOTES",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\037_01_shotcraft-blur-slide-blur-slide-f1ff8b.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-blur-slide-blur-slide-f1ff8b\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-blur-slide-blur-slide-f1ff8b\\hyperframes"
+}

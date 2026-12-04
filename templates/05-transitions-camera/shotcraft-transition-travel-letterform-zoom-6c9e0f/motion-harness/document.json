@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-transition-travel--letterform-zoom",
+  "revision": 0,
+  "rootInstanceId": "da71ec4a-22ac-4fa0-a017-6d26aeed689a",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "da71ec4a-22ac-4fa0-a017-6d26aeed689a": {
+      "componentId": "sc-transition-travel--letterform-zoom",
+      "values": {
+        "copy1": "Render",
+        "copy2": "Launch film · Final cut",
+        "copy3": "Every shot.",
+        "copy4": "One prompt.",
+        "copy5": "Storyboard, animate, sound-design and deliver — cut to the beat.",
+        "copy6": "launch-film.mp4",
+        "copy7": "Done",
+        "copy8": "shots rendered",
+        "copy9": "Chapter 02",
+        "copy10": "Your product, in motion."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

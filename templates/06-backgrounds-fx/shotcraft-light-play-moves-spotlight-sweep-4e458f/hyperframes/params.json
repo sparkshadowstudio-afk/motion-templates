@@ -1,0 +1,22 @@
+{
+  "compositionId": "sc-light-play-moves--spotlight-sweep",
+  "title": "光影动效 · spotlight-sweep",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Craft the",
+    "copy2": "文案 2 · shot.",
+    "copy3": "文案 3 · Tonight · World premiere",
+    "copy4": "文案 4 · Cinematic product videos, "
+  },
+  "values": {
+    "copy1": "Craft the",
+    "copy2": "shot.",
+    "copy3": "Tonight · World premiere",
+    "copy4": "Cinematic product videos, crafted by your agent."
+  }
+}

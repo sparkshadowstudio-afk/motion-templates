@@ -1,0 +1,24 @@
+{
+  "compositionId": "hf-data-chart",
+  "title": "柱线组合数据图",
+  "category": "03-数据与图表",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 15.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "copy1": "文案 1 · Monthly Revenue vs. Conve",
+    "copy2": "文案 2 · Jan–Jun 2024, in thousand",
+    "copy3": "文案 3 · Revenue",
+    "copy4": "文案 4 · Conversion Rate",
+    "copy5": "文案 5 · Source: Internal analytic"
+  },
+  "values": {
+    "copy1": "Monthly Revenue vs. Conversion Rate",
+    "copy2": "Jan–Jun 2024, in thousands",
+    "copy3": "Revenue",
+    "copy4": "Conversion Rate",
+    "copy5": "Source: Internal analytics"
+  }
+}

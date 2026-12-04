@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "shotcraft-assemble",
+  "revision": 0,
+  "rootInstanceId": "cdf4b535-f914-456d-b88a-1634b129c4be",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.6
+  },
+  "instances": {
+    "cdf4b535-f914-456d-b88a-1634b129c4be": {
+      "componentId": "product-reveal",
+      "values": {
+        "title": "Frame motion.",
+        "secondLine": "Craft the ",
+        "accent": "shot.",
+        "detail": "Cinematic product videos, crafted by your agent.",
+        "cta": "Make a promo"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

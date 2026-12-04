@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "compositionId": "sc-before-after-slider-scrub--before-after-slider-scrub",
+  "revision": 0,
+  "rootInstanceId": "11728cc8-9d9a-4fef-9fc8-8f10219d37a8",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "11728cc8-9d9a-4fef-9fc8-8f10219d37a8": {
+      "componentId": "sc-before-after-slider-scrub--before-after-slider-scrub",
+      "values": {
+        "copy1": "Before",
+        "copy2": "After"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

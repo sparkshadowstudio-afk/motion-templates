@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-graze-face-tour--graze-face-tour",
+  "revision": 0,
+  "rootInstanceId": "a192b98b-c038-4656-ba16-c1da93088e0a",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "a192b98b-c038-4656-ba16-c1da93088e0a": {
+      "componentId": "sc-graze-face-tour--graze-face-tour",
+      "values": {
+        "copy1": "List",
+        "copy2": "Gallery",
+        "copy3": "SPACES",
+        "copy4": "Launch film",
+        "copy5": "Add shot · crash zoom",
+        "copy6": "Home",
+        "copy7": "Home",
+        "copy8": "Home",
+        "copy9": "Search shots, recipes…",
+        "copy10": "⌘K"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

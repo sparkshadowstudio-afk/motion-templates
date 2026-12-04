@@ -1,0 +1,40 @@
+{
+  "index": 95,
+  "slug": "shotcraft-pill-slot-cycle-pill-slot-cycle-69ef86",
+  "id": "shotcraft:pill-slot-cycle:pill-slot-cycle",
+  "title_zh": "词槽轮换",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "句中词槽轮换——固定句干钉死不动，句尾 pill 徽章每 ~0.7s 老虎机滚一格（旧的上飞加速淡出、新的从下带模糊滑入），连换 N 个功能词后落成完整句子收束",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "68296cacd8c4861050ce1f9bf9677117e875d77fc1b03b1d59b65aa09395b352",
+  "vmgRelPath": "01-文字与字幕/词槽轮换--69ef8601/工程.vmg",
+  "paramCount": 8,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8"
+  ],
+  "editScope": "文案 1 · Storyboard it；文案 2 · Capture the page；文案 3 · Move the camera；文案 4 · Cut on the beat；文案 5 · Design the sound；文案 6 · Render the film；文案 7 · do it all.；文案 8 · do it all.",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\095_01_shotcraft-pill-slot-cycle-pill-slot-cycle-69ef86.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-pill-slot-cycle-pill-slot-cycle-69ef86\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-pill-slot-cycle-pill-slot-cycle-69ef86\\hyperframes"
+}

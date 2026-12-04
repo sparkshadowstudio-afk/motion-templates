@@ -1,0 +1,22 @@
+{
+  "compositionId": "sc-type-rhythm-sync--karaoke-fill-sync",
+  "title": "文字节奏同步 · karaoke-fill-sync 填色随读",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · FRAME",
+    "copy2": "文案 2 · MOTION",
+    "copy3": "文案 3 · CRAFT",
+    "copy4": "文案 4 · SHOTS"
+  },
+  "values": {
+    "copy1": "FRAME",
+    "copy2": "MOTION",
+    "copy3": "CRAFT",
+    "copy4": "SHOTS"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-aurora-bloom-bg-flip--aurora-bloom-bg-flip",
+  "revision": 0,
+  "rootInstanceId": "b7b95349-cb8b-4208-884a-be3d0f68ad57",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.2
+  },
+  "instances": {
+    "b7b95349-cb8b-4208-884a-be3d0f68ad57": {
+      "componentId": "sc-aurora-bloom-bg-flip--aurora-bloom-bg-flip",
+      "values": {
+        "copy1": "Meet"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

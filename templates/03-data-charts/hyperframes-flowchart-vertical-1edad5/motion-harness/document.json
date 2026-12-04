@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "hf-flowchart-vertical",
+  "revision": 0,
+  "rootInstanceId": "0c288433-60fe-4231-842f-4fb85a913ac6",
+  "settings": {
+    "width": 1440,
+    "height": 2560,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "0c288433-60fe-4231-842f-4fb85a913ac6": {
+      "componentId": "hf-flowchart-vertical",
+      "values": {
+        "copy1": "Yes",
+        "copy2": "Not sure",
+        "copy3": "Should I learn to code?",
+        "copy4": "Yes",
+        "copy5": "Not sure",
+        "copy6": "Start with Pythom",
+        "copy7": "Try no-code first",
+        "copy8": "Build a personal website",
+        "copy9": "Take a free intro course",
+        "copy10": "You"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

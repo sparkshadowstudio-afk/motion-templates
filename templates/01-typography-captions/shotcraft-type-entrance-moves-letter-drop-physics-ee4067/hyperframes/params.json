@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-type-entrance-moves--letter-drop-physics",
+  "title": "文字入场",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Every shot lands on the be"
+  },
+  "values": {
+    "copy1": "Every shot lands on the beat."
+  }
+}

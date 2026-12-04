@@ -1,0 +1,24 @@
+{
+  "compositionId": "sc-neon-frame-orbit-drop--neon-frame-orbit-drop",
+  "title": "霓虹框环绕齐落",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · SPACES",
+    "copy2": "文案 2 · Good morning, Dana",
+    "copy3": "文案 3 · Tuesday, Oct 14",
+    "copy4": "文案 4 · Search shots, recipes and ",
+    "copy5": "文案 5 · ⌘K"
+  },
+  "values": {
+    "copy1": "SPACES",
+    "copy2": "Good morning, Dana",
+    "copy3": "Tuesday, Oct 14",
+    "copy4": "Search shots, recipes and renders…",
+    "copy5": "⌘K"
+  }
+}

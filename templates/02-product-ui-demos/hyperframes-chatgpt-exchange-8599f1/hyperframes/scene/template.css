@@ -1,0 +1,594 @@
+
+      /* The real app sets OpenAI Sans, which is not licensed here. Inter is the
+         redistributable OFL stand-in, embedded under a neutral family name so the
+         composition remains self-contained and deterministic. */
+      @font-face {
+        font-family: "ChatUI";
+        font-weight: 400;
+        font-style: normal;
+        font-display: block;
+        src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "ChatUI";
+        font-weight: 500;
+        font-style: normal;
+        font-display: block;
+        src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "ChatUI";
+        font-weight: 600;
+        font-style: normal;
+        font-display: block;
+        src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Apple Color Emoji";
+        src: local("Apple Color Emoji");
+      }
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000;
+      }
+      body,
+      #cge-root {
+        font-family: "ChatUI", var(--cjk-font), sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ---------------------------------------------------------------- tokens
+         Geometry is authored in POINTS (1pt = 1px inside .screen) exactly as
+         measured off the source screenshots, then scaled to the 1080x1920 frame.
+         The layout is measured from the source UI at 402 × 874 points.       */
+      :root {
+        --scale: 2.1968; /* 1920 / 874 */
+        --ink: #fcfcfc;
+        --dim: #a8a8ac;
+        --placeholder: #9a9a9e;
+        --bubble: #212121;
+        --kb-bg: #141414;
+        --key: #3c3c3c;
+        --key-hit: #5f5f5f;
+        --seg-track: #181818;
+        --seg-active: #3a3a3a;
+        --blue: #48aaff;
+        --rule-head: #202020;
+        --rule-row: #131313;
+        --chip-bg: #0b0b0c;
+        --chip-line: #2b2b2d;
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        background: #000;
+      }
+
+      .screen {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 402px;
+        height: 874px;
+        margin-left: -201px;
+        background: #000;
+        overflow: hidden;
+        transform-origin: top center;
+        transform: scale(var(--scale));
+      }
+
+      /* ----------------------------------------------------------- status bar */
+      .statusbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 65px;
+        display: flex;
+        align-items: center;
+        z-index: 40;
+        padding: 0 34px 0 16px;
+        color: #fff;
+      }
+      .sb-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: 31.7px;
+      }
+      .sb-clock {
+        font-size: 17.2px;
+        font-weight: 600;
+        letter-spacing: 1.3px;
+      }
+      .sb-clock-box {
+        position: relative;
+        width: 38px;
+        height: 22px;
+      }
+      .sb-clock-box span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        white-space: nowrap;
+      }
+      .sb-right {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: auto;
+      }
+      .sb-net {
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: -0.2px;
+      }
+      .sb-batt {
+        width: 30px;
+        height: 15px;
+        border-radius: 4.5px;
+        background: #fff;
+        color: #000;
+        font-size: 11px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: -0.2px;
+        position: relative;
+      }
+      .sb-batt span {
+        position: absolute;
+      }
+      .sb-batt-cap {
+        width: 2px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.45);
+        border-radius: 0 2px 2px 0;
+        margin-left: -4px;
+      }
+
+      /* --------------------------------------------------------------- header */
+      .header {
+        position: absolute;
+        top: 62px;
+        left: 0;
+        right: 0;
+        height: 44px;
+        z-index: 40;
+      }
+      .status-plate {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 54.7px;
+        z-index: 34;
+        background: #000;
+      }
+      .hdr-scrim {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 118px;
+        z-index: 30;
+        background: rgba(0, 0, 0, 0.3);
+        backdrop-filter: blur(2px);
+        -webkit-backdrop-filter: blur(2px);
+      }
+      .circle-btn {
+        position: absolute;
+        top: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        background: #1c1c1e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .hdr-left {
+        left: 16px;
+      }
+      .hdr-right {
+        position: absolute;
+        top: 0;
+        right: 16px;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        background: #1c1c1e;
+        overflow: hidden;
+      }
+      .hdr-right-face {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+      }
+      .seg {
+        position: absolute;
+        top: -1.7px;
+        left: 121.7px;
+        width: 158px;
+        height: 48px;
+        border-radius: 24px;
+        background: var(--seg-track);
+        display: flex;
+        align-items: center;
+        padding: 4px;
+      }
+      .seg-item {
+        flex: 1;
+        height: 40px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 500;
+        color: #fff;
+      }
+      .seg-item.on {
+        background: var(--seg-active);
+      }
+
+      /* --------------------------------------------------------------- thread */
+      .scrollport {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        z-index: 10;
+      }
+      .thread {
+        position: relative;
+        padding: 128px 16px 190px;
+      }
+
+      .bubble {
+        position: relative;
+        margin-left: auto;
+        width: 245.7px;
+        background: var(--bubble);
+        border-radius: 24px;
+        padding: 10px 16px;
+        color: var(--ink);
+        font-size: 16px;
+        line-height: 25.667px;
+      }
+      .answer {
+        margin-top: 36px;
+        width: 360px;
+        color: var(--ink);
+        font-size: 16px;
+        line-height: 25.667px;
+      }
+      .para {
+        overflow: hidden;
+      }
+      .para + .para {
+        margin-top: 24px;
+      }
+      .w {
+        opacity: 1;
+      }
+
+      /* ---------------------------------------------------------------- table */
+      .tbl {
+        margin: 19px 0 0 -5.7px;
+        width: 480px;
+        overflow: hidden;
+      }
+      .tr {
+        display: flex;
+        overflow: hidden;
+      }
+      .td {
+        padding: 8px 12px 8px 0;
+        font-size: 14.5px;
+        line-height: 23px;
+        color: var(--ink);
+      }
+      .c1 {
+        width: 168px;
+      }
+      .c2 {
+        width: 120px;
+        font-weight: 600;
+      }
+      .c3 {
+        width: 173px;
+      }
+      .th {
+        font-size: 14.5px;
+        line-height: 23px;
+        font-weight: 600;
+        padding-bottom: 6px;
+      }
+      .rule-head {
+        height: 2px;
+        background: var(--rule-head);
+      }
+      .rule-row {
+        height: 2px;
+        background: var(--rule-row);
+      }
+      .use {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+      }
+      .emo {
+        font-family: "Apple Color Emoji";
+        font-size: 14px;
+      }
+      .chip {
+        display: flex;
+        width: fit-content;
+        align-items: center;
+        gap: 6px;
+        height: 24px;
+        margin-top: 6px;
+        padding: 0 8px;
+        border-radius: 12px;
+        background: var(--chip-bg);
+        border: 1px solid var(--chip-line);
+        font-size: 10px;
+        color: #b9b9bd;
+        white-space: nowrap;
+      }
+      .chip-dot {
+        width: 12.5px;
+        height: 12.5px;
+        border-radius: 6.25px;
+        background: #2e2e30;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 6px;
+        font-weight: 700;
+        color: #d8d8da;
+      }
+
+      /* ---------------------------------------------------------- scroll chrome */
+      .scrollbar {
+        position: absolute;
+        right: 3.3px;
+        top: 145px;
+        width: 2.7px;
+        border-radius: 1.4px;
+        background: rgba(235, 235, 245, 0.32);
+        z-index: 20;
+      }
+      .chev-wrap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 738.7px;
+        z-index: 25;
+        display: flex;
+        justify-content: center;
+      }
+      .chev {
+        width: 36px;
+        height: 36px;
+        border-radius: 18px;
+        background: #1c1c1e;
+        border: 1px solid #2c2c2e;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* ------------------------------------------------------------ suggestions */
+      .suggests {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 407.7px;
+        z-index: 15;
+      }
+      .sug {
+        height: 47px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding-left: 27.7px;
+        color: var(--ink);
+        font-size: 16px;
+      }
+      .sug-ico {
+        width: 15.7px;
+        height: 15.7px;
+        display: flex;
+        align-items: center;
+      }
+
+      /* -------------------------------------------------------------- composer */
+      .comp-scrim {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 120px;
+        z-index: 18;
+        background: linear-gradient(to top, #000 12%, rgba(0, 0, 0, 0) 100%);
+      }
+      .composer {
+        position: absolute;
+        left: 12px;
+        bottom: 38.3px;
+        width: 378px;
+        height: 48px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.055);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        z-index: 20;
+        overflow: hidden;
+      }
+      .comp-text {
+        position: absolute;
+        top: 0;
+        left: 16px;
+        right: 16px;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        color: var(--ink);
+        font-size: 16px;
+        line-height: 22px;
+        white-space: pre;
+      }
+      .comp-ph {
+        position: absolute;
+        top: 0;
+        left: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        color: var(--placeholder);
+        font-size: 16px;
+      }
+      .typed {
+        white-space: pre;
+      }
+      .typed .ch {
+        opacity: 0;
+      }
+      .cursor-anchor {
+        position: relative;
+        display: inline-block;
+        width: 0;
+        height: 22px;
+        vertical-align: -4px;
+      }
+      .cursor-anchor i {
+        position: absolute;
+        left: 1px;
+        top: 0;
+        width: 2px;
+        height: 22px;
+        background: var(--blue);
+      }
+      .comp-ctrls {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 48px;
+      }
+      .comp-ctrls > * {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #cge-comp-plus {
+        left: 15px;
+      }
+      .comp-mic {
+        right: 60px;
+      }
+      .blue-btn {
+        right: 8px;
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        background: var(--blue);
+      }
+      .blue-face {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* -------------------------------------------------------------- keyboard */
+      .keyboard {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 539px;
+        height: 335px;
+        background: var(--kb-bg);
+        z-index: 22;
+      }
+      .predict {
+        position: relative;
+        height: 52px;
+        display: flex;
+        align-items: center;
+      }
+      .pd {
+        flex: 1;
+        position: relative;
+        align-self: stretch;
+        font-size: 17px;
+        color: #e8e8ea;
+        border-right: 1px solid rgba(235, 235, 245, 0.16);
+      }
+      .pdw {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pd:last-child {
+        border-right: none;
+      }
+      .krow {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 43px;
+      }
+      .key {
+        position: absolute;
+        top: 0;
+        height: 43px;
+        border-radius: 5px;
+        background: var(--key);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 22.2px;
+        font-weight: 400;
+      }
+      .key.dark {
+        background: #2b2b2d;
+      }
+      .key.small {
+        font-size: 16px;
+        font-weight: 400;
+      }
+      .kb-bottom {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 279.7px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 29px;
+      }
+    

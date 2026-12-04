@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "compositionId": "sc-mosaic-reframe--mosaic-reframe",
+  "revision": 0,
+  "rootInstanceId": "a8b088fd-c07b-4957-9a1e-4fe28b1e51ac",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 7.133333333333334
+  },
+  "instances": {
+    "a8b088fd-c07b-4957-9a1e-4fe28b1e51ac": {
+      "componentId": "sc-mosaic-reframe--mosaic-reframe",
+      "values": {
+        "copy1": "Storyboard",
+        "copy2": "Every shot,",
+        "copy3": "in sequence.",
+        "copy4": "Featured shot",
+        "copy5": "Golden Hour",
+        "copy6": "Shot 01 · Crash zoom · 4.5 s"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

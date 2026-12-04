@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-transition-travel--letterform-zoom",
+  "title": "穿行式转场",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Render",
+    "copy2": "文案 2 · Launch film · Final cut",
+    "copy3": "文案 3 · Every shot.",
+    "copy4": "文案 4 · One prompt.",
+    "copy5": "文案 5 · Storyboard, animate, sound",
+    "copy6": "文案 6 · launch-film.mp4",
+    "copy7": "文案 7 · Done",
+    "copy8": "文案 8 · shots rendered",
+    "copy9": "文案 9 · Chapter 02",
+    "copy10": "文案 10 · Your product, in motion."
+  },
+  "values": {
+    "copy1": "Render",
+    "copy2": "Launch film · Final cut",
+    "copy3": "Every shot.",
+    "copy4": "One prompt.",
+    "copy5": "Storyboard, animate, sound-design and deliver — cut to the beat.",
+    "copy6": "launch-film.mp4",
+    "copy7": "Done",
+    "copy8": "shots rendered",
+    "copy9": "Chapter 02",
+    "copy10": "Your product, in motion."
+  }
+}

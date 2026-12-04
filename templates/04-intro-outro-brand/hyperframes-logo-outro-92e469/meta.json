@@ -1,0 +1,36 @@
+{
+  "index": 27,
+  "slug": "hyperframes-logo-outro-92e469",
+  "id": "hyperframes:logo-outro",
+  "title_zh": "品牌标志组装尾卡",
+  "category_zh": "04-片头片尾与品牌",
+  "category_slug": "04-intro-outro-brand",
+  "description": "标志逐片组装并泛出辉光，随后淡入品牌口号与网址胶囊。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-Inter.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "7ad8084aaba5cfaf216e8cd93bac593ba79ca88a4553e93689024c7f42b18514",
+  "vmgRelPath": "04-片头片尾与品牌/品牌标志组装尾卡--92e46965/工程.vmg",
+  "paramCount": 3,
+  "paramKeys": [
+    "tagline",
+    "url",
+    "revealDuration"
+  ],
+  "editScope": "品牌标语；网址 / 副标题；标语渐显时长（秒）",
+  "boundary": "原 Figma 示意标志及组装动作固定；标语、副标题与标语渐显时长可改。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\027_04_hyperframes-logo-outro-92e469.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\04-intro-outro-brand\\hyperframes-logo-outro-92e469\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\04-intro-outro-brand\\hyperframes-logo-outro-92e469\\hyperframes"
+}

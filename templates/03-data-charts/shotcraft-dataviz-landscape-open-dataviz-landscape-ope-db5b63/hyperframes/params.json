@@ -1,0 +1,20 @@
+{
+  "compositionId": "sc-dataviz-landscape-open--dataviz-landscape-open",
+  "title": "数据景观开场",
+  "category": "03-数据与图表",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · · shot recipes",
+    "copy2": "文案 2 · Every shot,",
+    "copy3": "文案 3 · one film."
+  },
+  "values": {
+    "copy1": "· shot recipes",
+    "copy2": "Every shot,",
+    "copy3": "one film."
+  }
+}

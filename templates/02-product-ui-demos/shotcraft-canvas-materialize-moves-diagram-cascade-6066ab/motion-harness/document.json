@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-canvas-materialize-moves--diagram-cascade",
+  "revision": 0,
+  "rootInstanceId": "3ce4e6b7-a3c8-48e3-aab7-f332f73a7a26",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6
+  },
+  "instances": {
+    "3ce4e6b7-a3c8-48e3-aab7-f332f73a7a26": {
+      "componentId": "sc-canvas-materialize-moves--diagram-cascade",
+      "values": {
+        "copy1": "7 tables · 6 links"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "version": 2,
+  "compositionId": "money-count-pro",
+  "revision": 0,
+  "rootInstanceId": "80e42bf0-c6e9-40a1-b9f5-10be85204785",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "80e42bf0-c6e9-40a1-b9f5-10be85204785": {
+      "componentId": "money-count",
+      "values": {
+        "target": 10000,
+        "symbol": "$",
+        "countDuration": 3.16,
+        "soundtrack": {
+          "$instance": "362cc54d-846c-4d26-bead-b1c0b2578aef"
+        }
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    },
+    "362cc54d-846c-4d26-bead-b1c0b2578aef": {
+      "componentId": "money-original-sfx",
+      "values": {
+        "asset": {
+          "$asset": "1f67e32b14a9ed2e9445c6031859054d3ab9b30194f8dd2a03b86aef52635ad9",
+          "kind": "audio",
+          "name": "original-sfx.wav"
+        },
+        "volumeDb": -0.72424,
+        "pan": 0,
+        "muted": false,
+        "startFrom": 0,
+        "fadeIn": 0,
+        "fadeOut": 0,
+        "playbackRate": 1,
+        "loop": false,
+        "hold": false,
+        "holdAt": 0,
+        "stream": 0,
+        "pitchMode": "resample"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0,
+        "duration": 5
+      },
+      "name": "原稿音效"
+    }
+  }
+}

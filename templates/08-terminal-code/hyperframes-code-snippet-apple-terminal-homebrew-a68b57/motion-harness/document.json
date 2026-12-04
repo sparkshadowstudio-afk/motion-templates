@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-homebrew-pro",
+  "revision": 0,
+  "rootInstanceId": "5c302591-4600-4184-bee8-4974421faba3",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "5c302591-4600-4184-bee8-4974421faba3": {
+      "componentId": "code-snippet-apple-terminal-homebrew",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "brew outdated",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys005",
+        "output2": "==> Updating Homebrew...",
+        "output3": "Already up-to-date.",
+        "output4": "==> Outdated formulae",
+        "output5": "node 20.11.0 -> 22.3.0",
+        "output6": "python 3.11.6 -> 3.12.4",
+        "output7": "git 2.43.0 -> 2.45.2",
+        "output8": "ffmpeg 6.1.1 -> 7.0.0",
+        "output9": "==> Run `brew upgrade` to update 4 formulae."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

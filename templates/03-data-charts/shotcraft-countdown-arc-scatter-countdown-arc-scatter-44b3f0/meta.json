@@ -1,0 +1,37 @@
+{
+  "index": 55,
+  "slug": "shotcraft-countdown-arc-scatter-countdown-arc-scatter-44b3f0",
+  "id": "shotcraft:countdown-arc-scatter:countdown-arc-scatter",
+  "title_zh": "表盘数字扫过",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "description": "纸面表盘 9 个等大数字沿大弧切向排布，整盘扫过 96° 后减速急停，\"5\" 停在弧顶随即平移落位成标题首字符，其余数字带 blur 原地散去，标题逐词模糊淡入、末词转强调色",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.333,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "e279628e0057830b522c64d1f0862b664e0c2f1860ef6ff8439aeefb451dca5b",
+  "vmgRelPath": "03-数据与图表/表盘数字扫过--44b3f0a6/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · min；文案 2 · to；文案 3 · install；文案 4 · SETUP TIME；文案 5 · npx skills add Vincentwei1",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\055_03_shotcraft-countdown-arc-scatter-countdown-arc-scatter-44b3f0.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\shotcraft-countdown-arc-scatter-countdown-arc-scatter-44b3f0\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\shotcraft-countdown-arc-scatter-countdown-arc-scatter-44b3f0\\hyperframes"
+}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-print-texture-transitions--ink-bleed-reveal",
+  "revision": 0,
+  "rootInstanceId": "8a7eb2e8-5fe4-4290-824d-ba44b85452cd",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.333333333333333
+  },
+  "instances": {
+    "8a7eb2e8-5fe4-4290-824d-ba44b85452cd": {
+      "componentId": "sc-print-texture-transitions--ink-bleed-reveal",
+      "values": {
+        "copy1": "CHAPTER 02",
+        "copy2": "Frame motion.",
+        "copy3": "Craft the shot.",
+        "copy4": "Every shot, tuned in one place."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

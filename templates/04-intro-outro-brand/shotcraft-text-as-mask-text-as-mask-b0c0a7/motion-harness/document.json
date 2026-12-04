@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-text-as-mask--text-as-mask",
+  "revision": 0,
+  "rootInstanceId": "f80c0595-edc0-44e6-b8c5-95727c242025",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "f80c0595-edc0-44e6-b8c5-95727c242025": {
+      "componentId": "sc-text-as-mask--text-as-mask",
+      "values": {
+        "copy1": "Render throughput",
+        "copy2": "Live",
+        "copy3": "Last 24 hours",
+        "copy4": "Frames rendered",
+        "copy5": "M",
+        "copy6": "Avg shot render",
+        "copy7": "s",
+        "copy8": "Render queue",
+        "copy9": "Frames / sec",
+        "copy10": "fps · 1s buckets"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

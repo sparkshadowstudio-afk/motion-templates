@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-light",
+  "revision": 0,
+  "rootInstanceId": "eadb8b94-6aa1-488f-8fab-de2b8b421192",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 21
+  },
+  "instances": {
+    "eadb8b94-6aa1-488f-8fab-de2b8b421192": {
+      "componentId": "hf-transitions-light",
+      "values": {
+        "copy1": "Light Transitions",
+        "copy2": "3 transition styles",
+        "copy3": "ONE",
+        "copy4": "SCENE A",
+        "copy5": "TWO",
+        "copy6": "SCENE B",
+        "copy7": "Light Transitions",
+        "copy8": "End of showcase"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

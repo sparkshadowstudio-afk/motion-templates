@@ -1,0 +1,42 @@
+{
+  "index": 46,
+  "slug": "shotcraft-card-stack-card-stack-f36d0f",
+  "id": "shotcraft:card-stack:card-stack",
+  "title_zh": "牌堆扇展",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "一组模板卡（demo 9 张）从屏幕下方逐张 spring 弹入、越落越快叠成一摞，全员落位后整摞一次性展成扇面——每张按序号偏转 6.5°、横移 138px，最后中心卡被抽出",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "68caa0b0cfb3cded1b10000fbeddb363fed217fe3e07284a18f7be92e9201707",
+  "vmgRelPath": "02-产品界面与演示/牌堆扇展--f36d0f32/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Beat-synced cuts；文案 2 · Bar chart rise；文案 3 · Growth line draw；文案 4 · Gauge readout；文案 5 · Launch film；文案 6 · Render queue；文案 7 · Storyboard grid；文案 8 · Shot list；文案 9 · Stat count-up；文案 10 · Start from a shot recipe.",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\046_02_shotcraft-card-stack-card-stack-f36d0f.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-card-stack-card-stack-f36d0f\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-card-stack-card-stack-f36d0f\\hyperframes"
+}

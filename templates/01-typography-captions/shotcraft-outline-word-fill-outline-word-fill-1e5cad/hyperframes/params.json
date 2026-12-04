@@ -1,0 +1,24 @@
+{
+  "compositionId": "sc-outline-word-fill--outline-word-fill",
+  "title": "空心字点亮",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · BEFORE",
+    "copy2": "文案 2 · 1 week",
+    "copy3": "文案 3 · AFTER",
+    "copy4": "文案 4 · 4 hrs",
+    "copy5": "文案 5 · One prompt to a finished p"
+  },
+  "values": {
+    "copy1": "BEFORE",
+    "copy2": "1 week",
+    "copy3": "AFTER",
+    "copy4": "4 hrs",
+    "copy5": "One prompt to a finished promo."
+  }
+}

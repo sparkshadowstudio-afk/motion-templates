@@ -1,0 +1,36 @@
+{
+  "compositionId": "bar-chart-pro",
+  "title": "柱形数据卡",
+  "category": "03-数据与图表",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "卡片标题",
+    "subtitle": "卡片说明",
+    "badge": "右侧标记（独立文案）",
+    "value1": "第1柱高度（%）",
+    "value2": "第2柱高度（%）",
+    "value3": "第3柱高度（%）",
+    "value4": "第4柱高度（%）",
+    "value5": "第5柱高度（%）",
+    "value6": "第6柱高度（%）",
+    "value7": "第7柱高度（%）",
+    "growDuration": "柱形与曲线展开时长（秒）"
+  },
+  "values": {
+    "title": "Animated Bar Chart",
+    "subtitle": "A compact data card with deterministic bar growth and value callouts.",
+    "badge": "+42%",
+    "value1": 42,
+    "value2": 72,
+    "value3": 56,
+    "value4": 88,
+    "value5": 64,
+    "value6": 95,
+    "value7": 78,
+    "growDuration": 1.2
+  }
+}

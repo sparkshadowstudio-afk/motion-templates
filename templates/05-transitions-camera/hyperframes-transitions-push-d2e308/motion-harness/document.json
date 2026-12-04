@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-push",
+  "revision": 0,
+  "rootInstanceId": "8682f854-ca7b-4b28-8b1c-9c71c4fd8668",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 24
+  },
+  "instances": {
+    "8682f854-ca7b-4b28-8b1c-9c71c4fd8668": {
+      "componentId": "hf-transitions-push",
+      "values": {
+        "copy1": "TRANSITION CATALOG",
+        "copy2": "Push Transitions",
+        "copy3": "4 transitions",
+        "copy4": "ONE",
+        "copy5": "SCENE A",
+        "copy6": "TWO",
+        "copy7": "SCENE B",
+        "copy8": "Push Slide",
+        "copy9": "Use a push slide transition",
+        "copy10": "Vertical Push",
+        "copy11": "Use a vertical push transition",
+        "copy12": "Elastic Push",
+        "copy13": "Use an elastic push transition with overshoot",
+        "copy14": "Squeeze",
+        "copy15": "Use a squeeze transition",
+        "copy16": "PUSH TRANSITIONS"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

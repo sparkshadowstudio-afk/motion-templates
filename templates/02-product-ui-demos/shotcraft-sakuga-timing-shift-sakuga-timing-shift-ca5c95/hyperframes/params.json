@@ -1,0 +1,30 @@
+{
+  "compositionId": "sc-sakuga-timing-shift--sakuga-timing-shift",
+  "title": "作画式节奏变拍",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · render 2048",
+    "copy2": "文案 2 · fps",
+    "copy3": "文案 3 · every frame, crafted",
+    "copy4": "文案 4 · 12 FLD",
+    "copy5": "文案 5 · ON",
+    "copy6": "文案 6 · SC 012 · CUT 04",
+    "copy7": "文案 7 · Exposure sheet",
+    "copy8": "文案 8 · 1 sec · 30 frames"
+  },
+  "values": {
+    "copy1": "render 2048",
+    "copy2": "fps",
+    "copy3": "every frame, crafted",
+    "copy4": "12 FLD",
+    "copy5": "ON",
+    "copy6": "SC 012 · CUT 04",
+    "copy7": "Exposure sheet",
+    "copy8": "1 sec · 30 frames"
+  }
+}

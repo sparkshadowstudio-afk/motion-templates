@@ -1,0 +1,42 @@
+{
+  "compositionId": "code-snippet-apple-terminal-basic-pro",
+  "title": "终端打字·白底黑字",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 12.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "窗口标题",
+    "command": "演示命令（仅显示文字）",
+    "prompt": "命令提示符",
+    "typeDuration": "打字时长（秒；输出拍点固定）",
+    "output1": "输出第1行",
+    "output2": "输出第2行",
+    "output3": "输出第3行",
+    "output4": "输出第4行",
+    "output5": "输出第5行",
+    "output6": "输出第6行",
+    "output7": "输出第7行",
+    "output8": "输出第8行",
+    "output9": "输出第9行",
+    "output10": "输出第10行"
+  },
+  "values": {
+    "title": "bash — 80×24",
+    "command": "ls -la",
+    "prompt": "user@Mac ~ % ",
+    "typeDuration": 1.5,
+    "output1": "Last login: Mon Jun 2 09:14:22 on ttys001",
+    "output2": "total 48",
+    "output3": "drwxr-xr-x 8 user staff 256 Jun 2 09:10 .",
+    "output4": "drwxr-xr-x 42 user staff 1344 Jun 1 18:22 ..",
+    "output5": "-rw-r--r-- 1 user staff 872 May 30 14:05 README.md",
+    "output6": "drwxr-xr-x 5 user staff 160 Jun 2 09:10 dist",
+    "output7": "drwxr-xr-x 12 user staff 384 Jun 2 09:10 node_modules",
+    "output8": "-rw-r--r-- 1 user staff 1204 Jun 2 09:08 package.json",
+    "output9": "drwxr-xr-x 6 user staff 192 Jun 2 09:10 src",
+    "output10": "-rw-r--r-- 1 user staff 348 May 29 11:42 tsconfig.json"
+  }
+}

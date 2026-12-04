@@ -1,0 +1,40 @@
+{
+  "index": 1,
+  "slug": "mg-styles-15-05-cel-boil-a3583f",
+  "id": "mg-styles-15:05-cel-boil",
+  "title_zh": "逐帧手绘",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "description": "原片：手作 HAND MADE · 1920×1080 · 24 fps · 10 秒 · AI 评审终评 8.07 / 10",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24.0,
+  "duration": 10.0,
+  "lineage": "custom-pro-tsx",
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "MG-MIT.txt",
+    "OFL-caveat.txt",
+    "OFL-longcang.txt",
+    "OFL-lxgwmarkergothic.txt"
+  ],
+  "dedupedFont": false,
+  "mhFilesCount": 29,
+  "vmgSha256": "ffc2dc7b28901c77830ba926a1aeb541ec076e9ab62c823fa61fb31974c9eb77",
+  "vmgRelPath": "07-艺术风格/逐帧手绘--a3583f0e/工程.vmg",
+  "paramCount": 6,
+  "paramKeys": [
+    "boxBrand",
+    "boxDetail",
+    "taglineLeft",
+    "taglineRight",
+    "taglineDuration",
+    "soundtrack"
+  ],
+  "editScope": "四处文案与标语刷显帧数可改；手作 / HAND MADE、主要拍点固定。另保留用户确认的慢慢来／6 帧版本。",
+  "boundary": "四处文案与标语刷显帧数可改；手作 / HAND MADE、主要拍点固定。另保留用户确认的慢慢来／6 帧版本。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\001_07_mg-styles-15-05-cel-boil-a3583f.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\07-artistic-styles\\mg-styles-15-05-cel-boil-a3583f\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\07-artistic-styles\\mg-styles-15-05-cel-boil-a3583f\\hyperframes"
+}

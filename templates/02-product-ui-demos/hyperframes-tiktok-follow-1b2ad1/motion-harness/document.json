@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "hf-tiktok-follow",
+  "revision": 0,
+  "rootInstanceId": "ce2c0c16-742c-4448-ae63-5f35c7595bdf",
+  "settings": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 4.5
+  },
+  "instances": {
+    "ce2c0c16-742c-4448-ae63-5f35c7595bdf": {
+      "componentId": "hf-tiktok-follow",
+      "values": {
+        "copy1": "HeyGen",
+        "copy2": "@heygen.com",
+        "copy3": "1,999 followers",
+        "copy4": "Follow",
+        "copy5": "Following"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

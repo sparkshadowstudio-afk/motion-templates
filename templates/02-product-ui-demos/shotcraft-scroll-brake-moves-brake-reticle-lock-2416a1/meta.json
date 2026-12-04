@@ -1,0 +1,42 @@
+{
+  "index": 107,
+  "slug": "shotcraft-scroll-brake-moves-brake-reticle-lock-2416a1",
+  "id": "shotcraft:scroll-brake-moves:brake-reticle-lock",
+  "title_zh": "滚动刹停 · brake-reticle-lock",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "滚动三段：sin-in 加速→cubic-out 猛减速冲过头 +30px→回弹落定；blur=v×0.12 封顶 24px；角标从 ±620/±320 画外 Easing.back(2.4) 飞入咬合，高亮 6f 内完成、标签 back(2.6) 弹出",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "025c7c18fb76fee9eb00b5a2783250549e063f8fb3731eb760ba566a17c19b27",
+  "vmgRelPath": "02-产品界面与演示/滚动刹停 · brake-reticle-lock--2416a1c6/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Crash zoom shot card；文案 2 · Faster Remotion renders；文案 3 · Audio drift on long render；文案 4 · Beat grid from any BGM；文案 5 · Dolly zoom shot card；文案 6 · Real page captures；文案 7 · Caption timing at 60 fps；文案 8 · Gallery style filters；文案 9 · Whip pans；文案 10 · Ink Press template",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\107_02_shotcraft-scroll-brake-moves-brake-reticle-lock-2416a1.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-scroll-brake-moves-brake-reticle-lock-2416a1\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-scroll-brake-moves-brake-reticle-lock-2416a1\\hyperframes"
+}

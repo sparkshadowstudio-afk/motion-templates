@@ -1,0 +1,88 @@
+
+      .template-scene *,
+      .template-scene *::before,
+      .template-scene *::after {
+        box-sizing: border-box;
+      }
+
+      .template-scene {
+        width: 1920px;
+        height: 1080px;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Montserrat", Arial, var(--cjk-font), sans-serif;
+      }
+
+      #weight-shift {
+        pointer-events: none;
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .caption-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        transform: translateZ(0);
+      }
+
+      .safe-zone {
+        position: absolute;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 1400px;
+        height: 278px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .caption-group {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1400px;
+        height: 278px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transform-origin: 50% 50%;
+        will-change: transform;
+        backface-visibility: hidden;
+      }
+
+      .caption-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        max-width: 1400px;
+        text-align: center;
+      }
+
+      .caption-line {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        width: max-content;
+        max-width: 1400px;
+        line-height: 1.1;
+        white-space: nowrap;
+        color: #ffffff;
+        font-family: "Montserrat", Arial, var(--cjk-font), sans-serif;
+        font-weight: 300;
+        font-size: 72px;
+        letter-spacing: -0.03em;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        text-transform: lowercase;
+      }
+    
+.template-scene{background:#000;}

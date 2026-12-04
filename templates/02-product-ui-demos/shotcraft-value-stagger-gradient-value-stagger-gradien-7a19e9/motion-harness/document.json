@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-value-stagger-gradient--value-stagger-gradient",
+  "revision": 0,
+  "rootInstanceId": "2e5c9449-831f-48b0-84b0-8a064e07172a",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "2e5c9449-831f-48b0-84b0-8a064e07172a": {
+      "componentId": "sc-value-stagger-gradient--value-stagger-gradient",
+      "values": {
+        "accent": "#9aa3bd"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

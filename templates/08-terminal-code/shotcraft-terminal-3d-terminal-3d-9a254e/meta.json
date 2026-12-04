@@ -1,0 +1,36 @@
+{
+  "index": 122,
+  "slug": "shotcraft-terminal-3d-terminal-3d-9a254e",
+  "id": "shotcraft:terminal-3d:terminal-3d",
+  "title_zh": "终端空间飞行",
+  "category_zh": "08-终端与代码",
+  "category_slug": "08-terminal-code",
+  "description": "三个终端窗散布 3D 空间，相机窗间飞行、途中正弦拉远，每到一窗打字机敲命令、结果逐行滑出——命令执行的空间叙事流",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.2,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "4be1147b06add01f44dbdfd3cd44a32026d8eb08bbc2df1d0745f42389313562",
+  "vmgRelPath": "08-终端与代码/终端空间飞行--9a254e3b/工程.vmg",
+  "paramCount": 4,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4"
+  ],
+  "editScope": "文案 1 · — zsh；文案 2 · shots；文案 3 · READY；文案 4 · launch-film.mp4",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\122_08_shotcraft-terminal-3d-terminal-3d-9a254e.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\08-terminal-code\\shotcraft-terminal-3d-terminal-3d-9a254e\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\08-terminal-code\\shotcraft-terminal-3d-terminal-3d-9a254e\\hyperframes"
+}

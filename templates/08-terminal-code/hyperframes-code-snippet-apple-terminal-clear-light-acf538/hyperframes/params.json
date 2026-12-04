@@ -1,0 +1,42 @@
+{
+  "compositionId": "code-snippet-apple-terminal-clear-light-pro",
+  "title": "终端打字·半透明浅色",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 12.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "窗口标题",
+    "command": "演示命令（仅显示文字）",
+    "prompt": "命令提示符",
+    "typeDuration": "打字时长（秒；输出拍点固定）",
+    "output1": "输出第1行",
+    "output2": "输出第2行",
+    "output3": "输出第3行",
+    "output4": "输出第4行",
+    "output5": "输出第5行",
+    "output6": "输出第6行",
+    "output7": "输出第7行",
+    "output8": "输出第8行",
+    "output9": "输出第9行",
+    "output10": "输出第10行"
+  },
+  "values": {
+    "title": "bash — 80×24",
+    "command": "git log --oneline -8",
+    "prompt": "user@Mac myproject % ",
+    "typeDuration": 1.5,
+    "output1": "Last login: Mon Jun 2 09:14:22 on ttys003",
+    "output2": "git log --oneline -8",
+    "output3": "a3f2c19 fix: correct off-by-one in pagination",
+    "output4": "b7e8d04 feat: add dark mode toggle",
+    "output5": "c1a9f55 refactor: extract auth helpers",
+    "output6": "d4e2b31 test: add unit tests for parser",
+    "output7": "e6c8a72 docs: update API reference",
+    "output8": "f9b1d44 chore: bump dependencies",
+    "output9": "2a7e890 feat: implement search endpoint",
+    "output10": "3c5f012 init: project bootstrap"
+  }
+}

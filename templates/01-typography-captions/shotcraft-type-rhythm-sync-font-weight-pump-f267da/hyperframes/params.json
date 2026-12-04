@@ -1,0 +1,20 @@
+{
+  "compositionId": "sc-type-rhythm-sync--font-weight-pump",
+  "title": "文字节奏同步 · font-weight-pump 字重脉冲",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · 128 BPM",
+    "copy2": "文案 2 · Beat-synced cuts, right on",
+    "copy3": "文案 3 · Drop"
+  },
+  "values": {
+    "copy1": "128 BPM",
+    "copy2": "Beat-synced cuts, right on the drop.",
+    "copy3": "Drop"
+  }
+}

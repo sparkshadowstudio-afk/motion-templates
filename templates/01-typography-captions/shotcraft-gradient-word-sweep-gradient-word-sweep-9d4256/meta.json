@@ -1,0 +1,41 @@
+{
+  "index": 70,
+  "slug": "shotcraft-gradient-word-sweep-gradient-word-sweep-9d4256",
+  "id": "shotcraft:gradient-word-sweep:gradient-word-sweep",
+  "title_zh": "渐变充能词",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "黑底标语里关键词被渐变彩光从左到右快速扫过\"充能\"——波前字符辉光最强向后衰减，填满后字符间勾连细紫红闪电、整词稳态泛光呼吸",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.5,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "2c8b145ce9640e68d21992ac697a07299060d684de77cbf6176523d5cab1f251",
+  "vmgRelPath": "01-文字与字幕/渐变充能词--9d4256a8/工程.vmg",
+  "paramCount": 9,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9"
+  ],
+  "editScope": "文案 1 · Supercharged；文案 2 · Supercharged；文案 3 · Supercharged；文案 4 · Supercharged；文案 5 · Supercharged；文案 6 · Supercharged；文案 7 · Supercharged；文案 8 · product films；文案 9 · made with",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\070_01_shotcraft-gradient-word-sweep-gradient-word-sweep-9d4256.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-gradient-word-sweep-gradient-word-sweep-9d4256\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-gradient-word-sweep-gradient-word-sweep-9d4256\\hyperframes"
+}

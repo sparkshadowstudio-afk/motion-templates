@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-scanline-annotate-focus--scanline-annotate-focus",
+  "revision": 0,
+  "rootInstanceId": "7d7f0479-8d0f-444e-8868-97e06b977b10",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "7d7f0479-8d0f-444e-8868-97e06b977b10": {
+      "componentId": "sc-scanline-annotate-focus--scanline-annotate-focus",
+      "values": {
+        "copy1": "Recipes",
+        "copy2": "Gallery",
+        "copy3": "Docs",
+        "copy4": "GitHub",
+        "copy5": "Your product,",
+        "copy6": "in",
+        "copy7": "motion.",
+        "copy8": "Cinematic product videos, crafted by your agent. From screenshot to showreel.",
+        "copy9": "Render a launch film",
+        "copy10": "▶ Tide Vase launch film"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

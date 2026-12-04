@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-wall-reveal-moves--bento-light-up",
+  "revision": 0,
+  "rootInstanceId": "f311250e-f539-4f16-826c-07d0fea99450",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "f311250e-f539-4f16-826c-07d0fea99450": {
+      "componentId": "sc-wall-reveal-moves--bento-light-up",
+      "values": {
+        "accent": "#e8b45e"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "sc-tear-streak-transitions--glitch-displace",
+  "revision": 0,
+  "rootInstanceId": "e90af7d3-d672-4e57-b160-1f8ce9afbbd0",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.5
+  },
+  "instances": {
+    "e90af7d3-d672-4e57-b160-1f8ce9afbbd0": {
+      "componentId": "sc-tear-streak-transitions--glitch-displace",
+      "values": {
+        "copy1": "Releases",
+        "copy2": "is",
+        "copy3": "live.",
+        "copy4": "ms",
+        "copy5": "4.0.0 · SHA 9F3C2E1"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

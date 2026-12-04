@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-integration-hub-map--integration-hub-map",
+  "revision": 0,
+  "rootInstanceId": "41980288-14fd-47a3-9331-f60af4b9ea62",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "41980288-14fd-47a3-9331-f60af4b9ea62": {
+      "componentId": "sc-integration-hub-map--integration-hub-map",
+      "values": {
+        "copy1": "Launch Film v3",
+        "copy2": "Shot 04 · Crash Zoom Punch",
+        "copy3": "Pricing Page Captures",
+        "copy4": "Hero Frame Design",
+        "copy5": "Beat Grid · Soundtrack",
+        "copy6": "Render Archive",
+        "copy7": "Render launch film - 1080p",
+        "copy8": "RECENT",
+        "copy9": "+ Add Shot Filter",
+        "copy10": "QUICK FILTERS"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

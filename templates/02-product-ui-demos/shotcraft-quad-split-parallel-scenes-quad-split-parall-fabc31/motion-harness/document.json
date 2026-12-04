@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-quad-split-parallel-scenes--quad-split-parallel-scenes",
+  "revision": 0,
+  "rootInstanceId": "b2d878c2-24a4-4ecc-9d6c-aee2c1faac29",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3
+  },
+  "instances": {
+    "b2d878c2-24a4-4ecc-9d6c-aee2c1faac29": {
+      "componentId": "sc-quad-split-parallel-scenes--quad-split-parallel-scenes",
+      "values": {
+        "copy1": "Launch film.",
+        "copy2": "Web",
+        "copy3": "bundle 1.8s",
+        "copy4": "frames 900/900",
+        "copy5": "promo.mp4",
+        "copy6": "ready",
+        "copy7": "Render",
+        "copy8": "Prompt.",
+        "copy9": "Render.",
+        "copy10": "Ship."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

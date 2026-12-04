@@ -1,0 +1,22 @@
+{
+  "compositionId": "sc-chip-grid-single-select-blackout--chip-grid-single-select-blackout",
+  "title": "灰闪单选反黑",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · · Billing cycle",
+    "copy2": "文案 2 · How would you like to pay?",
+    "copy3": "文案 3 · /mo",
+    "copy4": "文案 4 · Save 18% · billed $413.28 "
+  },
+  "values": {
+    "copy1": "· Billing cycle",
+    "copy2": "How would you like to pay?",
+    "copy3": "/mo",
+    "copy4": "Save 18% · billed $413.28 yearly"
+  }
+}

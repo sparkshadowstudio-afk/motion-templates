@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-light-play-moves--spotlight-sweep",
+  "revision": 0,
+  "rootInstanceId": "88468a8d-ea84-47d6-928b-4ee814c2c638",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.666666666666667
+  },
+  "instances": {
+    "88468a8d-ea84-47d6-928b-4ee814c2c638": {
+      "componentId": "sc-light-play-moves--spotlight-sweep",
+      "values": {
+        "copy1": "Craft the",
+        "copy2": "shot.",
+        "copy3": "Tonight · World premiere",
+        "copy4": "Cinematic product videos, crafted by your agent."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

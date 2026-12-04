@@ -1,0 +1,35 @@
+{
+  "index": 85,
+  "slug": "shotcraft-neon-frame-forerun-neon-frame-forerun-e8e01c",
+  "id": "shotcraft:neon-frame-forerun:neon-frame-forerun",
+  "title_zh": "霓虹框先行",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "强透视直角霓虹框自左缘两头奔画先行成型，页面在框内由暗转亮，同时框内组件/文字从 3D 上空带同形软影错峰贴落、随页面点亮同步完成贴合，背景霓虹群（demo 为同形框纵深回声隧道）终段熄灭让位",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "f1088fa18455fbb3325326132ea014dacdae5b1ecd2b19ac5618e5d3c2164a32",
+  "vmgRelPath": "02-产品界面与演示/霓虹框先行--e8e01c4c/工程.vmg",
+  "paramCount": 3,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3"
+  ],
+  "editScope": "文案 1 · Good morning, Dana；文案 2 · Tue, Oct 14；文案 3 · TODAY",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\085_02_shotcraft-neon-frame-forerun-neon-frame-forerun-e8e01c.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-neon-frame-forerun-neon-frame-forerun-e8e01c\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-neon-frame-forerun-neon-frame-forerun-e8e01c\\hyperframes"
+}

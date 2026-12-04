@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "hf-data-chart",
+  "revision": 0,
+  "rootInstanceId": "a3f22fb7-9908-462f-bffc-eb6960a9b60b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 15
+  },
+  "instances": {
+    "a3f22fb7-9908-462f-bffc-eb6960a9b60b": {
+      "componentId": "hf-data-chart",
+      "values": {
+        "copy1": "Monthly Revenue vs. Conversion Rate",
+        "copy2": "Jan–Jun 2024, in thousands",
+        "copy3": "Revenue",
+        "copy4": "Conversion Rate",
+        "copy5": "Source: Internal analytics"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

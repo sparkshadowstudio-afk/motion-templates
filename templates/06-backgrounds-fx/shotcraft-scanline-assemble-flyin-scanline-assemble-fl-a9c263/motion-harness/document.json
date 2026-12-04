@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-scanline-assemble-flyin--scanline-assemble-flyin",
+  "revision": 0,
+  "rootInstanceId": "09a06c6b-7c8e-40e3-b150-e9fa6a7a359a",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.2
+  },
+  "instances": {
+    "09a06c6b-7c8e-40e3-b150-e9fa6a7a359a": {
+      "componentId": "sc-scanline-assemble-flyin--scanline-assemble-flyin",
+      "values": {
+        "copy1": "Recipes",
+        "copy2": "Gallery",
+        "copy3": "Docs",
+        "copy4": "Get the skill",
+        "copy5": "NEW",
+        "copy6": "Motion workbench",
+        "copy7": "Shoot the",
+        "copy8": "launch film.",
+        "copy9": "One prompt to a finished promo. Your agent lines up every cut for you.",
+        "copy10": "Start shooting"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

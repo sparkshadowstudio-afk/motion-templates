@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "compositionId": "hf-caption-glitch-rgb",
+  "revision": 0,
+  "rootInstanceId": "88f4f2eb-ee42-42fe-9e04-bd51d7cfc90c",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 8
+  },
+  "instances": {
+    "88f4f2eb-ee42-42fe-9e04-bd51d7cfc90c": {
+      "componentId": "hf-caption-glitch-rgb",
+      "values": {
+        "word1": "Every",
+        "word2": "great",
+        "word3": "video",
+        "word4": "starts",
+        "word5": "with",
+        "word6": "a",
+        "word7": "single",
+        "word8": "frame.",
+        "word9": "HyperFrames",
+        "word10": "lets",
+        "word11": "you",
+        "word12": "write",
+        "word13": "HTML",
+        "word14": "and",
+        "word15": "render",
+        "word16": "professional",
+        "word17": "video.",
+        "word18": "No",
+        "word19": "timeline.",
+        "word20": "No",
+        "word21": "drag",
+        "word22": "and",
+        "word23": "drop.",
+        "word24": "Just",
+        "word25": "code",
+        "word26": "that",
+        "word27": "becomes",
+        "word28": "cinema."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

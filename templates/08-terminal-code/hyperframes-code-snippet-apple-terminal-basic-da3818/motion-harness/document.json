@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-basic-pro",
+  "revision": 2,
+  "rootInstanceId": "a4653e4a-703f-4273-999a-bf1fe991c659",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "a4653e4a-703f-4273-999a-bf1fe991c659": {
+      "componentId": "code-snippet-apple-terminal-basic",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "ls -la",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys001",
+        "output2": "total 48",
+        "output3": "drwxr-xr-x 8 user staff 256 Jun 2 09:10 .",
+        "output4": "drwxr-xr-x 42 user staff 1344 Jun 1 18:22 ..",
+        "output5": "-rw-r--r-- 1 user staff 872 May 30 14:05 README.md",
+        "output6": "drwxr-xr-x 5 user staff 160 Jun 2 09:10 dist",
+        "output7": "drwxr-xr-x 12 user staff 384 Jun 2 09:10 node_modules",
+        "output8": "-rw-r--r-- 1 user staff 1204 Jun 2 09:08 package.json",
+        "output9": "drwxr-xr-x 6 user staff 192 Jun 2 09:10 src",
+        "output10": "-rw-r--r-- 1 user staff 348 May 29 11:42 tsconfig.json"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

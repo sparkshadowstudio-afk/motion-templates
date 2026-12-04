@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-brand-frame-snap--brand-frame-snap",
+  "revision": 0,
+  "rootInstanceId": "ef53ecea-3426-45a5-9c67-8a766d89922c",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "ef53ecea-3426-45a5-9c67-8a766d89922c": {
+      "componentId": "sc-brand-frame-snap--brand-frame-snap",
+      "values": {
+        "copy1": "Landing",
+        "copy2": "Promo card",
+        "copy3": "Layers",
+        "copy4": "Tokens",
+        "copy5": "Assets",
+        "copy6": "Export",
+        "copy7": "Frame",
+        "copy8": "Fill",
+        "copy9": "14161F",
+        "copy10": "Auto layout"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

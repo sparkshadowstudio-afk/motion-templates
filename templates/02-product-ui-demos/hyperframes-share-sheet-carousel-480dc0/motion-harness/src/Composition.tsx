@@ -1,0 +1,12 @@
+import React from 'react';
+import {defineComposition,defineComponent,field,ControlPanel,ControlGroup,defineFont,useFont,useAsset} from '@motionharness/sdk';
+import chinese from '../assets/NotoSansSC.ttf';
+import {Scene} from './Scene';
+import asset0 from '../assets/original-0.svg';
+import asset1 from '../assets/original-1.jpg';
+import asset2 from '../assets/original-2.jpg';
+import asset3 from '../assets/original-3.jpg';
+import asset4 from '../assets/original-4.jpg';
+const KEYS=["copy1", "copy2", "copy3", "copy4", "copy5"] as const;
+const component=defineComponent({id:"hf-share-sheet-carousel",parameters:{copy1:field.text({"label": "文案 1 · Share", "default": "Share"}),copy2:field.text({"label": "文案 2 · HyperFrames", "default": "HyperFrames"}),copy3:field.text({"label": "文案 3 · OPEN-SOURCE VIDEO ENGINE ", "default": "OPEN-SOURCE VIDEO ENGINE · SHIP FROM HTML"}),copy4:field.text({"label": "文案 4 · Decline", "default": "Decline"}),copy5:field.text({"label": "文案 5 · Accept", "default": "Accept"})},controls:{main:{label:'模板快捷参数',placement:'standard',parameters:KEYS,component({instanceId,renderField}){return <ControlPanel><ControlGroup label="画面内容（主要拍点固定）" defaultOpen>{KEYS.map(name=><div key={name}>{renderField({$instance:instanceId},name)}</div>)}</ControlGroup></ControlPanel>}}},component(p){const cjk=useFont(chinese);const fonts={};const assetUrls={"__MH_ASSET_0__":useAsset(asset0),"__MH_ASSET_1__":useAsset(asset1),"__MH_ASSET_2__":useAsset(asset2),"__MH_ASSET_3__":useAsset(asset3),"__MH_ASSET_4__":useAsset(asset4)};return <Scene values={{...p,cjk,fonts,assetUrls}}/>;}});
+export default defineComposition({id:"hf-share-sheet-carousel",component,fonts:[],width:1080,height:1920,fps:30,duration:7.2333});

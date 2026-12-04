@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "compositionId": "sc-gauge-readout-moves--needle-sweep-selftest",
+  "revision": 0,
+  "rootInstanceId": "ccd7f47b-317e-423c-8523-0c9556644377",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "ccd7f47b-317e-423c-8523-0c9556644377": {
+      "componentId": "sc-gauge-readout-moves--needle-sweep-selftest",
+      "values": {
+        "copy1": "Render node health",
+        "copy2": "· render-node-02 · 3 sensors"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

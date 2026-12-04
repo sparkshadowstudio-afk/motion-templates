@@ -1,0 +1,33 @@
+{
+  "index": 139,
+  "slug": "shotcraft-value-stagger-gradient-value-stagger-gradien-7a19e9",
+  "id": "shotcraft:value-stagger-gradient:value-stagger-gradient",
+  "title_zh": "数值梯度铺开",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "16 根柱入场时 delay 是时间错峰，同时高度/色相/位移/模糊四个属性各自铺成从首到末的数值梯度；第二拍把错峰原点换成中心，脉冲幅度以中心为最大重新铺开",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "6f130b20d5e646aea63dd311b259c3964d6c5b84073372fcbaa71b8cccef525a",
+  "vmgRelPath": "02-产品界面与演示/数值梯度铺开--7a19e9a6/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "accent"
+  ],
+  "editScope": "主画面配色",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。 配色参数只控制源码中选定的一处色值，其他同色图形不联动；原稿文字仍在可编辑源码内。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\139_02_shotcraft-value-stagger-gradient-value-stagger-gradien-7a19e9.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-value-stagger-gradient-value-stagger-gradien-7a19e9\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-value-stagger-gradient-value-stagger-gradien-7a19e9\\hyperframes"
+}

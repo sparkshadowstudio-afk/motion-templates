@@ -1,0 +1,87 @@
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #0a0a0f;
+      }
+    
+
+        [data-composition-id="logo-outro"] .canvas {
+          width: 1920px;
+          height: 1080px;
+          background: #0a0a0f;
+          position: relative;
+          overflow: hidden;
+          font-family:var(--template-font);
+        }
+
+        [data-composition-id="logo-outro"] .logo-container {
+          position: absolute;
+          left: 880px;
+          top: 380px;
+          width: 160px;
+          height: 240px;
+          z-index: 2;
+        }
+
+        [data-composition-id="logo-outro"] .logo-piece {
+          transform-origin: center center;
+          opacity: 0;
+        }
+
+        [data-composition-id="logo-outro"] .logo-glow {
+          position: absolute;
+          left: 760px;
+          top: 300px;
+          width: 400px;
+          height: 400px;
+          background: radial-gradient(circle, rgba(162, 89, 255, 0.25) 0%, rgba(10, 10, 15, 0) 70%);
+          border-radius: 50%;
+          opacity: 0;
+          pointer-events: none;
+          z-index: 1;
+        }
+
+        [data-composition-id="logo-outro"] .text-container {
+          position: absolute;
+          top: 720px;
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          z-index: 3;
+        }
+
+        [data-composition-id="logo-outro"] .tagline {
+          font-size: 44px;
+          font-weight: 500;
+          color: white;
+          opacity: 0;
+          margin-bottom: 32px;
+          text-align: center;
+        }
+
+        [data-composition-id="logo-outro"] .url-pill {
+          background: #1a1a1f;
+          border: 1px solid #2c2c2c;
+          border-radius: 100px;
+          padding: 8px 24px;
+          opacity: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        [data-composition-id="logo-outro"] .url-text {
+          font-size: 18px;
+          color: #666;
+          letter-spacing: 0.5px;
+        }
+      

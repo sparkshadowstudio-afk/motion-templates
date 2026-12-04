@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-blur",
+  "revision": 0,
+  "rootInstanceId": "396089f8-4842-49a0-a31b-a5db924aeabc",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 20
+  },
+  "instances": {
+    "396089f8-4842-49a0-a31b-a5db924aeabc": {
+      "componentId": "hf-transitions-blur",
+      "values": {
+        "copy1": "TRANSITION CATALOG",
+        "copy2": "Blur Transitions",
+        "copy3": "3 transitions",
+        "copy4": "ONE",
+        "copy5": "SCENE A",
+        "copy6": "TWO",
+        "copy7": "SCENE B",
+        "copy8": "Blur Through",
+        "copy9": "Use a blur through transition",
+        "copy10": "Directional Blur",
+        "copy11": "Use a directional blur transition with motion skew",
+        "copy12": "Calm Blur Through",
+        "copy13": "Use a slow calm blur through transition",
+        "copy14": "BLUR TRANSITIONS",
+        "copy15": "3 Transitions"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

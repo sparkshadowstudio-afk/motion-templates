@@ -1,0 +1,124 @@
+
+      .template-scene *,
+      .template-scene *::before,
+      .template-scene *::after {
+        box-sizing: border-box;
+      }
+
+      .template-scene {
+        width: 1920px;
+        height: 1080px;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Instrument Serif", serif;
+      }
+
+      #parallax-layers {
+        pointer-events: none;
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      /* Behind captions: big red 3D text */
+      .behind-caption-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+        transform: translateZ(0);
+      }
+
+      /* Front captions */
+      .front-caption-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        pointer-events: none;
+        transform: translateZ(0);
+      }
+
+      .behind-safe-zone {
+        position: absolute;
+        top: 40px;
+        left: 0;
+        width: 1920px;
+        height: 500px;
+      }
+
+      .front-safe-zone {
+        position: absolute;
+        top: 700px;
+        left: 0;
+        width: 1920px;
+        height: 300px;
+      }
+
+      .caption-block {
+        position: absolute;
+        left: 50%;
+        top: 0;
+        transform: translateX(-50%);
+        opacity: 0;
+        transform-origin: 50% 50%;
+        will-change: transform, opacity;
+        backface-visibility: hidden;
+      }
+
+      .caption-line {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 14px;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+
+      .caption-line--behind {
+        transform: scaleY(2.8);
+        transform-origin: 50% 0%;
+      }
+
+      .word {
+        display: inline-block;
+        will-change: transform, opacity;
+        backface-visibility: hidden;
+      }
+
+      .word--behind {
+        font-family: "Instrument Serif", serif;
+        font-size: 220px;
+        font-weight: 400;
+        font-style: normal;
+        line-height: 0.9;
+        color: #e50914;
+        -webkit-text-stroke: 5px #e50914;
+        text-shadow: 2px 4px 4px #a30610;
+      }
+
+      .word--front-normal {
+        font-family: "Instrument Serif", serif;
+        font-size: 130px;
+        font-weight: 400;
+        font-style: normal;
+        color: #eeeeee;
+        text-shadow:
+          0 2px 12px rgba(0, 0, 0, 0.6),
+          0 4px 24px rgba(0, 0, 0, 0.35);
+      }
+
+      .word--front-italic {
+        font-family: "Instrument Serif", serif;
+        font-size: 130px;
+        font-weight: 400;
+        font-style: italic;
+        color: #eeeeee;
+        text-shadow:
+          0 2px 12px rgba(0, 0, 0, 0.6),
+          0 4px 24px rgba(0, 0, 0, 0.35);
+      }
+    
+.template-scene{background:#000;}

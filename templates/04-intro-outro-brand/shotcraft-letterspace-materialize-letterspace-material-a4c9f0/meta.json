@@ -1,0 +1,33 @@
+{
+  "index": 149,
+  "slug": "shotcraft-letterspace-materialize-letterspace-material-a4c9f0",
+  "id": "shotcraft:letterspace-materialize:letterspace-materialize",
+  "title_zh": "字距结晶字标",
+  "category_zh": "04-片头片尾与品牌",
+  "category_slug": "04-intro-outro-brand",
+  "description": "大字距字标全字符并行连续描画结晶——所有字母同帧起笔、笔画像手写一样连续生长、同帧齐收成词；氛围底景上的品牌字标显影",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.5,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "9e6fdf147fc5593b9d66eca1ecd6a0e31ca15dabc633b29ab920dd815173c9d9",
+  "vmgRelPath": "04-片头片尾与品牌/字距结晶字标--a4c9f04d/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "accent"
+  ],
+  "editScope": "主画面配色",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。 配色参数只控制源码中选定的一处色值，其他同色图形不联动；原稿文字仍在可编辑源码内。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\149_04_shotcraft-letterspace-materialize-letterspace-material-a4c9f0.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\04-intro-outro-brand\\shotcraft-letterspace-materialize-letterspace-material-a4c9f0\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\04-intro-outro-brand\\shotcraft-letterspace-materialize-letterspace-material-a4c9f0\\hyperframes"
+}

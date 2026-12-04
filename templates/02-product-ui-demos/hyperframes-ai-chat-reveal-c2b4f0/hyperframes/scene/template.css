@@ -1,0 +1,428 @@
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #000;
+      }
+      .template-scene {
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, var(--cjk-font), sans-serif;
+      }
+      /* The measured 750x1624 device UI is scaled uniformly into a standard
+         1080x1920 portrait canvas so its keyboard geometry stays pixel-true. */
+      #acr-root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      #acr-chat {
+        background: #fdfdfd;
+      }
+      .acr-stage {
+        position: absolute;
+        left: 96.6502px;
+        top: 0;
+        width: 750px;
+        height: 1624px;
+        transform: scale(1.18226601);
+        transform-origin: top left;
+      }
+      #acr-chat-bg {
+        position: absolute;
+        inset: 0;
+        background: #fdfdfd;
+      }
+
+      /* status bar */
+      #acr-statusbar {
+        position: absolute;
+        top: 14px;
+        left: 0;
+        right: 0;
+        height: 44px;
+      }
+      #acr-clock {
+        position: absolute;
+        left: 39px;
+        top: 9px;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: 2.4px;
+        font-variant-numeric: tabular-nums;
+        color: #0d0d0d;
+      }
+      #acr-sicons {
+        position: absolute;
+        right: 26px;
+        top: 8px;
+        display: flex;
+        gap: 9px;
+        align-items: center;
+      }
+
+      /* header */
+      #acr-header {
+        position: absolute;
+        top: 64px;
+        left: 0;
+        right: 0;
+        height: 52px;
+      }
+      #acr-hleft {
+        position: absolute;
+        left: 28px;
+        top: 12px;
+      }
+      #acr-htitle {
+        position: absolute;
+        left: 0;
+        right: 48px;
+        text-align: center;
+        top: 13px;
+        font-size: 22px;
+        font-weight: 600;
+        color: #0d0d0d;
+      }
+      .acr-hicons {
+        position: absolute;
+        right: 28px;
+        top: 14px;
+        display: flex;
+        gap: 26px;
+        align-items: center;
+      }
+      #acr-hicons-b {
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      /* user bubble */
+      #acr-bubble {
+        position: absolute;
+        top: 129px;
+        right: 32px;
+        max-width: 544px;
+        background: #f3f3f3;
+        border-radius: 34px;
+        padding: 20px 30px;
+        font-size: 27px;
+        line-height: 38.6px;
+        color: #111;
+        letter-spacing: 1.25px;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      /* answer */
+      #acr-answer {
+        position: absolute;
+        top: 267px;
+        left: 33px;
+        width: 662px;
+        font-size: 27px;
+        line-height: 38.6px;
+        color: #141414;
+        letter-spacing: 1.25px;
+      }
+      #acr-answer .acr-ap {
+        margin: 0 0 15.5px 0;
+      }
+      #acr-answer .acr-ali {
+        display: flex;
+        margin: 0 0 6.5px 0;
+      }
+      #acr-answer .acr-mark {
+        width: 30px;
+        flex: 0 0 30px;
+        text-align: center;
+        font-size: 18px;
+        line-height: 38.6px;
+      }
+      #acr-answer .acr-alitext {
+        flex: 1;
+      }
+      .acr-w {
+        opacity: 0;
+      }
+      #acr-dot {
+        position: absolute;
+        left: 32px;
+        top: 279px;
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        background: #646464;
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      /* composer (rest dock; rides keyboard via transform) */
+      #acr-composer {
+        position: absolute;
+        left: 30px;
+        right: 30px;
+        bottom: 31px;
+      }
+      #acr-pill {
+        position: relative;
+        width: 100%;
+        min-height: 81px;
+        background: #fff;
+        border: 2px solid #ececec;
+        border-radius: 41px;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+        display: flex;
+        align-items: center;
+        padding: 13px 160px 13px 78px;
+      }
+      #acr-plusi {
+        position: absolute;
+        left: 30px;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      #acr-ph {
+        position: absolute;
+        left: 78px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #767676;
+        font-size: 28px;
+        letter-spacing: 1.25px;
+      }
+      #acr-ctextwrap {
+        width: 100%;
+        min-height: 38px;
+      }
+      #acr-ctext {
+        font-size: 29px;
+        line-height: 38px;
+        color: #0d0d0d;
+        letter-spacing: 1.25px;
+        visibility: hidden;
+        opacity: 0;
+      }
+      #acr-caret {
+        display: inline-block;
+        width: 3px;
+        height: 30px;
+        margin-left: 2px;
+        border-radius: 1.5px;
+        background: #0d0d0d;
+        vertical-align: -4px;
+        visibility: hidden;
+        opacity: 0;
+      }
+      #acr-cmic {
+        position: absolute;
+        right: 80px;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+      .acr-cbtn {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+      }
+      #acr-btn-send-grey {
+        background: #ececec;
+      }
+      #acr-btn-send-black {
+        background: #0d0d0d;
+        visibility: hidden;
+        opacity: 0;
+      }
+      #acr-btn-stop {
+        background: #0d0d0d;
+        visibility: hidden;
+        opacity: 0;
+      }
+      #acr-btn-stop .acr-sq {
+        width: 19px;
+        height: 19px;
+        border-radius: 5px;
+        background: #fff;
+      }
+
+      /* keyboard: geometry and #d2d5e0 ground measured from the reference */
+      #acr-keyboard {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 750px;
+        height: 482px;
+        background: #d2d5e0;
+      }
+      #acr-suggest {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 74px;
+        display: flex;
+      }
+      #acr-suggest .acr-sug {
+        flex: 1;
+        display: grid;
+        place-items: center;
+        font-size: 29px;
+        color: #0d0d0d;
+        position: relative;
+      }
+      #acr-suggest .acr-sug + .acr-sug::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 16px;
+        bottom: 16px;
+        width: 1.5px;
+        background: #bcbabf;
+      }
+      .acr-key {
+        position: absolute;
+        height: 74px;
+        background: #fdfdfd;
+        border-radius: 10px;
+        box-shadow: 0 2px 0 #8b8a8f;
+        display: grid;
+        place-items: center;
+        font-size: 32px;
+        color: #000;
+      }
+      .acr-gkey {
+        background: #aeacaf;
+      }
+      .acr-num,
+      .acr-spc {
+        font-size: 27px;
+      }
+      .acr-kbstrip {
+        position: absolute;
+        bottom: 10px;
+        left: 0;
+        right: 0;
+        height: 52px;
+      }
+      .acr-kglobe {
+        position: absolute;
+        left: 48px;
+        top: 21px;
+      }
+      .acr-kmic {
+        position: absolute;
+        right: 52px;
+        top: 23px;
+      }
+
+      /* end card: the HyperFrames closing card, on the family's dark ground */
+      #acr-endcard-inner {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #14110e 0%, #221b13 100%);
+        opacity: 0;
+      }
+      #acr-eclogo {
+        position: absolute;
+        left: 255px;
+        top: 112px;
+        width: 240px;
+        height: 72px;
+      }
+      #acr-ecstar {
+        position: absolute;
+        left: 610px;
+        top: 230px;
+      }
+      #acr-ecvideo {
+        position: absolute;
+        left: 222px;
+        top: 336px;
+        width: 283px;
+        height: 454px;
+        border-radius: 36px;
+        background: linear-gradient(165deg, #0f3a2c 0%, #0a9c6b 78%, #3ce6ac 100%);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      #acr-ecvideo .acr-play {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 108px;
+        height: 108px;
+        border-radius: 50%;
+        background: rgba(253, 253, 253, 0.94);
+        display: grid;
+        place-items: center;
+      }
+      #acr-echead {
+        position: absolute;
+        top: 946px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-weight: 700;
+        font-size: 57px;
+        line-height: 58px;
+        color: #f7ece5;
+        letter-spacing: 0.5px;
+      }
+      #acr-ecsub {
+        position: absolute;
+        top: 1084px;
+        left: 65px;
+        right: 65px;
+        text-align: center;
+        font-weight: 500;
+        font-size: 31px;
+        line-height: 40px;
+        color: #cfc4b8;
+      }
+      #acr-eccta {
+        position: absolute;
+        left: 160px;
+        top: 1406px;
+        width: 429px;
+        height: 87px;
+        background: #3ce6ac;
+        border-radius: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+      }
+      #acr-eccta .acr-lbl {
+        color: #0d0d0d;
+        font-weight: 700;
+        font-size: 33px;
+        letter-spacing: 0.3px;
+      }
+      #acr-ecfoot {
+        position: absolute;
+        top: 1536px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-weight: 700;
+        font-size: 25px;
+        letter-spacing: 4px;
+        color: #3ce6ac;
+      }
+    

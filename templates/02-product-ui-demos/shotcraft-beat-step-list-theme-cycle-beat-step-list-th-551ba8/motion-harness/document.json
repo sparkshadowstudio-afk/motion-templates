@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-beat-step-list-theme-cycle--beat-step-list-theme-cycle",
+  "revision": 0,
+  "rootInstanceId": "cfb95d2c-5f4f-431c-bb98-2ba9ccbc8b56",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "cfb95d2c-5f4f-431c-bb98-2ba9ccbc8b56": {
+      "componentId": "sc-beat-step-list-theme-cycle--beat-step-list-theme-cycle",
+      "values": {
+        "copy1": "minimal",
+        "copy2": "clean",
+        "copy3": "modern",
+        "copy4": "playful",
+        "copy5": "expressive",
+        "copy6": "bold",
+        "copy7": "yours.",
+        "copy8": "timeless",
+        "copy9": "quiet",
+        "copy10": "Make it"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-card-flip-reveal--card-flip-reveal",
+  "title": "卡片翻面揭示",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · One line in, a whole film ",
+    "copy2": "文案 2 · faster first cut",
+    "copy3": "文案 3 · Camera moves, pre-tuned.",
+    "copy4": "文案 4 · time spent keyframing",
+    "copy5": "文案 5 · Every shot, one search awa",
+    "copy6": "文案 6 · to find the right move",
+    "copy7": "文案 7 · Make a 30s launch film,",
+    "copy8": "文案 8 · open on a crash zoom",
+    "copy9": "文案 9 · and",
+    "copy10": "文案 10 · end on the logo sting."
+  },
+  "values": {
+    "copy1": "One line in, a whole film out.",
+    "copy2": "faster first cut",
+    "copy3": "Camera moves, pre-tuned.",
+    "copy4": "time spent keyframing",
+    "copy5": "Every shot, one search away.",
+    "copy6": "to find the right move",
+    "copy7": "Make a 30s launch film,",
+    "copy8": "open on a crash zoom",
+    "copy9": "and",
+    "copy10": "end on the logo sting."
+  }
+}

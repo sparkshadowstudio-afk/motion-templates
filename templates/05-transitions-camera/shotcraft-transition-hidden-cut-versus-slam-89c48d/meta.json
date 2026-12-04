@@ -1,0 +1,38 @@
+{
+  "index": 129,
+  "slug": "shotcraft-transition-hidden-cut-versus-slam-89c48d",
+  "id": "shotcraft:transition-hidden-cut:versus-slam",
+  "title_zh": "隐藏切点转场 · versus-slam 对撞开屏",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "左右两半屏带斜切边从画外加速对冲撞合，撞击帧白闪+震屏+VS 盖章，切点就是撞击本身",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.5,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "e161573a4dd9f5b360b4ff8ec1377f44eaf857fc2ffb6dceac42eab85d4c8b94",
+  "vmgRelPath": "05-转场与镜头/隐藏切点转场 · versus-slam 对撞开屏--89c48d01/工程.vmg",
+  "paramCount": 6,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6"
+  ],
+  "editScope": "文案 1 · Storyboards, keyframes and；文案 2 · Your agent shoots, cuts an；文案 3 · Product launch film；文案 4 · What does a promo take?；文案 5 · VS；文案 6 · Direct the film. Let the a",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\129_05_shotcraft-transition-hidden-cut-versus-slam-89c48d.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-transition-hidden-cut-versus-slam-89c48d\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-transition-hidden-cut-versus-slam-89c48d\\hyperframes"
+}

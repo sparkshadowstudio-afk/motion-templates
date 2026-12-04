@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-scale",
+  "revision": 0,
+  "rootInstanceId": "199c8fb3-af09-41f9-85d3-acfef4241c96",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 15
+  },
+  "instances": {
+    "199c8fb3-af09-41f9-85d3-acfef4241c96": {
+      "componentId": "hf-transitions-scale",
+      "values": {
+        "copy1": "TRANSITION CATALOG",
+        "copy2": "Scale Transitions",
+        "copy3": "2 transitions",
+        "copy4": "ONE",
+        "copy5": "SCENE A",
+        "copy6": "TWO",
+        "copy7": "SCENE B",
+        "copy8": "Zoom Through",
+        "copy9": "Use a zoom through transition",
+        "copy10": "Zoom Out",
+        "copy11": "Use a zoom out transition",
+        "copy12": "SCALE TRANSITIONS",
+        "copy13": "2 Transitions"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

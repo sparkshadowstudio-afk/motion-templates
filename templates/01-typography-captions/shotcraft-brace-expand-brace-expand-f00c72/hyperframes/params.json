@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-brace-expand--brace-expand",
+  "title": "括号拉幕",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · // shot recipes for your a"
+  },
+  "values": {
+    "copy1": "// shot recipes for your agent"
+  }
+}

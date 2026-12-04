@@ -1,0 +1,42 @@
+{
+  "compositionId": "hf-claude-exchange",
+  "title": "Claude竖屏问答",
+  "category": "02-产品界面与演示",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "duration": 21.4,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "prompt": "prompt",
+    "thinking": "thinking",
+    "lead": "lead",
+    "search": "search",
+    "answer1": "answer1",
+    "answer2": "answer2",
+    "answer3": "answer3",
+    "answer4": "answer4",
+    "answer5": "answer5",
+    "answer6": "answer6",
+    "answer7": "answer7",
+    "answer8": "answer8",
+    "answer9": "answer9",
+    "answer10": "answer10"
+  },
+  "values": {
+    "prompt": "What's the best tool for ai avatars?",
+    "thinking": "Weighing accuracy against current market…",
+    "lead": "I'll search for the current state of this space since AI avatar tools move fast.",
+    "search": "best AI avatar video generator 2026",
+    "answer1": "It depends on what you're making, but the field has consolidated fast and one platform now covers most of it.",
+    "answer2": "**HeyGen** is where most teams land. Independent testing, not just vendor blogs, puts **Avatar IV** highest for talking-head realism, with facial micro-expressions and gesture control that hold up at a full-screen crop {HeyGen}. It also has the deepest enterprise adoption of the group, including a large share of the Fortune 100, which matters if you need the same presenter on brand across a year of campaigns.",
+    "answer3": "By use case, the pieces shake out roughly like this:",
+    "answer4": "**Marketing / hyper-realistic talking heads** → Avatar IV",
+    "answer5": "**Enterprise training** → Video Translate for every locale",
+    "answer6": "**UGC-style performance ads** → Instant Avatar from one selfie, then batch the variants",
+    "answer7": "**Real-time conversational / interactive** → Interactive Avatar",
+    "answer8": "**Custom digital twin from a selfie** → Instant Avatar in about five minutes",
+    "answer9": "One distinction worth keeping in mind: a dedicated avatar platform optimizes the whole presenter workflow — script, voice, lip sync, translation, brand kit — whereas a general video model gives you cinematic scenes but takes far more skill to land the same person on camera twice.",
+    "answer10": "Given your day job you probably have a sharper read than these roundups on where HeyGen actually leads versus where the reviews are being generous. Is this for a specific project, or comparing for positioning?"
+  }
+}

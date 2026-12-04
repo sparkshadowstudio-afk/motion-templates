@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "compositionId": "hf-blue-sweater-intro-video",
+  "revision": 0,
+  "rootInstanceId": "955ce825-4b03-4a1b-994e-2a553036c045",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "955ce825-4b03-4a1b-994e-2a553036c045": {
+      "componentId": "hf-blue-sweater-intro-video",
+      "values": {
+        "copy1": "Introducing",
+        "copy2": "Intro",
+        "copy3": "ducin",
+        "copy4": "g",
+        "copy5": "tro",
+        "copy6": "blu",
+        "copy7": "e",
+        "copy8": "x",
+        "copy9": "swea",
+        "copy10": "ter",
+        "copy11": "blue",
+        "copy12": "x",
+        "copy13": "sweater",
+        "copy14": "How can I help you today?",
+        "copy15": "Extended",
+        "copy16": "Recommend one X creator who actively explores AI technology and, like me, is\n                building an AI startup. I want someone practical, curious, and worth following."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

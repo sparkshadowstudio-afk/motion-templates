@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "compositionId": "sc-carousel-3d--carousel-3d",
+  "revision": 0,
+  "rootInstanceId": "278f8962-fa71-44a5-9750-bdee02b95f35",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.6
+  },
+  "instances": {
+    "278f8962-fa71-44a5-9750-bdee02b95f35": {
+      "componentId": "sc-carousel-3d--carousel-3d",
+      "values": {
+        "copy1": "1080P · 30 FPS",
+        "copy2": "FPS"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "index": 109,
+  "slug": "shotcraft-shot-transitions-mask-wipe-bc0faa",
+  "id": "shotcraft:shot-transitions:mask-wipe",
+  "title_zh": "镜头交棒转场 · mask-wipe 穿窗",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "页面内真实元素（卡片）放大成全屏窗口，新场景从窗内长出接管",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "00057b40ad01832f217792b2408ebff7f33dfaa2e4e05d968088b97013d92a47",
+  "vmgRelPath": "05-转场与镜头/镜头交棒转场 · mask-wipe 穿窗--bc0faa93/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · PROJECT · ANALYTICS；文案 2 · Premiere Forecast；文案 3 · Views；文案 4 · Next 90 days；文案 5 · TODAY；文案 6 · MAY；文案 7 · JUN；文案 8 · JUL；文案 9 · AUG；文案 10 · SEP",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\109_05_shotcraft-shot-transitions-mask-wipe-bc0faa.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-shot-transitions-mask-wipe-bc0faa\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-shot-transitions-mask-wipe-bc0faa\\hyperframes"
+}

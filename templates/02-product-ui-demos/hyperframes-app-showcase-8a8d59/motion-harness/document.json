@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "compositionId": "hf-app-showcase",
+  "revision": 0,
+  "rootInstanceId": "2552d561-d0a0-4292-8bf2-1d7bb046626b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "2552d561-d0a0-4292-8bf2-1d7bb046626b": {
+      "componentId": "hf-app-showcase",
+      "values": {
+        "copy1": "Unleash Full Potential",
+        "copy2": "START NOW",
+        "copy3": "JM",
+        "copy4": "James Medrano",
+        "copy5": "Premium Member",
+        "copy6": "Weekly Goal",
+        "copy7": "M",
+        "copy8": "T",
+        "copy9": "W",
+        "copy10": "T",
+        "copy11": "F",
+        "copy12": "S",
+        "copy13": "S",
+        "copy14": "Your Progress",
+        "copy15": "See all",
+        "copy16": "Running"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

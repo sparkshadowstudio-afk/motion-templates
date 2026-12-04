@@ -1,0 +1,22 @@
+{
+  "compositionId": "terminal-simulator-pro",
+  "title": "终端命令演示",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "title": "窗口标题",
+    "files": "文件列表（每行一个）",
+    "command": "底部命令文字",
+    "lineDuration": "代码线展开时长（秒）"
+  },
+  "values": {
+    "title": "Terminal Simulator",
+    "files": "index.html\nstyle.css\ntimeline.js",
+    "command": "$ hyperframes render --skill=terminal-simulator",
+    "lineDuration": 0.24
+  }
+}

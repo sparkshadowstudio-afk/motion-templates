@@ -1,0 +1,33 @@
+{
+  "index": 185,
+  "slug": "hyperframes-north-korea-locked-down-6f1363",
+  "id": "hyperframes:north-korea-locked-down",
+  "title_zh": "地图聚焦朝鲜",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "写实地图推近朝鲜区域，叠加红色手绘圈、封锁标签和偏红的新闻调色。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 7.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 18,
+  "vmgSha256": "defe04a14f3e7255e7c4b9c3dca1b82091a802c23e54e90504cc615a629f7db7",
+  "vmgRelPath": "02-产品界面与演示/地图聚焦朝鲜--6f136303/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "copy1"
+  ],
+  "editScope": "文案 1 · © OpenStreetMap contribut",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\185_02_hyperframes-north-korea-locked-down-6f1363.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-north-korea-locked-down-6f1363\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-north-korea-locked-down-6f1363\\hyperframes"
+}

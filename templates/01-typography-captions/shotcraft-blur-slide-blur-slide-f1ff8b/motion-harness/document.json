@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "sc-blur-slide--blur-slide",
+  "revision": 0,
+  "rootInstanceId": "62293871-81e7-460d-a0fd-4f87d361fb64",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4
+  },
+  "instances": {
+    "62293871-81e7-460d-a0fd-4f87d361fb64": {
+      "componentId": "sc-blur-slide--blur-slide",
+      "values": {
+        "copy1": "feel",
+        "copy2": "cinematic.",
+        "copy3": "N° 07 — OCTOBER 2026",
+        "copy4": "PAGE 07",
+        "copy5": "RELEASE NOTES"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

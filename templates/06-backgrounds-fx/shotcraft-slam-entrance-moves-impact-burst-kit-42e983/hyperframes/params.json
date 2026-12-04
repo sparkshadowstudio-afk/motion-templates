@@ -1,0 +1,24 @@
+{
+  "compositionId": "sc-slam-entrance-moves--impact-burst-kit",
+  "title": "砸入式登场 · impact-burst-kit",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Cut a teaser",
+    "copy2": "文案 2 · Render launch film",
+    "copy3": "文案 3 · Storyboard it",
+    "copy4": "文案 4 · · formats",
+    "copy5": "文案 5 · One prompt to a finished p"
+  },
+  "values": {
+    "copy1": "Cut a teaser",
+    "copy2": "Render launch film",
+    "copy3": "Storyboard it",
+    "copy4": "· formats",
+    "copy5": "One prompt to a finished promo."
+  }
+}

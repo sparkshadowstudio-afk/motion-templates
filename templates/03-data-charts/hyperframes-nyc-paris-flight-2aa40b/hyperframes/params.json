@@ -1,0 +1,28 @@
+{
+  "compositionId": "hf-nyc-paris-flight",
+  "title": "纽约至巴黎航线",
+  "category": "03-数据与图表",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "copy1": "文案 1 · JFK / NYC",
+    "copy2": "文案 2 · CDG / FR",
+    "copy3": "文案 3 · ARRIVED",
+    "copy4": "文案 4 · Six-second transatlantic ",
+    "copy5": "文案 5 · TO",
+    "copy6": "文案 6 · 5,837 km compressed",
+    "copy7": "文案 7 · © OpenStreetMap contribut"
+  },
+  "values": {
+    "copy1": "JFK / NYC",
+    "copy2": "CDG / FR",
+    "copy3": "ARRIVED",
+    "copy4": "Six-second transatlantic hop",
+    "copy5": "TO",
+    "copy6": "5,837 km compressed",
+    "copy7": "© OpenStreetMap contributors © CARTO"
+  }
+}

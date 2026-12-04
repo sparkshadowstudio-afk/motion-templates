@@ -1,0 +1,37 @@
+{
+  "index": 87,
+  "slug": "shotcraft-outline-word-fill-outline-word-fill-1e5cad",
+  "id": "shotcraft:outline-word-fill:outline-word-fill",
+  "title_zh": "空心字点亮",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "空心词（细暖灰描边、500 字重）从 3.2 倍急缓收缩落位，虚线大圆随后从 2.8 倍收到字周围并缓慢自转，左右水平虚线从画框边缘内伸；描边先微微增亮，实心白热字在一帧内硬切点亮，一闪辉光即定格",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "fc73801017d14762a6097e4b6ad4bdb322c90cb010841c3662bd161c4440a787",
+  "vmgRelPath": "01-文字与字幕/空心字点亮--1e5cad28/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · BEFORE；文案 2 · 1 week；文案 3 · AFTER；文案 4 · 4 hrs；文案 5 · One prompt to a finished p",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\087_01_shotcraft-outline-word-fill-outline-word-fill-1e5cad.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-outline-word-fill-outline-word-fill-1e5cad\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-outline-word-fill-outline-word-fill-1e5cad\\hyperframes"
+}

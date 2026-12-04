@@ -1,0 +1,59 @@
+{
+  "version": 2,
+  "compositionId": "mg-cel-boil",
+  "revision": 0,
+  "rootInstanceId": "7ed35ef4-f412-451f-afd3-9ab8b2c0e6de",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "duration": 10
+  },
+  "instances": {
+    "7ed35ef4-f412-451f-afd3-9ab8b2c0e6de": {
+      "componentId": "hand-made-cel-scene",
+      "values": {
+        "boxBrand": "星火牌",
+        "boxDetail": "安全火柴",
+        "taglineLeft": "一帧一帧",
+        "taglineRight": "亲手点亮",
+        "taglineDuration": "8",
+        "soundtrack": {
+          "$instance": "546e1ff4-5168-4a14-bc44-61d76885c510"
+        }
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    },
+    "546e1ff4-5168-4a14-bc44-61d76885c510": {
+      "componentId": "hand-made-original-mix",
+      "values": {
+        "asset": {
+          "$asset": "20a788e4f92236602a29f891255503336b3d25735c9afbd8b39af46c3db6142a",
+          "kind": "audio",
+          "name": "original-mix.wav"
+        },
+        "volumeDb": 0,
+        "pan": 0,
+        "muted": false,
+        "startFrom": 0,
+        "fadeIn": 0,
+        "fadeOut": 0,
+        "playbackRate": 1,
+        "loop": false,
+        "hold": false,
+        "holdAt": 0,
+        "stream": 0,
+        "pitchMode": "resample"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0,
+        "duration": 10
+      },
+      "name": "原片配乐与音效"
+    }
+  }
+}

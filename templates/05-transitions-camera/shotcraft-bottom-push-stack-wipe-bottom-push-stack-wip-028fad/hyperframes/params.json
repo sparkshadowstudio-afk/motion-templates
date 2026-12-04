@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-bottom-push-stack-wipe--bottom-push-stack-wipe",
+  "title": "底推换章",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · One prompt.\\nOne film.",
+    "copy2": "文案 2 · Cut on\\nthe beat.",
+    "copy3": "文案 3 · Delivery,\\nautomated.",
+    "copy4": "文案 4 · Cut a 30s launch film for ",
+    "copy5": "文案 5 · Storyboard ready: 12 shots",
+    "copy6": "文案 6 · # launch-film",
+    "copy7": "文案 7 · 3 members",
+    "copy8": "文案 8 · Ines",
+    "copy9": "文案 9 · Render it ↗",
+    "copy10": "文案 10 · Beat sync · 128 BPM"
+  },
+  "values": {
+    "copy1": "One prompt.\nOne film.",
+    "copy2": "Cut on\nthe beat.",
+    "copy3": "Delivery,\nautomated.",
+    "copy4": "Cut a 30s launch film for our app.",
+    "copy5": "Storyboard ready: 12 shots, on beat.",
+    "copy6": "# launch-film",
+    "copy7": "3 members",
+    "copy8": "Ines",
+    "copy9": "Render it ↗",
+    "copy10": "Beat sync · 128 BPM"
+  }
+}

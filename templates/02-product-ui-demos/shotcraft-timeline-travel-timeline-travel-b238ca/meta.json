@@ -1,0 +1,42 @@
+{
+  "index": 127,
+  "slug": "shotcraft-timeline-travel-timeline-travel-b238ca",
+  "id": "shotcraft:timeline-travel:timeline-travel",
+  "title_zh": "时间线穿行",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "时间轴横移——镜头沿水平刻度轴加速掠过版本刻度，每过一格卡片弹立短停，末刻度急停推近",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.333,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "0917a83758e31676d6655ac051c445b60537a8cd801cd45219551b3f6db27610",
+  "vmgRelPath": "02-产品界面与演示/时间线穿行--b238ca69/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · v1.0；文案 2 · Public launch；文案 3 · Shot recipe cards, a templ；文案 4 · v2.0；文案 5 · Camera & sound；文案 6 · 2.5D camera moves with bea；文案 7 · v3.0；文案 8 · Motion workbench；文案 9 · Every shot, tuned in one p；文案 10 · Today",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\127_02_shotcraft-timeline-travel-timeline-travel-b238ca.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-timeline-travel-timeline-travel-b238ca\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-timeline-travel-timeline-travel-b238ca\\hyperframes"
+}

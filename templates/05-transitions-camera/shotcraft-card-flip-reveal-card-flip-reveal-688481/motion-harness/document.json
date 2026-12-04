@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-card-flip-reveal--card-flip-reveal",
+  "revision": 0,
+  "rootInstanceId": "a9fad27a-d07c-4b73-bcf0-320ddbca0e1a",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "a9fad27a-d07c-4b73-bcf0-320ddbca0e1a": {
+      "componentId": "sc-card-flip-reveal--card-flip-reveal",
+      "values": {
+        "copy1": "One line in, a whole film out.",
+        "copy2": "faster first cut",
+        "copy3": "Camera moves, pre-tuned.",
+        "copy4": "time spent keyframing",
+        "copy5": "Every shot, one search away.",
+        "copy6": "to find the right move",
+        "copy7": "Make a 30s launch film,",
+        "copy8": "open on a crash zoom",
+        "copy9": "and",
+        "copy10": "end on the logo sting."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

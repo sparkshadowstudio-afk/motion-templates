@@ -1,0 +1,33 @@
+{
+  "index": 65,
+  "slug": "shotcraft-glass-pill-dictation-typing-glass-pill-dicta-1a5ea5",
+  "id": "shotcraft:glass-pill-dictation-typing:glass-pill-dictation-typing",
+  "title_zh": "玻璃胶囊听写",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "一条定宽玻璃胶囊以约 1.25 倍略大弹出后缓落到位，内部自左淡到右浓铺一层强调色暖光；光标先行、随后匀速打出听写句，光（连同胶囊背后的环境光）随打字进度渐渐退去，收尾成一条中性的磨砂玻璃条",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.333,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "e9c5b7e46d83012982ea94f1305ff69d2a72d345ac3f5f4d9bbc881e5d9c3a4a",
+  "vmgRelPath": "02-产品界面与演示/玻璃胶囊听写--1a5ea511/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "copy1"
+  ],
+  "editScope": "文案 1 · · speak or type",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\065_02_shotcraft-glass-pill-dictation-typing-glass-pill-dicta-1a5ea5.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-glass-pill-dictation-typing-glass-pill-dicta-1a5ea5\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-glass-pill-dictation-typing-glass-pill-dicta-1a5ea5\\hyperframes"
+}

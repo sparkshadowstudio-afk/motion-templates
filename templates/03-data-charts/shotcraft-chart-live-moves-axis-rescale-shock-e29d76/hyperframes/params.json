@@ -1,0 +1,28 @@
+{
+  "compositionId": "sc-chart-live-moves--axis-rescale-shock",
+  "title": "活体图表 · axis-rescale-shock",
+  "category": "03-数据与图表",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.6,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Renders",
+    "copy2": "文案 2 · · FY2026",
+    "copy3": "文案 3 · Monthly renders",
+    "copy4": "文案 4 · FY total",
+    "copy5": "文案 5 · k",
+    "copy6": "文案 6 · 340k",
+    "copy7": "文案 7 · ▲ 372% vs Nov"
+  },
+  "values": {
+    "copy1": "Renders",
+    "copy2": "· FY2026",
+    "copy3": "Monthly renders",
+    "copy4": "FY total",
+    "copy5": "k",
+    "copy6": "340k",
+    "copy7": "▲ 372% vs Nov"
+  }
+}

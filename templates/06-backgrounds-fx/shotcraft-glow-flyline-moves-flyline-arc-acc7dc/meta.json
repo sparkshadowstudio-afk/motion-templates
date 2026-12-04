@@ -1,0 +1,33 @@
+{
+  "index": 147,
+  "slug": "shotcraft-glow-flyline-moves-flyline-arc-acc7dc",
+  "id": "shotcraft:glow-flyline-moves:flyline-arc",
+  "title_zh": "光斑与飞线 · flyline-arc",
+  "category_zh": "06-背景与特效",
+  "category_slug": "06-backgrounds-fx",
+  "description": "手写 bezier 100 段采样，22f out-cubic 生长；光头条件挂载领跑，段 opacity 按离头距离渐隐；落点描边脉冲，可接力",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "9084c20ed956fd4a40c14867eec83703f8e26c3ceccaa10ed3d45c9d7134107a",
+  "vmgRelPath": "06-背景与特效/光斑与飞线 · flyline-arc--acc7dc32/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "accent"
+  ],
+  "editScope": "主画面配色",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。 配色参数只控制源码中选定的一处色值，其他同色图形不联动；原稿文字仍在可编辑源码内。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\147_06_shotcraft-glow-flyline-moves-flyline-arc-acc7dc.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-glow-flyline-moves-flyline-arc-acc7dc\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-glow-flyline-moves-flyline-arc-acc7dc\\hyperframes"
+}

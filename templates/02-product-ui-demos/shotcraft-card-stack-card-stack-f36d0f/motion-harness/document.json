@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-card-stack--card-stack",
+  "revision": 0,
+  "rootInstanceId": "923393d6-6e9c-4555-ae2e-9c59eb31bf99",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "923393d6-6e9c-4555-ae2e-9c59eb31bf99": {
+      "componentId": "sc-card-stack--card-stack",
+      "values": {
+        "copy1": "Beat-synced cuts",
+        "copy2": "Bar chart rise",
+        "copy3": "Growth line draw",
+        "copy4": "Gauge readout",
+        "copy5": "Launch film",
+        "copy6": "Render queue",
+        "copy7": "Storyboard grid",
+        "copy8": "Shot list",
+        "copy9": "Stat count-up",
+        "copy10": "Start from a shot recipe."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

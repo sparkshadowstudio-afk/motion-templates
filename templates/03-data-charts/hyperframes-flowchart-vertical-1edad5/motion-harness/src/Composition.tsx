@@ -1,0 +1,12 @@
+import React from 'react';
+import {defineComposition,defineComponent,field,ControlPanel,ControlGroup,defineFont,useFont} from '@motionharness/sdk';
+import chinese from '../assets/NotoSansSC.ttf';
+import {Scene} from './Scene';
+import f0 from '../assets/f0.woff2';
+import f1 from '../assets/f1.woff2';
+import f2 from '../assets/f2.woff2';
+import f3 from '../assets/f3.woff2';
+const font0=defineFont({family:"Inter",faces:[{asset:f0,weight:400,style:"normal"},{asset:f1,weight:500,style:"normal"},{asset:f2,weight:600,style:"normal"},{asset:f3,weight:700,style:"normal"}]});
+const KEYS=["copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8", "copy9", "copy10"] as const;
+const component=defineComponent({id:"hf-flowchart-vertical",parameters:{copy1:field.text({"label": "文案 1 · Yes", "default": "Yes"}),copy2:field.text({"label": "文案 2 · Not sure", "default": "Not sure"}),copy3:field.text({"label": "文案 3 · Should I learn to code?", "default": "Should I learn to code?"}),copy4:field.text({"label": "文案 4 · Yes", "default": "Yes"}),copy5:field.text({"label": "文案 5 · Not sure", "default": "Not sure"}),copy6:field.text({"label": "文案 6 · Start with Pythom", "default": "Start with Pythom"}),copy7:field.text({"label": "文案 7 · Try no-code first", "default": "Try no-code first"}),copy8:field.text({"label": "文案 8 · Build a personal website", "default": "Build a personal website"}),copy9:field.text({"label": "文案 9 · Take a free intro course", "default": "Take a free intro course"}),copy10:field.text({"label": "文案 10 · You", "default": "You"})},controls:{main:{label:'模板快捷参数',placement:'standard',parameters:KEYS,component({instanceId,renderField}){return <ControlPanel><ControlGroup label="画面内容（主要拍点固定）" defaultOpen>{KEYS.map(name=><div key={name}>{renderField({$instance:instanceId},name)}</div>)}</ControlGroup></ControlPanel>}}},component(p){const cjk=useFont(chinese);const fonts={"Inter":useFont(font0)};return <Scene values={{...p,cjk,fonts}}/>;}});
+export default defineComposition({id:"hf-flowchart-vertical",component,fonts:[font0],width:1440,height:2560,fps:30,duration:12.0});

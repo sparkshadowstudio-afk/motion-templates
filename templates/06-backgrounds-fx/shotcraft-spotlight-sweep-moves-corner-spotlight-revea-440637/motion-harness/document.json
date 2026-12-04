@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "compositionId": "sc-spotlight-sweep-moves--corner-spotlight-reveal",
+  "revision": 0,
+  "rootInstanceId": "302408a9-bb08-439f-b60e-33515bb9934d",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.333333333333333
+  },
+  "instances": {
+    "302408a9-bb08-439f-b60e-33515bb9934d": {
+      "componentId": "sc-spotlight-sweep-moves--corner-spotlight-reveal",
+      "values": {
+        "copy1": "Shots",
+        "copy2": "All",
+        "copy3": "Camera",
+        "copy4": "Effects",
+        "copy5": "Data",
+        "copy6": "Outro"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+:root,
+#main {
+  --background: #0b0f19;
+  --surface: #131b2e;
+  --foreground: #f4f7ff;
+  --muted: #93a3c0;
+  --accent: #b6f54a;
+  --line: rgba(255, 255, 255, 0.14);
+  --font: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --title-weight: 700;
+  --corner: 16px;
+}

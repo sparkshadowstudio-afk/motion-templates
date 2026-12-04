@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-beat-cut-moves--paparazzi-flash",
+  "revision": 0,
+  "rootInstanceId": "2a06db8c-58d4-4ef7-8368-6ebd14797597",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "2a06db8c-58d4-4ef7-8368-6ebd14797597": {
+      "componentId": "sc-beat-cut-moves--paparazzi-flash",
+      "values": {
+        "copy1": "Best in Motion · 2026",
+        "copy2": "Shot of the Year",
+        "copy3": "Take",
+        "copy4": "first",
+        "copy5": "prompt,",
+        "copy6": "final cut.",
+        "copy7": "RAW · 45MP",
+        "copy8": "F2.8",
+        "copy9": "ISO 1600",
+        "copy10": "✓ SAVED"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

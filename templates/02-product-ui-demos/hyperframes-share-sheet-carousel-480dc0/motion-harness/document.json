@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "hf-share-sheet-carousel",
+  "revision": 0,
+  "rootInstanceId": "4be3d9dd-2d8d-4d62-90e8-40b78cab8fa9",
+  "settings": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 7.2333
+  },
+  "instances": {
+    "4be3d9dd-2d8d-4d62-90e8-40b78cab8fa9": {
+      "componentId": "hf-share-sheet-carousel",
+      "values": {
+        "copy1": "Share",
+        "copy2": "HyperFrames",
+        "copy3": "OPEN-SOURCE VIDEO ENGINE · SHIP FROM HTML",
+        "copy4": "Decline",
+        "copy5": "Accept"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-novel-pro",
+  "revision": 0,
+  "rootInstanceId": "6989de04-b1d8-45de-94de-91ae1b05ad7a",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "6989de04-b1d8-45de-94de-91ae1b05ad7a": {
+      "componentId": "code-snippet-apple-terminal-novel",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "python3",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys006",
+        "output2": "Python 3.12.4 (main, Jun 6 2024, 18:26:44)",
+        "output3": "Type \"help\", \"copyright\", \"credits\" or \"license\" for more information.",
+        "output4": ">>> import hyperframes",
+        "output5": ">>> hf = hyperframes.Composition(\"intro.html\")",
+        "output6": ">>> hf.duration",
+        "output7": "12.0",
+        "output8": ">>> hf.dimensions",
+        "output9": "Dimensions(width=1920, height=1080)"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

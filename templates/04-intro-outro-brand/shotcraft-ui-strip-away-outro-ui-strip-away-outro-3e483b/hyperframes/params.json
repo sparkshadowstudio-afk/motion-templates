@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-ui-strip-away-outro--ui-strip-away-outro",
+  "title": "减法收尾",
+  "category": "04-片头片尾与品牌",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.8,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · LAYERS",
+    "copy2": "文案 2 · Frame",
+    "copy3": "文案 3 · X",
+    "copy4": "文案 4 · Y",
+    "copy5": "文案 5 · W",
+    "copy6": "文案 6 · H",
+    "copy7": "文案 7 · Layout",
+    "copy8": "文案 8 · Gap",
+    "copy9": "文案 9 · Pad",
+    "copy10": "文案 10 · Fill"
+  },
+  "values": {
+    "copy1": "LAYERS",
+    "copy2": "Frame",
+    "copy3": "X",
+    "copy4": "Y",
+    "copy5": "W",
+    "copy6": "H",
+    "copy7": "Layout",
+    "copy8": "Gap",
+    "copy9": "Pad",
+    "copy10": "Fill"
+  }
+}

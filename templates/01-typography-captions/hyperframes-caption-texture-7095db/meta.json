@@ -1,0 +1,37 @@
+{
+  "index": 25,
+  "slug": "hyperframes-caption-texture-7095db",
+  "id": "hyperframes:caption-texture",
+  "title_zh": "流动材质字幕",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "纹理在大号全大写文字内部流动，可选熔岩、大理石、金属、木材、混凝土和岩石六种材质。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-Anton.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 21,
+  "vmgSha256": "07a0feaaa096faffd1f2a6d343b66f864d6304fb085d5703bcf3b7f728900d14",
+  "vmgRelPath": "01-文字与字幕/流动材质字幕--7095db79/工程.vmg",
+  "paramCount": 4,
+  "paramKeys": [
+    "line1",
+    "line2",
+    "line3",
+    "line4"
+  ],
+  "editScope": "第1组文字（空格分词；原组拍点固定）；第2组文字（空格分词；原组拍点固定）；第3组文字（空格分词；原组拍点固定）；第4组文字（空格分词；原组拍点固定）",
+  "boundary": "可改分组文案，空格分词；组的出现与消失拍点沿用原稿。保留原字体与强调色。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\025_01_hyperframes-caption-texture-7095db.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\hyperframes-caption-texture-7095db\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\hyperframes-caption-texture-7095db\\hyperframes"
+}

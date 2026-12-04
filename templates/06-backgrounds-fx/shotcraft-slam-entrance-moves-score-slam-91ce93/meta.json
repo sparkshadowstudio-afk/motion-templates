@@ -1,0 +1,38 @@
+{
+  "index": 111,
+  "slug": "shotcraft-slam-entrance-moves-score-slam-91ce93",
+  "id": "shotcraft:slam-entrance-moves:score-slam",
+  "title_zh": "砸入式登场 · score-slam",
+  "category_zh": "06-背景与特效",
+  "category_slug": "06-backgrounds-fx",
+  "description": "卡从 scale 2.5/rotate 5° 六帧 Easing.in(quad) 砸落，落点帧圆环扩散+尘点飞散+震屏同帧",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "08c8b1d5b888868fd827acd1702fffb146070bf92bf174f263c570aa5c5b7dbe",
+  "vmgRelPath": "06-背景与特效/砸入式登场 · score-slam--91ce9322/工程.vmg",
+  "paramCount": 6,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6"
+  ],
+  "editScope": "文案 1 · FULL TIME · 90+4′；文案 2 · Keyframes；文案 3 · MOTION CUP FINAL · BUILT O；文案 4 · Shotcraft lifts the；文案 5 ·  Cup.；文案 6 · Camera moves I would have",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\111_06_shotcraft-slam-entrance-moves-score-slam-91ce93.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-slam-entrance-moves-score-slam-91ce93\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-slam-entrance-moves-score-slam-91ce93\\hyperframes"
+}

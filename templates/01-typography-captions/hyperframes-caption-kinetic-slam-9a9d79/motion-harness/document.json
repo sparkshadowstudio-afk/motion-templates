@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "kinetic-slam-pro",
+  "revision": 0,
+  "rootInstanceId": "be37d1da-0152-438d-bfba-9fb481be445b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 8
+  },
+  "instances": {
+    "be37d1da-0152-438d-bfba-9fb481be445b": {
+      "componentId": "kinetic-slam",
+      "values": {
+        "line1": "Every great video starts with a single frame.",
+        "line2": "HyperFrames lets you write HTML and render professional video.",
+        "line3": "No timeline. No drag and drop.",
+        "line4": "Just code that becomes cinema.",
+        "accent": "#FFD700"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

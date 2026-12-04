@@ -1,0 +1,39 @@
+{
+  "index": 180,
+  "slug": "hyperframes-thread-message-stack-95f58e",
+  "id": "hyperframes:thread-message-stack",
+  "title_zh": "可编辑聊天气泡栈",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "可自由组合收发消息的对话气泡堆栈，内容可在源码中编辑。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 17,
+  "vmgSha256": "b5b506541fd05ce22d502abfc0bc4d08d080ec76d1ef6ee4369affe6149a528c",
+  "vmgRelPath": "02-产品界面与演示/可编辑聊天气泡栈--95f58eba/工程.vmg",
+  "paramCount": 7,
+  "paramKeys": [
+    "message1",
+    "message2",
+    "message3",
+    "message4",
+    "message5",
+    "message6",
+    "sender"
+  ],
+  "editScope": "对话 1；对话 2；对话 3；对话 4；对话 5；对话 6；发送方",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\180_02_hyperframes-thread-message-stack-95f58e.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-thread-message-stack-95f58e\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-thread-message-stack-95f58e\\hyperframes"
+}

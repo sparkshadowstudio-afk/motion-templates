@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "sc-glitch-cycle--glitch-cycle",
+  "revision": 0,
+  "rootInstanceId": "b92ec48e-6d10-4cf3-8afb-3cf7c78f14c3",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.6
+  },
+  "instances": {
+    "b92ec48e-6d10-4cf3-8afb-3cf7c78f14c3": {
+      "componentId": "sc-glitch-cycle--glitch-cycle",
+      "values": {
+        "copy1": "STORYBOARDING",
+        "copy2": "LOCKING BEAT GRID",
+        "copy3": "RENDERING FRAMES",
+        "copy4": "READY TO SHIP",
+        "copy5": "shotcraft/launch-film",
+        "copy6": "STEP",
+        "copy7": "Crafted with"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

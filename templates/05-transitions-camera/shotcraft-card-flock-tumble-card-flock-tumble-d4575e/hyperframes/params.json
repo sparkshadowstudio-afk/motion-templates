@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-card-flock-tumble--card-flock-tumble",
+  "title": "卡片翻飞收束",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · SHOT",
+    "copy2": "文案 2 · STATUS",
+    "copy3": "文案 3 · Rendered this week",
+    "copy4": "文案 4 · 4 ahead of plan",
+    "copy5": "文案 5 · Renders",
+    "copy6": "文案 6 · Jamie Lee",
+    "copy7": "文案 7 · + New",
+    "copy8": "文案 8 · Inbox",
+    "copy9": "文案 9 · Shots",
+    "copy10": "文案 10 · Home"
+  },
+  "values": {
+    "copy1": "SHOT",
+    "copy2": "STATUS",
+    "copy3": "Rendered this week",
+    "copy4": "4 ahead of plan",
+    "copy5": "Renders",
+    "copy6": "Jamie Lee",
+    "copy7": "+ New",
+    "copy8": "Inbox",
+    "copy9": "Shots",
+    "copy10": "Home"
+  }
+}

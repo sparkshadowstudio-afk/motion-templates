@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "hf-north-korea-locked-down",
+  "revision": 0,
+  "rootInstanceId": "605db852-4aa5-4300-8da6-61be9908dbbc",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 7
+  },
+  "instances": {
+    "605db852-4aa5-4300-8da6-61be9908dbbc": {
+      "componentId": "hf-north-korea-locked-down",
+      "values": {
+        "copy1": "© OpenStreetMap contributors © CARTO"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

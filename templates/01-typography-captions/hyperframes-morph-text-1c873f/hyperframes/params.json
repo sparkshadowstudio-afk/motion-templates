@@ -1,0 +1,30 @@
+{
+  "compositionId": "morph-text-pro",
+  "title": "黏性文字融合",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 15.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "line1": "第1句",
+    "line2": "第2句",
+    "line3": "第3句",
+    "line4": "第4句",
+    "line5": "第5句",
+    "morphSpeed": "每次融合时长（秒）",
+    "morphPause": "每句停留时长（秒）",
+    "color": "文字颜色"
+  },
+  "values": {
+    "line1": "Do more with less.",
+    "line2": "Built for what's next.",
+    "line3": "Fast. Focused. Powerful.",
+    "line4": "Your work, amplified.",
+    "line5": "Start free today.",
+    "morphSpeed": 1,
+    "morphPause": 1.5,
+    "color": "#000000"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "index": 66,
+  "slug": "shotcraft-glitch-cycle-glitch-cycle-0d48f6",
+  "id": "shotcraft:glitch-cycle:glitch-cycle",
+  "title_zh": "乱码轮播",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "同一行等宽槽位循环轮播 4 条状态短语，每条头尾按概率关键帧 [1,0,0,0.1,0,0,1] 全乱码、中段偶发单字抖动，切换瞬间叠 RGB 分离与整行位移；末条概率收 0 保证收尾干净",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.6,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "a47d9a5fe44e0aeac04668d918bf508e3e5b45f33930c0d299a6019b40bbf299",
+  "vmgRelPath": "01-文字与字幕/乱码轮播--0d48f634/工程.vmg",
+  "paramCount": 7,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7"
+  ],
+  "editScope": "文案 1 · STORYBOARDING；文案 2 · LOCKING BEAT GRID；文案 3 · RENDERING FRAMES；文案 4 · READY TO SHIP；文案 5 · shotcraft/launch-film；文案 6 · STEP；文案 7 · Crafted with",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\066_01_shotcraft-glitch-cycle-glitch-cycle-0d48f6.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-glitch-cycle-glitch-cycle-0d48f6\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-glitch-cycle-glitch-cycle-0d48f6\\hyperframes"
+}

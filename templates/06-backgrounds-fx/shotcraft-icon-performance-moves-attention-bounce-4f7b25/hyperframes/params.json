@@ -1,0 +1,24 @@
+{
+  "compositionId": "sc-icon-performance-moves--attention-bounce",
+  "title": "图标表演动效",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.2,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Hero push-in",
+    "copy2": "文案 2 · Beat-synced cuts",
+    "copy3": "文案 3 · Logo sting",
+    "copy4": "文案 4 · New in",
+    "copy5": "文案 5 · Every shot, tuned."
+  },
+  "values": {
+    "copy1": "Hero push-in",
+    "copy2": "Beat-synced cuts",
+    "copy3": "Logo sting",
+    "copy4": "New in",
+    "copy5": "Every shot, tuned."
+  }
+}

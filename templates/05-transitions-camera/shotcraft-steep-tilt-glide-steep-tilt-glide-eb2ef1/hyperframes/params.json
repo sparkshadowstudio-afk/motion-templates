@@ -1,0 +1,32 @@
+{
+  "compositionId": "sc-steep-tilt-glide--steep-tilt-glide",
+  "title": "侧立透视滑行",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Shot recipes",
+    "copy2": "文案 2 · Home",
+    "copy3": "文案 3 · Inbox",
+    "copy4": "文案 4 · W",
+    "copy5": "文案 5 · Launch film shots",
+    "copy6": "文案 6 · List",
+    "copy7": "文案 7 · Board",
+    "copy8": "文案 8 · IN PROGRESS",
+    "copy9": "文案 9 · SHOT NAME"
+  },
+  "values": {
+    "copy1": "Shot recipes",
+    "copy2": "Home",
+    "copy3": "Inbox",
+    "copy4": "W",
+    "copy5": "Launch film shots",
+    "copy6": "List",
+    "copy7": "Board",
+    "copy8": "IN PROGRESS",
+    "copy9": "SHOT NAME"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "compositionId": "sc-chart-live-moves--unit-dot-swarm-regroup",
+  "title": "活体图表 · unit-dot-swarm-regroup",
+  "category": "03-数据与图表",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.4,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · · Renders · Q3 2026",
+    "copy2": "文案 2 · Every dot is 40 renders",
+    "copy3": "文案 3 · Split by format",
+    "copy4": "文案 4 · Stacked by format",
+    "copy5": "文案 5 · Total renders",
+    "copy6": "文案 6 · Each dot ≈ 40 renders"
+  },
+  "values": {
+    "copy1": "· Renders · Q3 2026",
+    "copy2": "Every dot is 40 renders",
+    "copy3": "Split by format",
+    "copy4": "Stacked by format",
+    "copy5": "Total renders",
+    "copy6": "Each dot ≈ 40 renders"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "compositionId": "code-snippet-apple-terminal-pro-pro",
+  "title": "终端打字·黑灰专业版",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 12.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "窗口标题",
+    "command": "演示命令（仅显示文字）",
+    "prompt": "命令提示符",
+    "typeDuration": "打字时长（秒；输出拍点固定）",
+    "output1": "输出第1行",
+    "output2": "输出第2行",
+    "output3": "输出第3行",
+    "output4": "输出第4行",
+    "output5": "输出第5行",
+    "output6": "输出第6行",
+    "output7": "输出第7行",
+    "output8": "输出第8行"
+  },
+  "values": {
+    "title": "bash — 80×24",
+    "command": "npm run build",
+    "prompt": "user@Mac myapp % ",
+    "typeDuration": 1.5,
+    "output1": "Last login: Mon Jun 2 09:14:22 on ttys008",
+    "output2": "Building production bundle...",
+    "output3": " vite v5.3.1 building for production...",
+    "output4": " ✓ 142 modules transformed.",
+    "output5": " dist/index.html 0.48 kB",
+    "output6": " dist/assets/index-Cv3rN.js 284.12 kB",
+    "output7": " dist/assets/index-Du4mP.css 42.08 kB",
+    "output8": " ✓ built in 2.31s"
+  }
+}

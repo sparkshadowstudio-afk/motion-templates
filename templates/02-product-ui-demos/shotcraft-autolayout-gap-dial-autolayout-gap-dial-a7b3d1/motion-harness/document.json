@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-autolayout-gap-dial--autolayout-gap-dial",
+  "revision": 0,
+  "rootInstanceId": "946b1b63-8112-4061-8492-b8a492f6b1db",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "946b1b63-8112-4061-8492-b8a492f6b1db": {
+      "componentId": "sc-autolayout-gap-dial--autolayout-gap-dial",
+      "values": {
+        "copy1": "Auto layout · Gap",
+        "copy2": "px",
+        "copy3": "Nav links"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

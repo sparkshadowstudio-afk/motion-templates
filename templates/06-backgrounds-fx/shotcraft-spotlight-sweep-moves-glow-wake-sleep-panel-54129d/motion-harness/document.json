@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-spotlight-sweep-moves--glow-wake-sleep-panel",
+  "revision": 0,
+  "rootInstanceId": "f171fc51-d657-4d63-be83-c52792814f26",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "f171fc51-d657-4d63-be83-c52792814f26": {
+      "componentId": "sc-spotlight-sweep-moves--glow-wake-sleep-panel",
+      "values": {
+        "accent": "#3a3a3a"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "compositionId": "sc-avatar-bracket-carousel--avatar-bracket-carousel",
+  "revision": 0,
+  "rootInstanceId": "1fdbe4a2-3331-4316-8cee-e9d6235329d8",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.2
+  },
+  "instances": {
+    "1fdbe4a2-3331-4316-8cee-e9d6235329d8": {
+      "componentId": "sc-avatar-bracket-carousel--avatar-bracket-carousel",
+      "values": {
+        "copy1": "Your",
+        "copy2": "agent"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

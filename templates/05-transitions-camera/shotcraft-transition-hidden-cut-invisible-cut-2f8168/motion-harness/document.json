@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-transition-hidden-cut--invisible-cut",
+  "revision": 0,
+  "rootInstanceId": "bc714981-535d-4ffd-a03f-fee3cd45fac3",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3.6666666666666665
+  },
+  "instances": {
+    "bc714981-535d-4ffd-a03f-fee3cd45fac3": {
+      "componentId": "sc-transition-hidden-cut--invisible-cut",
+      "values": {
+        "copy1": "Shot 03",
+        "copy2": "· Golden hour",
+        "copy3": "Launch film · Final cut",
+        "copy4": "Direct the film.",
+        "copy5": "Let the",
+        "copy6": "agent",
+        "copy7": "shoot it.",
+        "copy8": "1080p",
+        "copy9": "h264 · beat-synced SFX",
+        "copy10": "Render complete"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

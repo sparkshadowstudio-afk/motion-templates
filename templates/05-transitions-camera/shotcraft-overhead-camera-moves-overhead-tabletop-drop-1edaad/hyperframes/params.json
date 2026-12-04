@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-overhead-camera-moves--overhead-tabletop-drop",
+  "title": "俯视运镜 · overhead-tabletop-drop",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · View on GitHub",
+    "copy2": "文案 2 · Launch film",
+    "copy3": "文案 3 · 0:42 · 30 fps",
+    "copy4": "文案 4 · Hero shot",
+    "copy5": "文案 5 · 120f",
+    "copy6": "文案 6 · For Claude Code &amp; Code",
+    "copy7": "文案 7 · Frame motion.",
+    "copy8": "文案 8 · Craft the shot.",
+    "copy9": "文案 9 · Cinematic product videos, ",
+    "copy10": "文案 10 · Get the skill"
+  },
+  "values": {
+    "copy1": "View on GitHub",
+    "copy2": "Launch film",
+    "copy3": "0:42 · 30 fps",
+    "copy4": "Hero shot",
+    "copy5": "120f",
+    "copy6": "For Claude Code &amp; Codex",
+    "copy7": "Frame motion.",
+    "copy8": "Craft the shot.",
+    "copy9": "Cinematic product videos, crafted by your agent. From screenshot to showreel.",
+    "copy10": "Get the skill"
+  }
+}

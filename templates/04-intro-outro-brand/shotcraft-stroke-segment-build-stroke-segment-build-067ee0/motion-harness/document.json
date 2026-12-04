@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-stroke-segment-build--stroke-segment-build",
+  "revision": 0,
+  "rootInstanceId": "2f455541-7525-48a7-971d-e10e8bea9667",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "2f455541-7525-48a7-971d-e10e8bea9667": {
+      "componentId": "sc-stroke-segment-build--stroke-segment-build",
+      "values": {
+        "copy1": "ONE PROMPT, ONE FILM"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

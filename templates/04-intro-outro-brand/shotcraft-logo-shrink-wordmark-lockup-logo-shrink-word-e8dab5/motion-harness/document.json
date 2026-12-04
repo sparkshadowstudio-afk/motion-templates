@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-logo-shrink-wordmark-lockup--logo-shrink-wordmark-lockup",
+  "revision": 0,
+  "rootInstanceId": "a612d029-5f64-4731-8d11-03bab5a43973",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.4
+  },
+  "instances": {
+    "a612d029-5f64-4731-8d11-03bab5a43973": {
+      "componentId": "sc-logo-shrink-wordmark-lockup--logo-shrink-wordmark-lockup",
+      "values": {
+        "accent": "#9d94ff"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "index": 140,
+  "slug": "shotcraft-vertical-word-roll-blur-cycle-vertical-word-552c65",
+  "id": "shotcraft:vertical-word-roll-blur-cycle:vertical-word-roll-blur-cycle",
+  "title_zh": "竖向词条滚轮",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "句尾词换成竖向滚轮，3 次换词各 0.55s（outQuint 七成 + outBack 三成，前快后极慢带微过冲），相邻行按距离上垂直 blur 与灰度，中心词落定瞬间从灰染成强调色",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "833f2d7c0d5785960f029a9c385ac7fb69e57f85739bc2cf3dae4481b0de39be",
+  "vmgRelPath": "01-文字与字幕/竖向词条滚轮--552c659b/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · Launches；文案 2 · Demos；文案 3 · Promos；文案 4 · Every Shot；文案 5 · Crafted for",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\140_01_shotcraft-vertical-word-roll-blur-cycle-vertical-word-552c65.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-vertical-word-roll-blur-cycle-vertical-word-552c65\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-vertical-word-roll-blur-cycle-vertical-word-552c65\\hyperframes"
+}

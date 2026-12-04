@@ -1,0 +1,43 @@
+{
+  "index": 8,
+  "slug": "hyperframes-animated-bar-chart-c3a641",
+  "id": "hyperframes:animated-bar-chart",
+  "title_zh": "柱形数据卡",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "description": "紧凑的数据卡片中，柱形依次增长，并显示对应数值标注。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "custom-pro-tsx",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 16,
+  "vmgSha256": "b3a15f1887b5daec5ed8e03c30b8abafdf2eda584f194ff53e49e332edbad279",
+  "vmgRelPath": "03-数据与图表/柱形数据卡--c3a641b4/工程.vmg",
+  "paramCount": 11,
+  "paramKeys": [
+    "title",
+    "subtitle",
+    "badge",
+    "value1",
+    "value2",
+    "value3",
+    "value4",
+    "value5",
+    "value6",
+    "value7",
+    "growDuration"
+  ],
+  "editScope": "卡片标题；卡片说明；右侧标记（独立文案）；第1柱高度（%）；第2柱高度（%）；第3柱高度（%）；第4柱高度（%）；第5柱高度（%）；第6柱高度（%）；第7柱高度（%）；柱形与曲线展开时长（秒）",
+  "boundary": "# 来源  固定视频工坊 0.3.8 归档中的 `animated-bar-chart`，原源码和作者信息见随批 source/animated-bar-chart。 HyperFrames 源修订：b687d062353f2dd43a9a4b8b77aafeb1077b3875；部分保留目录来自 5ca2e78383a1db3ed632a2eb5db9233db125afb3。 本工程保留原视觉和时间计算，通过 MotionHarness SDK 0.1.7 的 Pro 参数和绝对时间驱动。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\008_03_hyperframes-animated-bar-chart-c3a641.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\hyperframes-animated-bar-chart-c3a641\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\hyperframes-animated-bar-chart-c3a641\\hyperframes"
+}

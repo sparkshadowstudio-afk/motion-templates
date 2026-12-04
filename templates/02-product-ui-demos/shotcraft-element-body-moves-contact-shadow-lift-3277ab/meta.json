@@ -1,0 +1,34 @@
+{
+  "index": 60,
+  "slug": "shotcraft-element-body-moves-contact-shadow-lift-3277ab",
+  "id": "shotcraft:element-body-moves:contact-shadow-lift",
+  "title_zh": "元素形变",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "元素身体感——contact-shadow-lift 接触阴影离面抬升：卡抬起时桌上的阴影同步放大变淡，纸片离桌被阴影证明",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "18a93b0a5af8656b9525a5c34b916e6264094818cc9922e0d89affa54f665bd5",
+  "vmgRelPath": "02-产品界面与演示/元素形变--3277abc1/工程.vmg",
+  "paramCount": 2,
+  "paramKeys": [
+    "copy1",
+    "copy2"
+  ],
+  "editScope": "文案 1 · SHOT RECIPES · LAUNCH FILM；文案 2 · Pick your shot.",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\060_02_shotcraft-element-body-moves-contact-shadow-lift-3277ab.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-element-body-moves-contact-shadow-lift-3277ab\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-element-body-moves-contact-shadow-lift-3277ab\\hyperframes"
+}

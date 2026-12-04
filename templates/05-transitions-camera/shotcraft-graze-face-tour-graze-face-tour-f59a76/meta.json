@@ -1,0 +1,42 @@
+{
+  "index": 71,
+  "slug": "shotcraft-graze-face-tour-graze-face-tour-f59a76",
+  "id": "shotcraft:graze-face-tour:graze-face-tour",
+  "title_zh": "贴面游走",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "大倾角贴面游走特写——镜头贴着 UI 表面低飞掠过（侧栏树/顶栏/列表当地形），页面文字初始悬浮在界面上空带同形软影，随镜头行进先后加速贴落回界面",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "930c6c8207260e2f2a00379f2895388684cf61aa93e1caffc75d37cf2fecde54",
+  "vmgRelPath": "05-转场与镜头/贴面游走--f59a76a1/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · List；文案 2 · Gallery；文案 3 · SPACES；文案 4 · Launch film；文案 5 · Add shot · crash zoom；文案 6 · Home；文案 7 · Home；文案 8 · Home；文案 9 · Search shots, recipes…；文案 10 · ⌘K",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\071_05_shotcraft-graze-face-tour-graze-face-tour-f59a76.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-graze-face-tour-graze-face-tour-f59a76\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-graze-face-tour-graze-face-tour-f59a76\\hyperframes"
+}

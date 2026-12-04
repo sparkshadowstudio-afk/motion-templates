@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "sc-vertical-word-roll-blur-cycle--vertical-word-roll-blur-cycle",
+  "revision": 0,
+  "rootInstanceId": "f2ab9926-76f2-4779-895f-07c7e7404fd1",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "f2ab9926-76f2-4779-895f-07c7e7404fd1": {
+      "componentId": "sc-vertical-word-roll-blur-cycle--vertical-word-roll-blur-cycle",
+      "values": {
+        "copy1": "Launches",
+        "copy2": "Demos",
+        "copy3": "Promos",
+        "copy4": "Every Shot",
+        "copy5": "Crafted for"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

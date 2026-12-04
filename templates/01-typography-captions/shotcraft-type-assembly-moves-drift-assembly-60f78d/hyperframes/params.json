@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-type-assembly-moves--drift-assembly",
+  "title": "文字集结 · drift-assembly 漂移合拢",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "accent": "主画面配色"
+  },
+  "values": {
+    "accent": "#5b63d3"
+  }
+}

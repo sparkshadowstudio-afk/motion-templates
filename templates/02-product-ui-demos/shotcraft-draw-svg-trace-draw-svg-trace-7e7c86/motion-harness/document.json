@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "compositionId": "sc-draw-svg-trace--draw-svg-trace",
+  "revision": 0,
+  "rootInstanceId": "cd853d59-4d74-4805-bc24-e17bb7156234",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.4
+  },
+  "instances": {
+    "cd853d59-4d74-4805-bc24-e17bb7156234": {
+      "componentId": "sc-draw-svg-trace--draw-svg-trace",
+      "values": {
+        "copy1": "LAUNCH FILM · RENDER",
+        "copy2": "v3 · 1080p30",
+        "copy3": "Cuts on the beat",
+        "copy4": "Every cut snaps to the downbeat. Rendered by video-shotcraft.",
+        "copy5": "ENERGY · PER SHOT",
+        "copy6": "agent · rendered 2m ago"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

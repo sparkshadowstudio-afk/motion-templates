@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-neon-frame-forerun--neon-frame-forerun",
+  "revision": 0,
+  "rootInstanceId": "43f0f653-f8f6-4234-950f-1cbf20eea761",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "43f0f653-f8f6-4234-950f-1cbf20eea761": {
+      "componentId": "sc-neon-frame-forerun--neon-frame-forerun",
+      "values": {
+        "copy1": "Good morning, Dana",
+        "copy2": "Tue, Oct 14",
+        "copy3": "TODAY"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

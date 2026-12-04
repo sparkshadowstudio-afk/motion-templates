@@ -1,0 +1,30 @@
+{
+  "compositionId": "sc-hashtag-to-pill-materialize--hashtag-to-pill-materialize",
+  "title": "话题词实体化",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · shots",
+    "copy2": "文案 2 · Notes",
+    "copy3": "文案 3 · Shots",
+    "copy4": "文案 4 · Edited just now",
+    "copy5": "文案 5 · My favorite shots",
+    "copy6": "文案 6 · A few camera moves I keep ",
+    "copy7": "文案 7 · video-shotcraft: the crash",
+    "copy8": "文案 8 · the whip pan. Welcome. Bri"
+  },
+  "values": {
+    "copy1": "shots",
+    "copy2": "Notes",
+    "copy3": "Shots",
+    "copy4": "Edited just now",
+    "copy5": "My favorite shots",
+    "copy6": "A few camera moves I keep stealing from",
+    "copy7": "video-shotcraft: the crash zoom, the orbit,",
+    "copy8": "the whip pan. Welcome. Bring popcorn."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "index": 144,
+  "slug": "shotcraft-white-flash-logo-simplify-cut-white-flash-lo-bbf91b",
+  "id": "shotcraft:white-flash-logo-simplify-cut:white-flash-logo-simplify-cut",
+  "title_zh": "冲白降维切换",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "液态金属质感的彩色词标静置流光，蓄力后从字心炸出一记白闪过曝，曝光回落时同一位置已是扁平版字标——一次闪白完成质感降维",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "d0b099fa504363560cfc917b354aba72c26c6b7fc322512fdcc07bdb8c581aca",
+  "vmgRelPath": "05-转场与镜头/冲白降维切换--bbf91b92/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "copy1"
+  ],
+  "editScope": "文案 1 · f",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\144_05_shotcraft-white-flash-logo-simplify-cut-white-flash-lo-bbf91b.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-white-flash-logo-simplify-cut-white-flash-lo-bbf91b\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-white-flash-logo-simplify-cut-white-flash-lo-bbf91b\\hyperframes"
+}

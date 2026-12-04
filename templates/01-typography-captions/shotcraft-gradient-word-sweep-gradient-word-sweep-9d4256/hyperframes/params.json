@@ -1,0 +1,32 @@
+{
+  "compositionId": "sc-gradient-word-sweep--gradient-word-sweep",
+  "title": "渐变充能词",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Supercharged",
+    "copy2": "文案 2 · Supercharged",
+    "copy3": "文案 3 · Supercharged",
+    "copy4": "文案 4 · Supercharged",
+    "copy5": "文案 5 · Supercharged",
+    "copy6": "文案 6 · Supercharged",
+    "copy7": "文案 7 · Supercharged",
+    "copy8": "文案 8 · product films",
+    "copy9": "文案 9 · made with"
+  },
+  "values": {
+    "copy1": "Supercharged",
+    "copy2": "Supercharged",
+    "copy3": "Supercharged",
+    "copy4": "Supercharged",
+    "copy5": "Supercharged",
+    "copy6": "Supercharged",
+    "copy7": "Supercharged",
+    "copy8": "product films",
+    "copy9": "made with"
+  }
+}

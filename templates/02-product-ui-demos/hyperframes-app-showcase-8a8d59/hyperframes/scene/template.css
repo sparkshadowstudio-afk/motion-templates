@@ -1,0 +1,419 @@
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background-color: #0a0a0f;
+      }
+    
+
+        @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap");
+
+        [data-composition-id="app-showcase"] {
+          position: relative;
+          width: 1920px;
+          height: 1080px;
+          overflow: hidden;
+          font-family: "DM Sans", var(--cjk-font), sans-serif;
+          color: #271f15;
+        }
+
+        /* ── Background ── */
+        [data-composition-id="app-showcase"] .s3-bg {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(160deg, #f1f2ec 0%, #e8ecda 40%, #f1f2ec 100%);
+        }
+        [data-composition-id="app-showcase"] .s3-bg-glow {
+          position: absolute;
+          width: 900px;
+          height: 900px;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: radial-gradient(circle, rgba(228, 250, 114, 0.18) 0%, transparent 70%);
+          border-radius: 50%;
+        }
+
+        /* ── Stage ── */
+        [data-composition-id="app-showcase"] .s3-stage {
+          position: absolute;
+          inset: 0;
+          transform-origin: center center;
+        }
+
+        /* ── Phones ── */
+        [data-composition-id="app-showcase"] .s3-phone {
+          position: absolute;
+          width: 320px;
+          height: 650px;
+          top: 215px;
+          left: 800px;
+        }
+        [data-composition-id="app-showcase"] .s3-phone-center {
+          z-index: 30;
+        }
+        [data-composition-id="app-showcase"] .s3-phone-left {
+          z-index: 20;
+        }
+        [data-composition-id="app-showcase"] .s3-phone-right {
+          z-index: 20;
+        }
+
+        /* ── Bezel ── */
+        [data-composition-id="app-showcase"] .s3-bezel {
+          width: 100%;
+          height: 100%;
+          border-radius: 42px;
+          background: #271f15;
+          padding: 8px;
+          box-shadow:
+            0 24px 64px rgba(39, 31, 21, 0.35),
+            0 4px 16px rgba(39, 31, 21, 0.15);
+          position: relative;
+          overflow: hidden;
+        }
+        [data-composition-id="app-showcase"] .s3-notch {
+          position: absolute;
+          top: 8px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 100px;
+          height: 26px;
+          background: #271f15;
+          border-radius: 0 0 18px 18px;
+          z-index: 5;
+        }
+
+        /* ── Screens ── */
+        [data-composition-id="app-showcase"] .s3-screen {
+          width: 100%;
+          height: 100%;
+          border-radius: 36px;
+          overflow: hidden;
+          position: relative;
+        }
+
+        /* Left screen */
+        [data-composition-id="app-showcase"] .s3-screen-left {
+          background: linear-gradient(160deg, #d9e0bc 0%, #c8d4a0 50%, #b8c78a 100%);
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-end;
+        }
+        [data-composition-id="app-showcase"] .left-shapes {
+          position: absolute;
+          top: 40px;
+          left: 0;
+          width: 100%;
+          height: 400px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        [data-composition-id="app-showcase"] .left-shapes svg {
+          width: 200px;
+          height: 280px;
+        }
+        [data-composition-id="app-showcase"] .left-bottom {
+          padding: 0 28px 40px;
+          position: relative;
+          z-index: 2;
+        }
+        [data-composition-id="app-showcase"] .left-tagline {
+          font-size: 28px;
+          font-weight: 700;
+          color: #271f15;
+          line-height: 1.15;
+          margin-bottom: 16px;
+          letter-spacing: -0.02em;
+        }
+        [data-composition-id="app-showcase"] .left-cta {
+          display: inline-block;
+          background: #271f15;
+          color: #e4fa72;
+          font-size: 13px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          padding: 10px 28px;
+          border-radius: 24px;
+        }
+
+        /* Center screen */
+        [data-composition-id="app-showcase"] .s3-screen-center {
+          background: #1a1a1a;
+          padding: 42px 22px 22px;
+          display: flex;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        [data-composition-id="app-showcase"] .center-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        [data-composition-id="app-showcase"] .center-avatar {
+          width: 40px;
+          height: 40px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #e4fa72, #d9e0bc);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 15px;
+          font-weight: 700;
+          color: #271f15;
+          flex-shrink: 0;
+        }
+        [data-composition-id="app-showcase"] .center-user-info {
+          flex: 1;
+        }
+        [data-composition-id="app-showcase"] .center-name {
+          font-size: 18px;
+          font-weight: 700;
+          color: #f1f2ec;
+          line-height: 1.2;
+        }
+        [data-composition-id="app-showcase"] .center-subtitle {
+          font-size: 12px;
+          font-weight: 400;
+          color: #7c857c;
+          margin-top: 1px;
+        }
+        [data-composition-id="app-showcase"] .center-bell {
+          flex-shrink: 0;
+        }
+
+        /* Weekly Goal */
+        [data-composition-id="app-showcase"] .center-goal {
+          background: #242424;
+          border-radius: 20px;
+          padding: 18px 16px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 12px;
+        }
+        [data-composition-id="app-showcase"] .goal-label {
+          font-size: 15px;
+          font-weight: 500;
+          color: #7c857c;
+          align-self: flex-start;
+        }
+        [data-composition-id="app-showcase"] .goal-ring-wrap {
+          position: relative;
+          width: 130px;
+          height: 130px;
+        }
+        [data-composition-id="app-showcase"] .goal-ring {
+          width: 100%;
+          height: 100%;
+        }
+        [data-composition-id="app-showcase"] .ring-track {
+          opacity: 0.3;
+        }
+        [data-composition-id="app-showcase"] .goal-count {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 2px;
+        }
+        [data-composition-id="app-showcase"] .goal-num {
+          font-size: 36px;
+          font-weight: 700;
+          color: #e4fa72;
+        }
+        [data-composition-id="app-showcase"] .goal-sep {
+          font-size: 24px;
+          font-weight: 400;
+          color: #7c857c;
+          margin: 0 2px;
+        }
+        [data-composition-id="app-showcase"] .goal-den {
+          font-size: 24px;
+          font-weight: 400;
+          color: #7c857c;
+        }
+        [data-composition-id="app-showcase"] .goal-days {
+          display: flex;
+          gap: 8px;
+        }
+        [data-composition-id="app-showcase"] .day {
+          width: 28px;
+          height: 28px;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 11px;
+          font-weight: 500;
+          color: #7c857c;
+          background: #1a1a1a;
+        }
+        [data-composition-id="app-showcase"] .day.done {
+          background: #e4fa72;
+          color: #271f15;
+          font-weight: 700;
+        }
+
+        /* Progress section */
+        [data-composition-id="app-showcase"] .center-progress {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        [data-composition-id="app-showcase"] .progress-header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        [data-composition-id="app-showcase"] .progress-title {
+          font-size: 15px;
+          font-weight: 500;
+          color: #f1f2ec;
+        }
+        [data-composition-id="app-showcase"] .progress-link {
+          font-size: 12px;
+          font-weight: 400;
+          color: #e4fa72;
+        }
+        [data-composition-id="app-showcase"] .progress-bars {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+        }
+        [data-composition-id="app-showcase"] .bar-row {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        [data-composition-id="app-showcase"] .bar-icon {
+          width: 28px;
+          height: 28px;
+          border-radius: 8px;
+          background: #2a2a2a;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+        }
+        [data-composition-id="app-showcase"] .bar-info {
+          width: 70px;
+          flex-shrink: 0;
+        }
+        [data-composition-id="app-showcase"] .bar-name {
+          display: block;
+          font-size: 12px;
+          font-weight: 500;
+          color: #f1f2ec;
+          line-height: 1.2;
+        }
+        [data-composition-id="app-showcase"] .bar-val {
+          display: block;
+          font-size: 10px;
+          font-weight: 400;
+          color: #7c857c;
+        }
+        [data-composition-id="app-showcase"] .bar-track {
+          flex: 1;
+          height: 8px;
+          background: #2a2a2a;
+          border-radius: 4px;
+          overflow: hidden;
+        }
+        [data-composition-id="app-showcase"] .bar-value {
+          height: 100%;
+          border-radius: 4px;
+          background: #e4fa72;
+          width: 0%;
+        }
+
+        /* Right screen */
+        [data-composition-id="app-showcase"] .s3-screen-right {
+          background: #f1f2ec;
+          padding: 42px 20px 24px;
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        [data-composition-id="app-showcase"] .right-header {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+        }
+        [data-composition-id="app-showcase"] .right-title {
+          font-size: 14px;
+          font-weight: 500;
+          color: #7c857c;
+        }
+        [data-composition-id="app-showcase"] .right-value {
+          font-size: 40px;
+          font-weight: 700;
+          color: #271f15;
+          line-height: 1;
+          letter-spacing: -0.03em;
+        }
+        [data-composition-id="app-showcase"] .right-unit {
+          font-size: 20px;
+          font-weight: 400;
+          color: #7c857c;
+        }
+
+        [data-composition-id="app-showcase"] .right-graph-wrap {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+        }
+        [data-composition-id="app-showcase"] .right-graph {
+          width: 100%;
+          flex: 1;
+        }
+        [data-composition-id="app-showcase"] .right-labels {
+          display: flex;
+          justify-content: space-between;
+          padding: 0 6px;
+          font-size: 10px;
+          font-weight: 400;
+          color: #7c857c;
+        }
+
+        [data-composition-id="app-showcase"] .right-stats {
+          display: flex;
+          gap: 12px;
+        }
+        [data-composition-id="app-showcase"] .stat-pill {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          background: #e8ecda;
+          border-radius: 20px;
+          padding: 8px 14px;
+        }
+        [data-composition-id="app-showcase"] .stat-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          flex-shrink: 0;
+        }
+        [data-composition-id="app-showcase"] .stat-label {
+          font-size: 12px;
+          font-weight: 400;
+          color: #7c857c;
+        }
+        [data-composition-id="app-showcase"] .stat-num {
+          font-size: 13px;
+          font-weight: 700;
+          color: #271f15;
+        }
+      

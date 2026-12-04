@@ -1,0 +1,35 @@
+{
+  "index": 103,
+  "slug": "shotcraft-scan-bracket-sweep-scan-bracket-sweep-b242cd",
+  "id": "shotcraft:scan-bracket-sweep:scan-bracket-sweep",
+  "title_zh": "取景括号扫描",
+  "category_zh": "06-背景与特效",
+  "category_slug": "06-backgrounds-fx",
+  "description": "文档弹到中央，四角落下 L 形取景括号，一条扫描光带拖着渐变尾迹在文档上往复扫 5 趟——文档全程静止，只有光在读它",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "1eecb45bd9676efa71e01033db3be4fc99de2127abe6fd90ad406d38266a1858",
+  "vmgRelPath": "06-背景与特效/取景括号扫描--b242cd91/工程.vmg",
+  "paramCount": 3,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3"
+  ],
+  "editScope": "文案 1 · Launch Film — Shot List；文案 2 · · Storyboard v3 · 1080p · ；文案 3 · 7 SHOTS · 0:28",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\103_06_shotcraft-scan-bracket-sweep-scan-bracket-sweep-b242cd.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-scan-bracket-sweep-scan-bracket-sweep-b242cd\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-scan-bracket-sweep-scan-bracket-sweep-b242cd\\hyperframes"
+}

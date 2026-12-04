@@ -1,0 +1,71 @@
+
+      .template-scene *,
+      .template-scene *::before,
+      .template-scene *::after {
+        box-sizing: border-box;
+      }
+      .template-scene {
+        width: 1920px;
+        height: 1080px;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+      }
+      #particle-burst {
+        pointer-events: none;
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+      .bs-overlay {
+        position: absolute;
+        inset: 0;
+        background: transparent;
+        z-index: 1;
+        pointer-events: none;
+      }
+      #bs-container {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+      }
+      .bs-group {
+        position: absolute;
+        bottom: 120px;
+        left: 0;
+        width: 100%;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 24px;
+        padding: 0 100px;
+        opacity: 0;
+        visibility: hidden;
+      }
+      .bs-word {
+        font-family: "Outfit", var(--cjk-font), sans-serif;
+        font-weight: 900;
+        font-size: 88px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.45);
+        display: inline-block;
+        letter-spacing: 0.05em;
+        line-height: 1;
+      }
+      .bs-particle {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 20;
+        left: 960px;
+        bottom: 180px;
+      }
+    
+.template-scene{background:#000;}

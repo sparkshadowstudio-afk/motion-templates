@@ -1,0 +1,24 @@
+{
+  "compositionId": "sc-tear-streak-transitions--glitch-displace",
+  "title": "撕裂拖影转场",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Releases",
+    "copy2": "文案 2 · is",
+    "copy3": "文案 3 · live.",
+    "copy4": "文案 4 · ms",
+    "copy5": "文案 5 · 4.0.0 · SHA 9F3C2E1"
+  },
+  "values": {
+    "copy1": "Releases",
+    "copy2": "is",
+    "copy3": "live.",
+    "copy4": "ms",
+    "copy5": "4.0.0 · SHA 9F3C2E1"
+  }
+}

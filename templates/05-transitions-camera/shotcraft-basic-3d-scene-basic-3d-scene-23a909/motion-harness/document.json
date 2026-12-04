@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "sc-basic-3d-scene--basic-3d-scene",
+  "revision": 0,
+  "rootInstanceId": "ddc23ca2-0dde-41fb-b198-ed3b3a4d0156",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 7.5
+  },
+  "instances": {
+    "ddc23ca2-0dde-41fb-b198-ed3b3a4d0156": {
+      "componentId": "sc-basic-3d-scene--basic-3d-scene",
+      "values": {
+        "copy1": "Frame.",
+        "copy2": "Craft.",
+        "copy3": "Ship.",
+        "copy4": "Chapter ·",
+        "copy5": "· Three chapters, one film",
+        "copy6": "Craft the shot.",
+        "copy7": "Shot recipes for cinematic product films."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

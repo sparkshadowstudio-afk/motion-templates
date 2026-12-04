@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-text-column-converge--text-column-converge",
+  "revision": 0,
+  "rootInstanceId": "013ff146-652c-4be0-bda3-c09ce85b99c1",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6
+  },
+  "instances": {
+    "013ff146-652c-4be0-bda3-c09ce85b99c1": {
+      "componentId": "sc-text-column-converge--text-column-converge",
+      "values": {
+        "copy1": "SHOT RECIPE CARDS",
+        "copy2": "PAGE CAPTURES",
+        "copy3": "2.5D CAMERA MOVES",
+        "copy4": "BEAT-SYNCED CUTS",
+        "copy5": "FILM-GRADE SFX",
+        "copy6": "MOTION WORKBENCH",
+        "copy7": "REMOTION RENDER",
+        "copy8": "JIANYING EXPORT",
+        "copy9": "NEW",
+        "copy10": "CRAFT THE SHOT."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

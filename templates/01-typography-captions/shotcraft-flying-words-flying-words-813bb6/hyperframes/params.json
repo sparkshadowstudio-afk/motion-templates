@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-flying-words--flying-words",
+  "title": "词语纵深隧道",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Timeline",
+    "copy2": "文案 2 · Keyframes",
+    "copy3": "文案 3 · Easing",
+    "copy4": "文案 4 · Camera",
+    "copy5": "文案 5 · Depth",
+    "copy6": "文案 6 · Parallax",
+    "copy7": "文案 7 · Motion blur",
+    "copy8": "文案 8 · Springs",
+    "copy9": "文案 9 · Layers",
+    "copy10": "文案 10 · Shot cards"
+  },
+  "values": {
+    "copy1": "Timeline",
+    "copy2": "Keyframes",
+    "copy3": "Easing",
+    "copy4": "Camera",
+    "copy5": "Depth",
+    "copy6": "Parallax",
+    "copy7": "Motion blur",
+    "copy8": "Springs",
+    "copy9": "Layers",
+    "copy10": "Shot cards"
+  }
+}

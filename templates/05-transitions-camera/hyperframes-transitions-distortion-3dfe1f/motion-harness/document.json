@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-distortion",
+  "revision": 0,
+  "rootInstanceId": "fa5ebc72-9681-4668-b8d9-d2438b12c18c",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 21
+  },
+  "instances": {
+    "fa5ebc72-9681-4668-b8d9-d2438b12c18c": {
+      "componentId": "hf-transitions-distortion",
+      "values": {
+        "copy1": "Distortion Transitions",
+        "copy2": "Glitch • Chromatic • Ripple",
+        "copy3": "ONE",
+        "copy4": "Scene A",
+        "copy5": "TWO",
+        "copy6": "Scene B",
+        "copy7": "ONE",
+        "copy8": "ONE",
+        "copy9": "Glitch",
+        "copy10": "Distortion",
+        "copy11": "Chromatic Aberration",
+        "copy12": "Distortion",
+        "copy13": "Ripple",
+        "copy14": "Distortion",
+        "copy15": "Distortion Transitions",
+        "copy16": "End"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

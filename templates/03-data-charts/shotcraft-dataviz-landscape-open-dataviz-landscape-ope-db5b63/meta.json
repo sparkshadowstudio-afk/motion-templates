@@ -1,0 +1,35 @@
+{
+  "index": 57,
+  "slug": "shotcraft-dataviz-landscape-open-dataviz-landscape-ope-db5b63",
+  "id": "shotcraft:dataviz-landscape-open:dataviz-landscape-open",
+  "title_zh": "数据景观开场",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "description": "暗场支流线束地景开场——多条流线汇入主干、虚构 ID 标签浮在线上、相机重景深低速飞越",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "d823cd262f423429970845527a920202144db1703001387ba933561253530be4",
+  "vmgRelPath": "03-数据与图表/数据景观开场--db5b63fd/工程.vmg",
+  "paramCount": 3,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3"
+  ],
+  "editScope": "文案 1 · · shot recipes；文案 2 · Every shot,；文案 3 · one film.",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\057_03_shotcraft-dataviz-landscape-open-dataviz-landscape-ope-db5b63.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\shotcraft-dataviz-landscape-open-dataviz-landscape-ope-db5b63\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\shotcraft-dataviz-landscape-open-dataviz-landscape-ope-db5b63\\hyperframes"
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-cloner-depth-echo--cloner-depth-echo",
+  "revision": 0,
+  "rootInstanceId": "f9a8f5e4-efaf-4b6b-93d4-4c4bad715615",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.6
+  },
+  "instances": {
+    "f9a8f5e4-efaf-4b6b-93d4-4c4bad715615": {
+      "componentId": "sc-cloner-depth-echo--cloner-depth-echo",
+      "values": {
+        "copy1": "launch-film",
+        "copy2": "fps",
+        "copy3": "1080p"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

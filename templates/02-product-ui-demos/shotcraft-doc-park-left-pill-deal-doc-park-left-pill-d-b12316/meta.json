@@ -1,0 +1,42 @@
+{
+  "index": 58,
+  "slug": "shotcraft-doc-park-left-pill-deal-doc-park-left-pill-d-b12316",
+  "id": "shotcraft:doc-park-left-pill-deal:doc-park-left-pill-deal",
+  "title_zh": "文档驻留发牌",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "文档不淡出而是向左滑出只露约 35% 宽并微缩到 0.92，右侧按旁白节奏慢速发牌三张白底描边药丸（outBack 弹入），每张落定后其下方字幕逐词加深、下一张到来前整句淡出，左侧文档全程极缓慢自动滚动保持\"正在被读\"",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.8,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "53fa400383f35d88a2109ed54dd6dee9b7836ede7b5cef7ecab48721f3e0398d",
+  "vmgRelPath": "02-产品界面与演示/文档驻留发牌--b12316a6/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Launch film brief · video-；文案 2 · Prepared by the Shotcraft ；文案 3 · PRODUCT；文案 4 · Agent skill for Claude Cod；文案 5 · Takes a frontend repo, rea；文案 6 · Ships a 1080p promo with b；文案 7 · OPENER；文案 8 · Wants a bold opener that h；文案 9 · Asked twice for camera mov；文案 10 · The hook has to read in tw",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\058_02_shotcraft-doc-park-left-pill-deal-doc-park-left-pill-d-b12316.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-doc-park-left-pill-deal-doc-park-left-pill-d-b12316\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-doc-park-left-pill-deal-doc-park-left-pill-d-b12316\\hyperframes"
+}

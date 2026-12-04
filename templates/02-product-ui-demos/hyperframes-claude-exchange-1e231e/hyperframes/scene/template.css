@@ -1,0 +1,624 @@
+
+      /* The app sets Copernicus (serif) plus a grotesque; neither is licensed here.
+         EB Garamond and Inter are redistributable OFL stand-ins, embedded under
+         neutral family names so the composition remains self-contained. */
+      @font-face {
+        font-family: "ClaudeSerif";
+        font-weight: 400;
+        font-display: block;
+        src: url("assets/fonts/eb-garamond-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "ClaudeSerif";
+        font-weight: 700;
+        font-display: block;
+        src: url("assets/fonts/eb-garamond-latin-700-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "ClaudeSans";
+        font-weight: 400;
+        font-display: block;
+        src: url("assets/fonts/inter-latin-400-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "ClaudeSans";
+        font-weight: 500;
+        font-display: block;
+        src: url("assets/fonts/inter-latin-500-normal.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "ClaudeSans";
+        font-weight: 600;
+        font-display: block;
+        src: url("assets/fonts/inter-latin-600-normal.woff2") format("woff2");
+      }
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #20201f;
+      }
+      body,
+      #cle-root {
+        font-family: "ClaudeSans", var(--cjk-font), sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      :root {
+        --scale: 2.1968; /* 1920 / 874 */
+        --bg: #20201f;
+        --card: #1c1c1b;
+        --hair: #424240;
+        --inset: #131313;
+        --kb-bg: #1b1b1c;
+        --key: #404040;
+        --ink: #f8f8f4;
+        --muted: #94948c;
+        --muted2: #c0c0b4;
+        --accent: #d97757;
+      }
+
+      .stage {
+        position: absolute;
+        inset: 0;
+        background: var(--bg);
+      }
+      .screen {
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 402px;
+        height: 874px;
+        margin-left: -201px;
+        background: var(--bg);
+        overflow: hidden;
+        transform-origin: top center;
+        transform: scale(var(--scale));
+      }
+
+      /* ----------------------------------------------------------- status bar */
+      .statusbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 65px;
+        z-index: 40;
+        display: flex;
+        align-items: center;
+        padding: 0 34px 0 16px;
+        color: #fff;
+      }
+      .sb-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: 31.7px;
+      }
+      .sb-clock {
+        font-size: 17.2px;
+        font-weight: 600;
+        letter-spacing: 1.3px;
+        position: relative;
+        width: 40px;
+        height: 22px;
+      }
+      .sb-clock span {
+        position: absolute;
+        left: 0;
+        top: 0;
+        white-space: nowrap;
+      }
+      .sb-right {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: auto;
+      }
+      .sb-net {
+        font-size: 15px;
+        font-weight: 500;
+        letter-spacing: -0.2px;
+      }
+      .sb-batt {
+        width: 30px;
+        height: 15px;
+        border-radius: 4.5px;
+        background: #fff;
+        color: #000;
+        font-size: 11px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        letter-spacing: -0.2px;
+      }
+      .sb-batt-cap {
+        width: 2px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.45);
+        border-radius: 0 2px 2px 0;
+        margin-left: -4px;
+      }
+
+      /* --------------------------------------------------------------- header */
+      .status-plate {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 54.7px;
+        z-index: 34;
+        background: var(--bg);
+      }
+      .hdr-scrim {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 112px;
+        z-index: 30;
+        background: linear-gradient(
+          to bottom,
+          rgba(32, 32, 31, 0.92) 46%,
+          rgba(32, 32, 31, 0) 100%
+        );
+      }
+      .header {
+        position: absolute;
+        top: 62px;
+        left: 0;
+        right: 0;
+        height: 44px;
+        z-index: 40;
+      }
+      .circle-btn {
+        position: absolute;
+        top: 0;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid rgba(255, 255, 255, 0.11);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .hdr-left {
+        left: 16px;
+      }
+      .hdr-right {
+        position: absolute;
+        top: 0;
+        right: 16px;
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        background: #272726;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        overflow: hidden;
+      }
+      .hdr-right-face {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      /* --------------------------------------------------------- empty state */
+      .empty {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 193.7px;
+        z-index: 12;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .empty-mark {
+        width: 35.3px;
+        height: 35.3px;
+      }
+      .empty-head {
+        margin-top: 21px;
+        font-family: "ClaudeSerif", serif;
+        font-size: 23.2px;
+        color: #e8e8de;
+        white-space: pre;
+      }
+
+      /* --------------------------------------------------------------- thread */
+      .scrollport {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        z-index: 10;
+      }
+      .thread {
+        position: relative;
+        padding: 124px 13.5px 180px 16.3px;
+      }
+
+      .bubble {
+        width: fit-content;
+        max-width: 322px;
+        margin-left: auto;
+        background: var(--inset);
+        border-radius: 24px;
+        padding: 14.7px 13px 9.3px;
+        color: var(--ink);
+        font-size: 18px;
+        line-height: 24px;
+      }
+
+      /* An .abox is the element whose height animates. box-sizing:border-box means a
+         height of 0 cannot shrink past the element's own padding, so every gap lives on
+         the child instead — otherwise collapsed blocks keep their top gaps and stack up. */
+      .abox {
+        overflow: hidden;
+      }
+      .tool-row {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-height: 26px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .tool-row .chev {
+        margin-left: auto;
+      }
+      .tool-ico {
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+
+      .answer {
+        font-family: "ClaudeSerif", serif;
+        font-size: 18px;
+        line-height: 27.3px;
+        color: var(--ink);
+      }
+      .para {
+        overflow: hidden;
+      }
+      .abox > .para,
+      .abox > .bul {
+        overflow: visible;
+      }
+      .w {
+        opacity: 0;
+      }
+      .bul {
+        position: relative;
+        padding-left: 24px;
+        overflow: hidden;
+      }
+      .bul::before {
+        content: "•";
+        position: absolute;
+        left: 9.7px;
+        top: var(--gap, 0px);
+      }
+      .cite {
+        display: inline-block;
+        padding: 1px 7px;
+        margin: 0 2px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.07);
+        font-family: "ClaudeSans", var(--cjk-font), sans-serif;
+        font-size: 13px;
+        vertical-align: 2px;
+        color: #ded9d0;
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 20px;
+        padding-top: 24px;
+      }
+      .act-ico {
+        width: 16px;
+        height: 16px;
+        opacity: 0.62;
+      }
+      .src-stack {
+        display: flex;
+        margin-left: 6px;
+      }
+      .src-dot {
+        width: 16px;
+        height: 16px;
+        border-radius: 8px;
+        margin-left: -5px;
+        border: 1.2px solid var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 6px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .src-label {
+        font-size: 13.5px;
+        color: var(--muted);
+        margin-left: 5px;
+      }
+
+      .disclaim {
+        display: flex;
+        align-items: flex-start;
+        padding-top: 28px;
+      }
+      .disclaim-mark {
+        width: 28px;
+        height: 28px;
+        flex: none;
+      }
+      .disclaim-text {
+        margin-left: auto;
+        text-align: right;
+        font-size: 13px;
+        line-height: 19px;
+        color: var(--muted);
+      }
+
+      /* ---------------------------------------------------------- scroll chrome */
+      .chev-wrap {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 720px;
+        z-index: 25;
+        display: flex;
+        justify-content: center;
+      }
+      .chev-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 18px;
+        background: #2a2a28;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* -------------------------------------------------------------- composer */
+      .comp-scrim {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 118px;
+        z-index: 18;
+        background: linear-gradient(to top, var(--bg) 16%, rgba(32, 32, 31, 0) 100%);
+      }
+      .composer {
+        position: absolute;
+        left: 8px;
+        bottom: 34px;
+        width: 385.7px;
+        height: 172.7px;
+        border-radius: 26px;
+        background: var(--card);
+        border: 1px solid var(--hair);
+        z-index: 20;
+        overflow: hidden;
+      }
+      .notice {
+        position: absolute;
+        top: 8px;
+        left: 8.7px;
+        right: 8.7px;
+        height: 58.7px;
+        border-radius: 19px;
+        background: var(--inset);
+        display: flex;
+        align-items: center;
+        padding: 0 14px 0 16px;
+      }
+      .notice-text {
+        font-size: 14px;
+        line-height: 21px;
+        color: #d8d8d0;
+        width: 268px;
+      }
+      .notice-x {
+        margin-left: auto;
+        width: 16px;
+        height: 16px;
+        opacity: 0.75;
+      }
+
+      .comp-text {
+        position: absolute;
+        bottom: 40px;
+        left: 18px;
+        right: 18px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        color: var(--ink);
+        font-size: 17px;
+        white-space: pre;
+      }
+      .comp-ph {
+        position: absolute;
+        bottom: 40px;
+        left: 18px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        color: #8c8c84;
+        font-size: 17px;
+      }
+      .typed {
+        white-space: pre;
+      }
+      .typed .ch {
+        opacity: 0;
+      }
+      .cursor-anchor {
+        position: relative;
+        display: inline-block;
+        width: 0;
+        height: 22px;
+        vertical-align: -4px;
+      }
+      .cursor-anchor i {
+        position: absolute;
+        left: 1px;
+        top: 0;
+        width: 2px;
+        height: 22px;
+        background: var(--accent);
+      }
+
+      .comp-ctrls {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 60px;
+      }
+      .comp-ctrls > * {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .plus-btn {
+        left: 12px;
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        background: var(--inset);
+      }
+      .model-pill {
+        left: 53.3px;
+        height: 32px;
+        border-radius: 16px;
+        background: var(--inset);
+        padding: 0 13px;
+        gap: 6px;
+        font-size: 14.5px;
+        color: var(--ink);
+      }
+      .model-pill em {
+        font-style: normal;
+        color: #8c8c84;
+      }
+      .comp-mic {
+        right: 55px;
+        width: 20px;
+        height: 20px;
+      }
+      .voice-btn {
+        right: 8px;
+        width: 35.7px;
+        height: 35.7px;
+        border-radius: 18px;
+        background: #f7f7f3;
+      }
+      .stop-btn {
+        right: 18px;
+        width: 13.7px;
+        height: 13.7px;
+        border-radius: 3.4px;
+        background: #f7f7f3;
+      }
+      .send-btn {
+        right: 8px;
+        width: 35.7px;
+        height: 35.7px;
+        border-radius: 18px;
+        background: var(--accent);
+      }
+
+      /* -------------------------------------------------------------- keyboard */
+      .keyboard {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 539px;
+        height: 335px;
+        background: var(--kb-bg);
+        z-index: 22;
+      }
+      .predict {
+        position: relative;
+        height: 52px;
+        display: flex;
+        align-items: center;
+      }
+      .pd {
+        flex: 1;
+        position: relative;
+        align-self: stretch;
+        font-size: 17px;
+        color: #e8e8ea;
+        border-right: 1px solid rgba(235, 235, 245, 0.16);
+      }
+      .pdw {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .pd:last-child {
+        border-right: none;
+      }
+      .krow {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 43px;
+      }
+      .key {
+        position: absolute;
+        top: 0;
+        height: 43px;
+        border-radius: 5px;
+        background: var(--key);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 22.2px;
+        font-weight: 400;
+      }
+      .key.dark {
+        background: #2f2f2f;
+      }
+      .key.small {
+        font-size: 16px;
+      }
+      .kb-bottom {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 279.7px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 29px;
+      }
+    

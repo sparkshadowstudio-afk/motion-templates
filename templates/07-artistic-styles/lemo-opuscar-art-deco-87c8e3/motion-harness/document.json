@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "art-deco-title",
+  "revision": 0,
+  "rootInstanceId": "6ae45a40-1100-4374-a08a-c3b995b36cf2",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "duration": 5
+  },
+  "instances": {
+    "6ae45a40-1100-4374-a08a-c3b995b36cf2": {
+      "componentId": "deco-title-card",
+      "values": {
+        "title": "MIDNIGHT",
+        "subtitle": "AT THE STARLIGHT HOTEL",
+        "year": 1930,
+        "event": "NEW YEAR’S EVE",
+        "unfold": 1.05
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "index": 7,
+  "slug": "hyperframes-caption-kinetic-slam-9a9d79",
+  "id": "hyperframes:caption-kinetic-slam",
+  "title_zh": "满屏重击单词",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "单个词占据整屏，并交替从不同方向强势入场。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-Anton.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 21,
+  "vmgSha256": "3d8178da427cc9df6a9cda08c6c86050c9795a4e0700704c8b11ee1b84eaf78c",
+  "vmgRelPath": "01-文字与字幕/满屏重击单词--9a9d79a5/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "line1",
+    "line2",
+    "line3",
+    "line4",
+    "accent"
+  ],
+  "editScope": "第1句（空格分词）；第2句（空格分词）；第3句（空格分词）；第4句（空格分词）；强调色",
+  "boundary": "# 来源  固定视频工坊 0.3.8 归档中的 `caption-kinetic-slam`，原源码和作者信息见随批 source/caption-kinetic-slam。 HyperFrames 源修订：b687d062353f2dd43a9a4b8b77aafeb1077b3875；部分保留目录来自 5ca2e78383a1db3ed632a2eb5db9233db125afb3。 本工程保留原视觉和时间计算，通过 MotionHarness SDK 0.1.7 的 Pro 参数和绝对时间驱动。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\007_01_hyperframes-caption-kinetic-slam-9a9d79.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\hyperframes-caption-kinetic-slam-9a9d79\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\hyperframes-caption-kinetic-slam-9a9d79\\hyperframes"
+}

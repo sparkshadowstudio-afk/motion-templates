@@ -1,0 +1,94 @@
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        background: transparent;
+        overflow: hidden;
+      }
+      .template-scene {
+        width: 1920px;
+        height: 1080px;
+        font-family:var(--template-font);
+      }
+
+      [data-composition-id="macos-notification"] .notification-card {
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        width: 380px;
+        background: rgba(30, 30, 30, 0.82);
+        backdrop-filter: blur(40px);
+        -webkit-backdrop-filter: blur(40px);
+        border-radius: 16px;
+        padding: 16px;
+        box-shadow:
+          0 8px 32px rgba(0, 0, 0, 0.4),
+          inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+      }
+
+      [data-composition-id="macos-notification"] .app-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        flex-shrink: 0;
+        overflow: hidden;
+      }
+
+      [data-composition-id="macos-notification"] .app-icon svg {
+        width: 36px;
+        height: 36px;
+        display: block;
+      }
+
+      [data-composition-id="macos-notification"] .notification-content {
+        flex: 1;
+        min-width: 0;
+      }
+
+      [data-composition-id="macos-notification"] .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2px;
+      }
+
+      [data-composition-id="macos-notification"] .app-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 0.02em;
+      }
+
+      [data-composition-id="macos-notification"] .time-label {
+        font-size: 13px;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.35);
+      }
+
+      [data-composition-id="macos-notification"] .notification-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #ffffff;
+        line-height: 1.3;
+        margin-bottom: 2px;
+      }
+
+      [data-composition-id="macos-notification"] .notification-body {
+        font-size: 13px;
+        font-weight: 400;
+        color: rgba(255, 255, 255, 0.6);
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+    
+.template-scene{background:#1a1a2e;font-family:var(--template-font);}

@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-type-assembly-moves--text-on-path",
+  "revision": 0,
+  "rootInstanceId": "78dfa857-2777-4fff-9366-8a6aa5b6810f",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.333333333333333
+  },
+  "instances": {
+    "78dfa857-2777-4fff-9366-8a6aa5b6810f": {
+      "componentId": "sc-type-assembly-moves--text-on-path",
+      "values": {
+        "copy1": "$48.6M",
+        "copy2": "ARR",
+        "copy3": "FY2026 · Annual report",
+        "copy4": "Every quarter beat the last one."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "compositionId": "code-snippet-apple-terminal-homebrew-pro",
+  "title": "终端打字·亮绿光标",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 12.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "窗口标题",
+    "command": "演示命令（仅显示文字）",
+    "prompt": "命令提示符",
+    "typeDuration": "打字时长（秒；输出拍点固定）",
+    "output1": "输出第1行",
+    "output2": "输出第2行",
+    "output3": "输出第3行",
+    "output4": "输出第4行",
+    "output5": "输出第5行",
+    "output6": "输出第6行",
+    "output7": "输出第7行",
+    "output8": "输出第8行",
+    "output9": "输出第9行"
+  },
+  "values": {
+    "title": "bash — 80×24",
+    "command": "brew outdated",
+    "prompt": "user@Mac ~ % ",
+    "typeDuration": 1.5,
+    "output1": "Last login: Mon Jun 2 09:14:22 on ttys005",
+    "output2": "==> Updating Homebrew...",
+    "output3": "Already up-to-date.",
+    "output4": "==> Outdated formulae",
+    "output5": "node 20.11.0 -> 22.3.0",
+    "output6": "python 3.11.6 -> 3.12.4",
+    "output7": "git 2.43.0 -> 2.45.2",
+    "output8": "ffmpeg 6.1.1 -> 7.0.0",
+    "output9": "==> Run `brew upgrade` to update 4 formulae."
+  }
+}

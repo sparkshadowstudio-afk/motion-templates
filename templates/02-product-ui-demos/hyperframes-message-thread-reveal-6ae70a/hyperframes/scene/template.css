@@ -1,0 +1,467 @@
+
+      .template-scene * {
+        box-sizing: border-box;
+      }
+      .template-scene {
+        margin: 0;
+        background: #000;
+      }
+      #mtr-root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: -apple-system, BlinkMacSystemFont, var(--cjk-font), sans-serif;
+      }
+      #mtr-plate {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(
+            ellipse 90% 60% at 30% 20%,
+            rgba(60, 230, 172, 0.1) 0%,
+            rgba(60, 230, 172, 0) 60%
+          ),
+          linear-gradient(168deg, #23262b 0%, #17191d 55%, #101114 100%);
+      }
+      #mtr-phonebody {
+        position: absolute;
+        left: 124px;
+        top: 64px;
+        width: 832px;
+        height: 1797px;
+        border-radius: 112px;
+        background: #3a3d42;
+        box-shadow:
+          inset 0 2px 3px rgba(255, 255, 255, 0.25),
+          0 40px 90px rgba(0, 0, 0, 0.6);
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+      /* ---------- phone screen ---------- */
+      #mtr-screen {
+        position: absolute;
+        left: 140px;
+        top: 80px;
+        width: 800px;
+        height: 1765px;
+        border-radius: 100px;
+        background: #000;
+        overflow: hidden;
+      }
+      /* status bar */
+      #mtr-sb-time {
+        position: absolute;
+        left: 88px;
+        top: 57px;
+        color: #fff;
+        font-size: 34px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+      }
+      #mtr-sb-icons {
+        position: absolute;
+        left: 578px;
+        top: 66px;
+      }
+      /* header */
+      #mtr-hdr-back {
+        position: absolute;
+        left: 48px;
+        top: 158px;
+      }
+      #mtr-hdr-badge {
+        position: absolute;
+        left: 112px;
+        top: 163px;
+        height: 44px;
+        padding: 0 22px;
+        background: #262628;
+        border-radius: 22px;
+        color: #fff;
+        font-size: 28px;
+        line-height: 44px;
+      }
+      #mtr-hdr-avatar {
+        position: absolute;
+        left: 356px;
+        top: 122px;
+        width: 86px;
+        height: 86px;
+        border-radius: 50%;
+        background: #9ce474;
+        color: #12300c;
+        font-size: 44px;
+        font-weight: 600;
+        display: grid;
+        place-items: center;
+      }
+      #mtr-hdr-name {
+        position: absolute;
+        left: 400px;
+        top: 213px;
+        transform: translateX(-50%);
+        height: 46px;
+        padding: 0 20px;
+        background: #232325;
+        border-radius: 23px;
+        color: #fff;
+        font-size: 29px;
+        line-height: 46px;
+        white-space: nowrap;
+      }
+      #mtr-hdr-name .chev {
+        color: #8e8e93;
+        font-size: 26px;
+        margin-left: 8px;
+      }
+      #mtr-hdr-cam {
+        position: absolute;
+        left: 699px;
+        top: 166px;
+      }
+      /* chat viewport */
+      #mtr-chatview {
+        position: absolute;
+        left: 0;
+        top: 265px;
+        width: 800px;
+        height: 1367px;
+        overflow: hidden;
+      }
+      .item {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        visibility: hidden;
+      }
+      .item.recv {
+        padding-left: 44px;
+        text-align: left;
+      }
+      .item.sent {
+        padding-right: 45px;
+        text-align: right;
+      }
+      .pop {
+        display: inline-block;
+        position: relative;
+      }
+      .pop-recv {
+        transform-origin: left bottom;
+      }
+      .pop-sent {
+        transform-origin: right bottom;
+      }
+      /* font 32.9px: artifact-closed-loop calibration (ref m1 ink 624x32 vs shipped-render 711x36 -> x0.876;
+     the earlier 37.5px also overflowed max-width). padding 28px: ref ink inset 31/30 vs rep 26. */
+      .bubble {
+        display: inline-block;
+        position: relative;
+        max-width: 720px;
+        padding: 0 28px;
+        height: 81px;
+        line-height: 81px;
+        border-radius: 40px;
+        font-size: 32.9px;
+        color: #fff;
+        white-space: nowrap;
+        text-align: left;
+      }
+      .bubble.recv {
+        background: #242428;
+      }
+      .bubble.sent {
+        background: #0a80f8;
+      }
+      /* iMessage tails (screen bg is pure black -> cover circle trick) */
+      .tail-recv::before {
+        content: "";
+        position: absolute;
+        left: -10px;
+        bottom: 0;
+        width: 26px;
+        height: 26px;
+        background: #242428;
+        border-bottom-right-radius: 20px 18px;
+      }
+      .tail-recv::after {
+        content: "";
+        position: absolute;
+        left: -26px;
+        bottom: -2px;
+        width: 20px;
+        height: 30px;
+        background: #000;
+        border-bottom-right-radius: 16px;
+      }
+      .tail-sent::before {
+        content: "";
+        position: absolute;
+        right: -10px;
+        bottom: 0;
+        width: 26px;
+        height: 26px;
+        background: #0a80f8;
+        border-bottom-left-radius: 20px 18px;
+      }
+      .tail-sent::after {
+        content: "";
+        position: absolute;
+        right: -26px;
+        bottom: -2px;
+        width: 20px;
+        height: 30px;
+        background: #000;
+        border-bottom-left-radius: 16px;
+      }
+      .delivered {
+        color: #8e8e93;
+        font-size: 28px;
+        margin-top: 12px;
+        padding-right: 7px;
+        text-align: right;
+      }
+      /* 105.5px/ls2/ml12: artifact-closed-loop (ref yellow body h92, row w304, x203 vs rep 103/383/209) */
+      .emojirow {
+        font-size: 105.5px;
+        line-height: 140px;
+        letter-spacing: 2px;
+        margin-left: 12px;
+        white-space: nowrap;
+        color: #fff;
+      }
+      /* typing indicator */
+      .dotswrap {
+        position: relative;
+        display: inline-block;
+      }
+      .dotsbubble {
+        width: 124px;
+        height: 67px;
+        background: #242428;
+        border-radius: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+      .dot {
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: #8e8e93;
+        display: inline-block;
+      }
+      .dtail1 {
+        position: absolute;
+        left: -2px;
+        bottom: -4px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #242428;
+      }
+      .dtail2 {
+        position: absolute;
+        left: -14px;
+        bottom: -14px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #242428;
+      }
+      /* link card */
+      .card {
+        display: inline-block;
+        width: 443px;
+        border-radius: 36px;
+        overflow: hidden;
+        text-align: left;
+      }
+      .cardimg {
+        display: block;
+        width: 443px;
+        height: 432px;
+        object-fit: cover;
+      }
+      .cardmeta {
+        height: 178px;
+        background: #28282c;
+        display: flex;
+        align-items: center;
+        padding: 0 18px 0 26px;
+      }
+      .cardtxt {
+        flex: 1;
+        min-width: 0;
+      }
+      /* 26.8/23.3px: artifact-closed-loop (ref title ink w302 vs rep 350 -> x0.863); max-width keeps the
+     measured 3-line wrap 'Where Are You? Dad / Edition | A personalized / book about him' */
+      .cardtitle {
+        color: #fff;
+        font-size: 26.8px;
+        font-weight: 600;
+        line-height: 34px;
+        max-width: 318px;
+      }
+      .carddomain {
+        color: #8e8e93;
+        font-size: 23.3px;
+        margin-top: 4px;
+      }
+      .cardchev {
+        color: #8e8e93;
+        font-size: 48px;
+        padding-left: 8px;
+      }
+      /* input bar */
+      #mtr-plusbtn {
+        position: absolute;
+        left: 12px;
+        top: 1653px;
+        width: 86px;
+        height: 86px;
+        border-radius: 50%;
+        background: #262628;
+        color: #8e8e93;
+        font-size: 52px;
+        font-weight: 300;
+        display: grid;
+        place-items: center;
+      }
+      #mtr-field {
+        position: absolute;
+        left: 124px;
+        top: 1646px;
+        width: 665px;
+        height: 93px;
+        border: 2px solid #202022;
+        border-radius: 47px;
+      }
+      #mtr-ph {
+        position: absolute;
+        left: 158px;
+        top: 1668px;
+        color: #8e8e93;
+        font-size: 35px;
+        line-height: 48px;
+      }
+      #mtr-typedwrap {
+        position: absolute;
+        left: 158px;
+        top: 1668px;
+        width: 600px;
+        height: 48px;
+        white-space: pre;
+      }
+      .typed {
+        position: absolute;
+        left: 0;
+        top: 0;
+        visibility: hidden;
+        color: #fff;
+        font-size: 36px;
+        line-height: 48px;
+        white-space: pre;
+      }
+      .caret {
+        display: inline-block;
+        width: 4px;
+        height: 42px;
+        background: #0a80f8;
+        vertical-align: -8px;
+        margin-left: 2px;
+        border-radius: 2px;
+      }
+      #mtr-mic {
+        position: absolute;
+        left: 724px;
+        top: 1664px;
+      }
+      #mtr-sendbtn {
+        position: absolute;
+        left: 698px;
+        top: 1660px;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: #0a80f8;
+        visibility: hidden;
+        display: grid;
+        place-items: center;
+      }
+      /* ---------- end card ---------- */
+      #mtr-ec-wrap {
+        position: absolute;
+        inset: 0;
+        background: #f9f2e7;
+        font-family: Georgia, "Times New Roman", serif;
+      }
+      #mtr-ec-logo {
+        position: absolute;
+        left: 308px;
+        top: 500px;
+        width: 464px;
+        height: 139px;
+      }
+      #mtr-ec-stars {
+        position: absolute;
+        left: 372px;
+        top: 714px;
+        width: 336px;
+        display: flex;
+        gap: 15px;
+      }
+      #mtr-ec-fam {
+        position: absolute;
+        left: 0;
+        top: 796px;
+        width: 100%;
+        text-align: center;
+        color: #185450;
+        font-size: 35.5px;
+        font-weight: 700;
+      }
+      .ec-icon {
+        position: absolute;
+        top: 934px;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: #185450;
+        display: grid;
+        place-items: center;
+      }
+      #mtr-ec-fam {
+        font-family: -apple-system, BlinkMacSystemFont, var(--cjk-font), sans-serif;
+      }
+      .ec-label {
+        position: absolute;
+        top: 1098px;
+        width: 240px;
+        text-align: center;
+        color: #205048;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 31px;
+        line-height: 40px;
+      }
+      #mtr-ec-cta {
+        position: absolute;
+        left: 200px;
+        top: 1298px;
+        width: 680px;
+        height: 118px;
+        border-radius: 59px;
+        background: #3ce6ac;
+        color: #0d3b2b;
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        font-size: 46px;
+        display: grid;
+        place-items: center;
+      }
+    

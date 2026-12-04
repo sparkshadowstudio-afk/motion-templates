@@ -1,0 +1,40 @@
+{
+  "index": 191,
+  "slug": "hyperframes-x-post-e75939",
+  "id": "hyperframes:x-post",
+  "title_zh": "X帖子动态卡",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "动态展示X或Twitter帖子卡片及互动数据，可叠加在视频中。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-inter.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 20,
+  "vmgSha256": "406a0eccc5b60acd600726e136fda6d3a8cadd383a7cd291cff0b4bf67841945",
+  "vmgRelPath": "02-产品界面与演示/X帖子动态卡--e7593944/工程.vmg",
+  "paramCount": 7,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7"
+  ],
+  "editScope": "文案 1 · Hyperframes；文案 2 · @hyperframes；文案 3 · #YourHashtag；文案 4 · 1:10 PM · Apr 7, 2026；文案 5 · 2.3K；文案 6 · 10.9K；文案 7 · 150K",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\191_02_hyperframes-x-post-e75939.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-x-post-e75939\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-x-post-e75939\\hyperframes"
+}

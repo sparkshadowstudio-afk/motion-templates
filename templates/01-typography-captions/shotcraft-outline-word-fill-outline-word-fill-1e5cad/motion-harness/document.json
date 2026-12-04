@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "sc-outline-word-fill--outline-word-fill",
+  "revision": 0,
+  "rootInstanceId": "72d449f9-0130-4cef-a8da-a8433ccfdf6c",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3
+  },
+  "instances": {
+    "72d449f9-0130-4cef-a8da-a8433ccfdf6c": {
+      "componentId": "sc-outline-word-fill--outline-word-fill",
+      "values": {
+        "copy1": "BEFORE",
+        "copy2": "1 week",
+        "copy3": "AFTER",
+        "copy4": "4 hrs",
+        "copy5": "One prompt to a finished promo."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

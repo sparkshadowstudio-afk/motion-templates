@@ -1,0 +1,40 @@
+{
+  "compositionId": "code-snippet-apple-terminal-grass-pro",
+  "title": "终端打字·草绿文字",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 12.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "窗口标题",
+    "command": "演示命令（仅显示文字）",
+    "prompt": "命令提示符",
+    "typeDuration": "打字时长（秒；输出拍点固定）",
+    "output1": "输出第1行",
+    "output2": "输出第2行",
+    "output3": "输出第3行",
+    "output4": "输出第4行",
+    "output5": "输出第5行",
+    "output6": "输出第6行",
+    "output7": "输出第7行",
+    "output8": "输出第8行",
+    "output9": "输出第9行"
+  },
+  "values": {
+    "title": "bash — 80×24",
+    "command": "npm test",
+    "prompt": "user@Mac ~ % ",
+    "typeDuration": 1.5,
+    "output1": "Last login: Mon Jun 2 09:14:22 on ttys004",
+    "output2": "Running test suite...",
+    "output3": " ✓ should initialize with defaults (2ms)",
+    "output4": " ✓ should parse config correctly (4ms)",
+    "output5": " ✓ should handle empty input (1ms)",
+    "output6": " ✓ should reject invalid tokens (3ms)",
+    "output7": " ✓ should emit events on change (5ms)",
+    "output8": " ✓ should clean up on destroy (2ms)",
+    "output9": " 6 passing (18ms)"
+  }
+}

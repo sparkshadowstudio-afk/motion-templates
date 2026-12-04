@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-radial-wave--radial-wave",
+  "revision": 0,
+  "rootInstanceId": "96efb577-aa13-4b26-8690-58c3afde2952",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3.8
+  },
+  "instances": {
+    "96efb577-aa13-4b26-8690-58c3afde2952": {
+      "componentId": "sc-radial-wave--radial-wave",
+      "values": {
+        "accent": "#0a0b10"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

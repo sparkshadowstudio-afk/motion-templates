@@ -1,0 +1,24 @@
+{
+  "compositionId": "money-count-pro",
+  "title": "极简金额增长",
+  "category": "03-数据与图表",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "target": "目标金额",
+    "symbol": "美元 $",
+    "countDuration": "数额增长时长（秒；庆祝拍点固定）",
+    "soundtrack": "原稿音效"
+  },
+  "values": {
+    "target": 10000,
+    "symbol": "$",
+    "countDuration": 3.16,
+    "soundtrack": {
+      "$instance": "362cc54d-846c-4d26-bead-b1c0b2578aef"
+    }
+  }
+}

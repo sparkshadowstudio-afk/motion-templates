@@ -1,0 +1,7 @@
+import React from 'react';
+import {defineComposition,defineComponent,field,ControlPanel,ControlGroup,defineFont,useFont} from '@motionharness/sdk';
+import chinese from '../assets/NotoSansSC.ttf';
+import {Scene} from './Scene';
+const KEYS=["message1", "message2", "message3", "message4", "message5", "message6", "sender"] as const;
+const component=defineComponent({id:"hf-thread-message-stack",parameters:{message1:field.text({"label": "对话 1", "default": "wait, that is actually wild"}),message2:field.text({"label": "对话 2", "default": "can you fix it?"}),message3:field.text({"label": "对话 3", "default": "way ahead of you"}),message4:field.text({"label": "对话 4", "default": "you are unreal"}),message5:field.text({"label": "对话 5", "default": "he owes you dinner for this one"}),message6:field.text({"label": "对话 6", "default": "already booked"}),sender:field.text({"label": "发送方", "default": "Northbeam support"})},controls:{main:{label:'模板快捷参数',placement:'standard',parameters:KEYS,component({instanceId,renderField}){return <ControlPanel><ControlGroup label="画面内容（主要拍点固定）" defaultOpen>{KEYS.map(name=><div key={name}>{renderField({$instance:instanceId},name)}</div>)}</ControlGroup></ControlPanel>}}},component(p){const cjk=useFont(chinese);const fonts={};return <Scene values={{...p,cjk,fonts}}/>;}});
+export default defineComposition({id:"hf-thread-message-stack",component,fonts:[],width:1920,height:1080,fps:30,duration:8.0});

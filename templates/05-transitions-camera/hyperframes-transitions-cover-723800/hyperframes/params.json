@@ -1,0 +1,30 @@
+{
+  "compositionId": "hf-transitions-cover",
+  "title": "遮盖揭幕转场集",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 21.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "copy1": "文案 1 · Cover Transitions",
+    "copy2": "文案 2 · 3 transition styles",
+    "copy3": "文案 3 · ONE",
+    "copy4": "文案 4 · SCENE A",
+    "copy5": "文案 5 · TWO",
+    "copy6": "文案 6 · SCENE B",
+    "copy7": "文案 7 · Cover Transitions",
+    "copy8": "文案 8 · End of showcase"
+  },
+  "values": {
+    "copy1": "Cover Transitions",
+    "copy2": "3 transition styles",
+    "copy3": "ONE",
+    "copy4": "SCENE A",
+    "copy5": "TWO",
+    "copy6": "SCENE B",
+    "copy7": "Cover Transitions",
+    "copy8": "End of showcase"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "compositionId": "sc-autolayout-gap-dial--autolayout-gap-dial",
+  "title": "间距拨盘布局",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Auto layout · Gap",
+    "copy2": "文案 2 · px",
+    "copy3": "文案 3 · Nav links"
+  },
+  "values": {
+    "copy1": "Auto layout · Gap",
+    "copy2": "px",
+    "copy3": "Nav links"
+  }
+}

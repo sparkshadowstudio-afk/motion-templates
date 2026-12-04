@@ -1,0 +1,18 @@
+{
+  "compositionId": "sc-marker-underline-title--marker-underline-title",
+  "title": "马克笔下划线",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 2.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Meet the",
+    "copy2": "文案 2 · new"
+  },
+  "values": {
+    "copy1": "Meet the",
+    "copy2": "new"
+  }
+}

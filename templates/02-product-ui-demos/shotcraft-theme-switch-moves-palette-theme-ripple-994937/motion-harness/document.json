@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-theme-switch-moves--palette-theme-ripple",
+  "revision": 0,
+  "rootInstanceId": "1e8ff78e-dd84-497c-9f0e-0b2a964d036b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.2
+  },
+  "instances": {
+    "1e8ff78e-dd84-497c-9f0e-0b2a964d036b": {
+      "componentId": "sc-theme-switch-moves--palette-theme-ripple",
+      "values": {
+        "copy1": "Gallery",
+        "copy2": "1080p · 30fps · sorted by recent",
+        "copy3": "Launch Film",
+        "copy4": "Preview · Shot 04",
+        "copy5": "Switch to dark appearance",
+        "copy6": "Match system appearance",
+        "copy7": "Appearance settings…",
+        "copy8": "Search commands…",
+        "copy9": "esc",
+        "copy10": "⇧⌘D"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

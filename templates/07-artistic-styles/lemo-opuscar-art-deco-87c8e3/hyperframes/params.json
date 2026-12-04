@@ -1,0 +1,18 @@
+{
+  "compositionId": "art-deco-title",
+  "title": "装饰艺术片头（原片0–5秒）",
+  "category": "07-艺术风格",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24.0,
+  "duration": 5.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {},
+  "values": {
+    "title": "MIDNIGHT",
+    "subtitle": "AT THE STARLIGHT HOTEL",
+    "year": 1930,
+    "event": "NEW YEAR’S EVE",
+    "unfold": 1.05
+  }
+}

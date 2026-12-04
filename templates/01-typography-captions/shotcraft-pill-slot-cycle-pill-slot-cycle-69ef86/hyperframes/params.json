@@ -1,0 +1,30 @@
+{
+  "compositionId": "sc-pill-slot-cycle--pill-slot-cycle",
+  "title": "词槽轮换",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Storyboard it",
+    "copy2": "文案 2 · Capture the page",
+    "copy3": "文案 3 · Move the camera",
+    "copy4": "文案 4 · Cut on the beat",
+    "copy5": "文案 5 · Design the sound",
+    "copy6": "文案 6 · Render the film",
+    "copy7": "文案 7 · do it all.",
+    "copy8": "文案 8 · do it all."
+  },
+  "values": {
+    "copy1": "Storyboard it",
+    "copy2": "Capture the page",
+    "copy3": "Move the camera",
+    "copy4": "Cut on the beat",
+    "copy5": "Design the sound",
+    "copy6": "Render the film",
+    "copy7": "do it all.",
+    "copy8": "do it all."
+  }
+}

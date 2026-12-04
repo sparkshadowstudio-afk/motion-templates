@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-slam-entrance-moves--kanada-perspective-snap",
+  "title": "砸入式登场 · kanada-perspective-snap",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · FRAME MOTION",
+    "copy2": "文案 2 · CRAFT THE SHOT",
+    "copy3": "文案 3 · FRAME MOTION",
+    "copy4": "文案 4 · PREMIERE",
+    "copy5": "文案 5 · Launch",
+    "copy6": "文案 6 · Film",
+    "copy7": "文案 7 · Your product, in motion.",
+    "copy8": "文案 8 · 60 SEC · 16:9 · 1080P",
+    "copy9": "文案 9 · Watch now",
+    "copy10": "文案 10 · Premieres Friday"
+  },
+  "values": {
+    "copy1": "FRAME MOTION",
+    "copy2": "CRAFT THE SHOT",
+    "copy3": "FRAME MOTION",
+    "copy4": "PREMIERE",
+    "copy5": "Launch",
+    "copy6": "Film",
+    "copy7": "Your product, in motion.",
+    "copy8": "60 SEC · 16:9 · 1080P",
+    "copy9": "Watch now",
+    "copy10": "Premieres Friday"
+  }
+}

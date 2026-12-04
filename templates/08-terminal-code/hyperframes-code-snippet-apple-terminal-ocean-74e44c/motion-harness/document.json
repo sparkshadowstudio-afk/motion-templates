@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-ocean-pro",
+  "revision": 0,
+  "rootInstanceId": "a2a26eab-f2e5-4a4e-b4f1-1f67d63cd024",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "a2a26eab-f2e5-4a4e-b4f1-1f67d63cd024": {
+      "componentId": "code-snippet-apple-terminal-ocean",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "docker ps",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys007",
+        "output2": "docker ps",
+        "output3": "CONTAINER ID IMAGE COMMAND CREATED",
+        "output4": "a1b2c3d4e5f6 nginx:latest \"/docker-entrypoint.…\" 2 hours ago",
+        "output5": "b2c3d4e5f6a7 postgres:15 \"docker-entrypoint.s…\" 2 hours ago",
+        "output6": "c3d4e5f6a7b8 redis:alpine \"docker-entrypoint.s…\" 2 hours ago",
+        "output7": "3 containers running",
+        "output8": "Use 'docker logs CONTAINER' to view output"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

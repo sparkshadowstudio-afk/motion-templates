@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-glow-flyline-moves--glow-orb-ambient",
+  "revision": 0,
+  "rootInstanceId": "62ee5bb2-5f9e-4007-9f9e-fd55a818d26e",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.666666666666667
+  },
+  "instances": {
+    "62ee5bb2-5f9e-4007-9f9e-fd55a818d26e": {
+      "componentId": "sc-glow-flyline-moves--glow-orb-ambient",
+      "values": {
+        "copy1": "Now playing",
+        "copy2": "Launch film",
+        "copy3": "Beat-synced cuts · film-grade SFX",
+        "copy4": "Remaining"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

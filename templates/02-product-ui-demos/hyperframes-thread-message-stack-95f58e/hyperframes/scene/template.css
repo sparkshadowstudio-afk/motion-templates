@@ -1,0 +1,129 @@
+
+          #tms-root,
+          #tms-root * {
+            box-sizing: border-box;
+          }
+
+          #tms-root {
+            position: relative;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            container-type: size;
+            isolation: isolate;
+            background: #2e241a;
+            color: #ffffff;
+            font-family: -apple-system, "Helvetica Neue", "Segoe UI", var(--cjk-font), sans-serif;
+            --tms-out-fill: #2d89e1;
+            --tms-out-ink: #ffffff;
+            --tms-in-fill: rgba(240, 240, 245, 0.82);
+            --tms-in-ink: #101216;
+          }
+
+          #tms-roll,
+          #tms-scrim,
+          #tms-view {
+            position: absolute;
+            inset: 0;
+          }
+
+          #tms-roll {
+            overflow: hidden;
+            background:
+              radial-gradient(circle at 18% 20%, #f0d3a6 0, transparent 31%),
+              radial-gradient(circle at 75% 18%, #e8a86a 0, transparent 34%),
+              radial-gradient(circle at 62% 74%, #2e6a8c 0, transparent 32%),
+              radial-gradient(circle at 18% 82%, #6b4a7a 0, transparent 35%), #2e241a;
+            transform: scale(1.12);
+            will-change: transform;
+          }
+
+          #tms-scrim {
+            background:
+              linear-gradient(
+                to bottom,
+                transparent 0,
+                rgba(0, 0, 0, 0.18) 42%,
+                rgba(0, 0, 0, 0.38) 100%
+              ),
+              linear-gradient(to right, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0) 78%);
+          }
+
+          #tms-view {
+            overflow: hidden;
+            -webkit-mask-image: linear-gradient(to bottom, transparent 5%, #000 24%, #000 100%);
+            mask-image: linear-gradient(to bottom, transparent 5%, #000 24%, #000 100%);
+          }
+
+          #tms-column {
+            position: absolute;
+            inset: 0;
+          }
+
+          .tms-row {
+            position: absolute;
+            right: 6%;
+            bottom: 10%;
+            left: 6%;
+            display: flex;
+            flex-direction: column;
+            opacity: 0;
+            will-change: transform, opacity;
+          }
+
+          .tms-row[data-side="incoming"] {
+            align-items: flex-start;
+          }
+
+          .tms-row[data-side="outgoing"] {
+            align-items: flex-end;
+          }
+
+          .tms-sender {
+            min-height: 30px;
+            padding: 0 18px 8px;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1;
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.72);
+          }
+
+          .tms-bubble {
+            max-width: min(72%, 920px);
+            padding: 24px 38px;
+            border-radius: 42px;
+            font-size: 42px;
+            font-weight: 500;
+            letter-spacing: -0.015em;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+          }
+
+          .tms-row[data-side="incoming"] .tms-bubble {
+            color: var(--tms-in-ink);
+            background:
+              linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.05)),
+              var(--tms-in-fill);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.3);
+            transform-origin: 0 100%;
+          }
+
+          .tms-row[data-side="outgoing"] .tms-bubble {
+            color: var(--tms-out-ink);
+            background:
+              linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0.17)),
+              var(--tms-out-fill);
+            box-shadow: 0 12px 38px rgba(0, 0, 0, 0.38);
+            transform-origin: 100% 100%;
+          }
+
+          #tms-driver {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            opacity: 0;
+            pointer-events: none;
+          }
+        

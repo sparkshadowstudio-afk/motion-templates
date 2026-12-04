@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-red-sands-pro",
+  "revision": 1,
+  "rootInstanceId": "0eae8d8d-10f5-4692-b144-7b09c0488a3f",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "0eae8d8d-10f5-4692-b144-7b09c0488a3f": {
+      "componentId": "code-snippet-apple-terminal-red-sands",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "curl -s api.example.com/status | jq",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys009",
+        "output2": "Fetching https://api.example.com/status",
+        "output3": " HTTP/2 200",
+        "output4": " content-type: application/json",
+        "output5": " x-request-id: a3f9c21e-04b2-4d78",
+        "output6": "{",
+        "output7": " \"status\": \"healthy\",",
+        "output8": " \"version\": \"2.4.1\",",
+        "output9": " \"uptime\": \"14d 6h 32m\"",
+        "output10": "}"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

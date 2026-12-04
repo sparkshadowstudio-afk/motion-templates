@@ -1,0 +1,36 @@
+{
+  "index": 28,
+  "slug": "hyperframes-terminal-simulator-266c04",
+  "id": "hyperframes:terminal-simulator",
+  "title_zh": "终端命令演示",
+  "category_zh": "08-终端与代码",
+  "category_slug": "08-terminal-code",
+  "description": "终端窗口逐步输入命令，并持续输出运行日志。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 18,
+  "vmgSha256": "ce492b444942e0b20f45b35fdfd587aeb060acad68cd7c6d924ad5425d218382",
+  "vmgRelPath": "08-终端与代码/终端命令演示--266c0431/工程.vmg",
+  "paramCount": 4,
+  "paramKeys": [
+    "title",
+    "files",
+    "command",
+    "lineDuration"
+  ],
+  "editScope": "窗口标题；文件列表（每行一个）；底部命令文字；代码线展开时长（秒）",
+  "boundary": "代码线为原稿中的示意图形；标题、文件列表、命令文字和线条展开时长可改。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\028_08_hyperframes-terminal-simulator-266c04.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\08-terminal-code\\hyperframes-terminal-simulator-266c04\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\08-terminal-code\\hyperframes-terminal-simulator-266c04\\hyperframes"
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "sc-sakuga-timing-shift--sakuga-timing-shift",
+  "revision": 0,
+  "rootInstanceId": "85244822-5d05-46dc-855e-14575a5ff985",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "85244822-5d05-46dc-855e-14575a5ff985": {
+      "componentId": "sc-sakuga-timing-shift--sakuga-timing-shift",
+      "values": {
+        "copy1": "render 2048",
+        "copy2": "fps",
+        "copy3": "every frame, crafted",
+        "copy4": "12 FLD",
+        "copy5": "ON",
+        "copy6": "SC 012 · CUT 04",
+        "copy7": "Exposure sheet",
+        "copy8": "1 sec · 30 frames"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

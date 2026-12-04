@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-grain-dissolve--grain-dissolve",
+  "revision": 0,
+  "rootInstanceId": "c18b9680-efc0-49af-86c4-3e9b011fecd5",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 2
+  },
+  "instances": {
+    "c18b9680-efc0-49af-86c4-3e9b011fecd5": {
+      "componentId": "sc-grain-dissolve--grain-dissolve",
+      "values": {
+        "accent": "#d6d9e0"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

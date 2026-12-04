@@ -1,0 +1,217 @@
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        background: #000;
+      }
+      #nc-root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", var(--cjk-font), sans-serif;
+        /* palette: warm glass banners over a bright soft backdrop, dark scrim under the end card */
+        --nc-glass: var(--hf-ui-surface-raised, rgba(250, 246, 241, 0.94));
+        --nc-ink-strong: var(--hf-ui-text-strong, #1c1c1e);
+        --nc-ink: var(--hf-ui-text, #464040);
+        --nc-ink-faint: var(--hf-ui-text-faint, #5a5450);
+        --nc-accent: var(--hf-ui-accent, #0a9c6b);
+        --nc-endcard-ink: #f7ece5;
+        --nc-endcard-accent: #3ce6ac;
+      }
+      #nc-stage-ground {
+        position: absolute;
+        inset: 0;
+        background: #000;
+      }
+      .clip {
+        position: absolute;
+        inset: 0;
+      }
+
+      /* ---------------- backdrop plate ---------------- */
+      /* a real photograph, like the footage it stands in for, pushed in slowly
+         by the timeline */
+      #nc-backdrop {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1080px;
+        height: 1920px;
+        object-fit: cover;
+      }
+      #nc-vignette {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 120% 90% at 50% 42%,
+          rgba(0, 0, 0, 0) 58%,
+          rgba(50, 25, 8, 0.18) 100%
+        );
+      }
+
+      /* ---------------- notification stack ---------------- */
+      /* geometry measured from the reference: 810px banners on a 214px pitch,
+         entries every 2.000s, expo.out restack (spec provenance: measured) */
+      #nc-stack-inner {
+        position: absolute;
+        inset: 0;
+      }
+      .nc-banner {
+        position: absolute;
+        left: 135px;
+        width: 810px;
+        height: 176px;
+        border-radius: 26px;
+        background: var(--nc-glass);
+        box-shadow: 0 10px 26px rgba(50, 25, 8, 0.18);
+      }
+      .nc-banner .nc-icon {
+        position: absolute;
+        left: 23px;
+        top: 38px;
+        width: 100px;
+        height: 100px;
+        border-radius: 24px;
+        background: linear-gradient(180deg, #5ae458 0%, #1fc83f 100%);
+      }
+      .nc-banner .nc-icon svg {
+        position: absolute;
+        left: 18px;
+        top: 20px;
+      }
+      .nc-banner .nc-title {
+        position: absolute;
+        left: 148px;
+        top: 37px;
+        font-size: 35px;
+        font-weight: 700;
+        color: var(--nc-ink-strong);
+        letter-spacing: 0.25px;
+      }
+      .nc-banner .nc-subtitle {
+        position: absolute;
+        left: 148px;
+        top: 85px;
+        font-size: 33px;
+        font-weight: 400;
+        color: var(--nc-ink);
+        letter-spacing: -0.75px;
+      }
+      .nc-banner .nc-now {
+        position: absolute;
+        right: 26px;
+        top: 32px;
+        font-size: 22px;
+        font-weight: 400;
+        color: var(--nc-ink-faint);
+        letter-spacing: 1px;
+      }
+      .nc-banner .nc-credit {
+        position: absolute;
+        right: 26px;
+        bottom: 10px;
+        font-size: 24px;
+        font-style: italic;
+        color: var(--nc-ink-faint);
+      }
+      #nc-pill-row {
+        position: absolute;
+        left: 0;
+        top: 1164px;
+        width: 1080px;
+        height: 72px;
+      }
+      #nc-pill {
+        position: absolute;
+        left: 615px;
+        width: 241px;
+        height: 72px;
+        border-radius: 36px;
+        background: rgba(250, 246, 242, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        padding-left: 20px;
+        gap: 9px;
+        font-size: 27px;
+        font-weight: 500;
+        color: #3f3a38;
+        box-shadow: 0 8px 20px rgba(50, 25, 8, 0.14);
+      }
+      #nc-pill-x {
+        position: absolute;
+        left: 873px;
+        width: 73px;
+        height: 72px;
+        border-radius: 50%;
+        background: rgba(250, 246, 242, 0.85);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 20px rgba(50, 25, 8, 0.14);
+      }
+
+      /* ---------------- end card ---------------- */
+      /* the source cut to dark footage under its card; the scrim below is that
+         ground, faded in on the same beat */
+      #nc-endcard-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, #14110e 0%, #221b13 100%);
+      }
+      #nc-endcard-inner {
+        position: absolute;
+        inset: 0;
+        text-align: center;
+      }
+      #nc-ec-top {
+        position: absolute;
+        left: 0;
+        top: 662px;
+        width: 1080px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        font-size: 93px;
+        letter-spacing: 4px;
+        color: var(--nc-endcard-ink);
+        text-shadow: 2.5px 3px 1px rgba(0, 0, 0, 0.66);
+      }
+      #nc-ec-accent {
+        position: absolute;
+        left: 0;
+        top: 784px;
+        width: 1080px;
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 700;
+        font-size: 67px;
+        letter-spacing: 3px;
+        color: var(--nc-endcard-accent);
+        text-shadow: 2.5px 3px 1px rgba(0, 0, 0, 0.64);
+      }
+      #nc-ec-mark {
+        position: absolute;
+        left: 277px;
+        top: 990px;
+        width: 526px;
+        height: 158px;
+      }
+      #nc-ec-footer {
+        position: absolute;
+        left: 0;
+        top: 1190px;
+        width: 1080px;
+        font-size: 35px;
+        font-weight: 600;
+        color: var(--nc-endcard-accent);
+      }
+
+      #nc-black-fade {
+        position: absolute;
+        inset: 0;
+        background: #000;
+      }
+    

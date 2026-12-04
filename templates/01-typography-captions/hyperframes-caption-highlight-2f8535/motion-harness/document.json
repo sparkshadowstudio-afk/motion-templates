@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "caption-highlight-pro",
+  "revision": 0,
+  "rootInstanceId": "ee367dad-313c-422a-808d-c9f2d3cbb9c5",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 8
+  },
+  "instances": {
+    "ee367dad-313c-422a-808d-c9f2d3cbb9c5": {
+      "componentId": "caption-highlight",
+      "values": {
+        "line1": "Every great video starts",
+        "line2": "with a single frame.",
+        "line3": "HyperFrames",
+        "line4": "lets you write HTML",
+        "line5": "and render professional",
+        "line6": "video.",
+        "line7": "No timeline. No",
+        "line8": "drag and drop.",
+        "line9": "Just code",
+        "line10": "that becomes cinema."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

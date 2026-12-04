@@ -1,0 +1,43 @@
+{
+  "index": 22,
+  "slug": "hyperframes-caption-gradient-fill-aa970f",
+  "id": "hyperframes:caption-gradient-fill",
+  "title_zh": "渐变弹跳字幕",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "渐变填充文字以有弹性的跳动动作进入画面。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-Montserrat.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 20,
+  "vmgSha256": "329d118c68503d1296a99d46931e6e2ac906f87ce8591cd33b06700f77285193",
+  "vmgRelPath": "01-文字与字幕/渐变弹跳字幕--aa970f85/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "line1",
+    "line2",
+    "line3",
+    "line4",
+    "line5",
+    "line6",
+    "line7",
+    "line8",
+    "line9",
+    "line10"
+  ],
+  "editScope": "第1组文字（空格分词；原组拍点固定）；第2组文字（空格分词；原组拍点固定）；第3组文字（空格分词；原组拍点固定）；第4组文字（空格分词；原组拍点固定）；第5组文字（空格分词；原组拍点固定）；第6组文字（空格分词；原组拍点固定）；第7组文字（空格分词；原组拍点固定）；第8组文字（空格分词；原组拍点固定）；第9组文字（空格分词；原组拍点固定）；第10组文字（空格分词；原组拍点固定）",
+  "boundary": "可改分组文案，空格分词；组的出现与消失拍点沿用原稿。保留原字体与强调色。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\022_01_hyperframes-caption-gradient-fill-aa970f.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\hyperframes-caption-gradient-fill-aa970f\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\hyperframes-caption-gradient-fill-aa970f\\hyperframes"
+}

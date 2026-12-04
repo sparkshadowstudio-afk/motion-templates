@@ -1,0 +1,206 @@
+
+      .template-scene * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      .template-scene {
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #eef3f4;
+        font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, var(--cjk-font), sans-serif;
+      }
+
+      #root {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #eef3f4;
+        color: #151515;
+      }
+
+      .camera {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        transform-origin: 50% 51%;
+        will-change: transform, filter;
+      }
+
+      .map {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .paper-depth {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 52% 50%, rgba(255, 255, 255, 0.08), transparent 28%),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(10, 20, 24, 0.12));
+        mix-blend-mode: multiply;
+        pointer-events: none;
+      }
+
+      .annotation {
+        position: absolute;
+        left: 652px;
+        top: 235px;
+        z-index: 4;
+        width: 560px;
+        height: 392px;
+        overflow: visible;
+        transform-origin: center;
+        will-change: transform, opacity;
+      }
+
+      .scribble {
+        position: absolute;
+        inset: 0;
+        width: 560px;
+        height: 392px;
+        overflow: visible;
+      }
+
+      .scribble path {
+        fill: none;
+        stroke: #e21d2f;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 8px 12px rgba(226, 29, 47, 0.24));
+      }
+
+      #circle-a {
+        stroke-width: 12;
+        stroke-dasharray: 980;
+        stroke-dashoffset: 980;
+      }
+
+      #circle-b {
+        stroke-width: 6;
+        opacity: 0.82;
+        stroke-dasharray: 910;
+        stroke-dashoffset: 910;
+      }
+
+      .label {
+        position: absolute;
+        left: 50%;
+        top: -146px;
+        transform: translateX(-50%) scale(0.82);
+        transform-origin: 50% 100%;
+        min-width: 370px;
+        padding: 18px 26px 20px;
+        border-radius: 18px;
+        color: #ffffff;
+        background: #111111;
+        box-shadow:
+          0 22px 54px rgba(25, 4, 7, 0.24),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+        font-size: 60px;
+        line-height: 0.9;
+        font-weight: 900;
+        letter-spacing: 0;
+        text-align: center;
+        text-transform: uppercase;
+        opacity: 0;
+      }
+
+      .label::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -16px;
+        width: 32px;
+        height: 32px;
+        background: #111111;
+        transform: translateX(-50%) rotate(45deg);
+      }
+
+      .red-wash {
+        position: absolute;
+        inset: 0;
+        z-index: 2;
+        background:
+          radial-gradient(
+            circle at 50% 48%,
+            rgba(255, 59, 48, 0.3),
+            rgba(255, 59, 48, 0.06) 42%,
+            rgba(79, 0, 8, 0.22) 100%
+          ),
+          linear-gradient(90deg, rgba(99, 0, 12, 0.12), rgba(255, 59, 48, 0.2));
+        opacity: 0;
+        mix-blend-mode: multiply;
+        pointer-events: none;
+      }
+
+      .scanline {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        opacity: 0;
+        background: repeating-linear-gradient(
+          0deg,
+          rgba(65, 0, 0, 0.12) 0,
+          rgba(65, 0, 0, 0.12) 1px,
+          transparent 1px,
+          transparent 7px
+        );
+        mix-blend-mode: multiply;
+        pointer-events: none;
+      }
+
+      .corner {
+        position: absolute;
+        z-index: 6;
+        width: 84px;
+        height: 84px;
+        border-color: rgba(17, 17, 17, 0.62);
+        opacity: 0;
+      }
+
+      .corner.tl {
+        left: 86px;
+        top: 78px;
+        border-top: 5px solid;
+        border-left: 5px solid;
+      }
+
+      .corner.tr {
+        right: 86px;
+        top: 78px;
+        border-top: 5px solid;
+        border-right: 5px solid;
+      }
+
+      .corner.bl {
+        left: 86px;
+        bottom: 78px;
+        border-bottom: 5px solid;
+        border-left: 5px solid;
+      }
+
+      .corner.br {
+        right: 86px;
+        bottom: 78px;
+        border-bottom: 5px solid;
+        border-right: 5px solid;
+      }
+
+      .attribution {
+        position: absolute;
+        right: 28px;
+        bottom: 22px;
+        z-index: 7;
+        color: rgba(17, 17, 17, 0.44);
+        font-size: 19px;
+        font-weight: 650;
+        opacity: 0.7;
+      }
+    

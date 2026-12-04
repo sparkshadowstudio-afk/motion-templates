@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-overhead-camera-moves--overhead-tabletop-drop",
+  "revision": 0,
+  "rootInstanceId": "5972f000-335f-44fc-9e6f-63410b3ee254",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "5972f000-335f-44fc-9e6f-63410b3ee254": {
+      "componentId": "sc-overhead-camera-moves--overhead-tabletop-drop",
+      "values": {
+        "copy1": "View on GitHub",
+        "copy2": "Launch film",
+        "copy3": "0:42 · 30 fps",
+        "copy4": "Hero shot",
+        "copy5": "120f",
+        "copy6": "For Claude Code &amp; Codex",
+        "copy7": "Frame motion.",
+        "copy8": "Craft the shot.",
+        "copy9": "Cinematic product videos, crafted by your agent. From screenshot to showreel.",
+        "copy10": "Get the skill"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-flying-words--flying-words",
+  "revision": 0,
+  "rootInstanceId": "ccbb1f11-7719-4104-83c3-6fb3e2936692",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6
+  },
+  "instances": {
+    "ccbb1f11-7719-4104-83c3-6fb3e2936692": {
+      "componentId": "sc-flying-words--flying-words",
+      "values": {
+        "copy1": "Timeline",
+        "copy2": "Keyframes",
+        "copy3": "Easing",
+        "copy4": "Camera",
+        "copy5": "Depth",
+        "copy6": "Parallax",
+        "copy7": "Motion blur",
+        "copy8": "Springs",
+        "copy9": "Layers",
+        "copy10": "Shot cards"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

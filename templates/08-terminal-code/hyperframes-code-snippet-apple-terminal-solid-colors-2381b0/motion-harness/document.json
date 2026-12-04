@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-solid-colors-pro",
+  "revision": 1,
+  "rootInstanceId": "f070d19f-3798-4c8e-91e8-2d075a394508",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "f070d19f-3798-4c8e-91e8-2d075a394508": {
+      "componentId": "code-snippet-apple-terminal-solid-colors",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "npx hyperframes init my-video",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys011",
+        "output2": "Initializing HyperFrames project...",
+        "output3": " Creating project structure",
+        "output4": " Copying template files",
+        "output5": " Installing dependencies",
+        "output6": " added 142 packages in 3.4s",
+        "output7": " ✓ Project ready at ./my-video",
+        "output8": " Run: cd my-video && npx hyperframes preview"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

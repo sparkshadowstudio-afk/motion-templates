@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-collab-cursor-moves--cast-ensemble",
+  "revision": 0,
+  "rootInstanceId": "858bcfca-18e6-48d7-81df-9edf814f52dd",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.2
+  },
+  "instances": {
+    "858bcfca-18e6-48d7-81df-9edf814f52dd": {
+      "componentId": "sc-collab-cursor-moves--cast-ensemble",
+      "values": {
+        "copy1": "Open on a crash zoom",
+        "copy2": "Logo sting outro",
+        "copy3": "Beat map at 120 BPM",
+        "copy4": "Real page captures",
+        "copy5": "Renders: 214",
+        "copy6": "SFX pass",
+        "copy7": "Project brief",
+        "copy8": "Due Thu, Oct 16",
+        "copy9": "3 owners · 12 shots",
+        "copy10": "Launch Film Kickoff"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

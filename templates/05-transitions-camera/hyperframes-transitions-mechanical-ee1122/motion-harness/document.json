@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-mechanical",
+  "revision": 0,
+  "rootInstanceId": "e63b24da-1dde-41dc-b66d-22a05685e2ee",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 15
+  },
+  "instances": {
+    "e63b24da-1dde-41dc-b66d-22a05685e2ee": {
+      "componentId": "hf-transitions-mechanical",
+      "values": {
+        "copy1": "TRANSITION CATALOG",
+        "copy2": "Mechanical Transitions",
+        "copy3": "2 transitions",
+        "copy4": "ONE",
+        "copy5": "SCENE A",
+        "copy6": "TWO",
+        "copy7": "SCENE B",
+        "copy8": "Shutter",
+        "copy9": "Use a shutter close/open transition",
+        "copy10": "Clock Wipe",
+        "copy11": "Use a clock wipe transition",
+        "copy12": "MECHANICAL TRANSITIONS",
+        "copy13": "2 Transitions"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

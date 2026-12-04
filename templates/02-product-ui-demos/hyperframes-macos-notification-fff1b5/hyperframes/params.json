@@ -1,0 +1,24 @@
+{
+  "compositionId": "macos-notification-pro",
+  "title": "macOS通知横幅",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "app": "应用名称",
+    "time": "时间提示",
+    "title": "通知标题",
+    "body": "通知正文",
+    "enterDuration": "滑入时长（秒）"
+  },
+  "values": {
+    "app": "HyperFrames",
+    "time": "now",
+    "title": "Prompt to replace this title",
+    "body": "Prompt to change this body text, the app icon, and the app name to match your content.",
+    "enterDuration": 0.5
+  }
+}

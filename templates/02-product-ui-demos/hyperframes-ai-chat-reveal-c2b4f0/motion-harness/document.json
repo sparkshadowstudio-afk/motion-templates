@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "hf-ai-chat-reveal",
+  "revision": 0,
+  "rootInstanceId": "7ac7f7fa-cdbf-4dcc-8ca1-f39be26bfb90",
+  "settings": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 19.3333
+  },
+  "instances": {
+    "7ac7f7fa-cdbf-4dcc-8ca1-f39be26bfb90": {
+      "componentId": "hf-ai-chat-reveal",
+      "values": {
+        "copy1": "Assistant",
+        "copy2": "How do I turn my HTML into real video?",
+        "copy3": "Ask anything",
+        "copy4": "How",
+        "copy5": "Can",
+        "copy6": "My",
+        "copy7": "Open-source video rendering — write HTML, ship pixel-perfect video.",
+        "copy8": "HYPERFRAMES.HEYGEN.COM"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "index": 156,
+  "slug": "hyperframes-data-chart-3fbfb0",
+  "id": "hyperframes:data-chart",
+  "title_zh": "柱线组合数据图",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "description": "柱形与折线图错峰显现，配合报刊式排版和数值标签。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 15.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-librebaskerville.txt",
+    "OFL-librefranklin.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 24,
+  "vmgSha256": "a95f98c28bcb7c292e15f4bf0b5427f292a4601ce1ed594fba23b85bbabc8e70",
+  "vmgRelPath": "03-数据与图表/柱线组合数据图--3fbfb091/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · Monthly Revenue vs. Conve；文案 2 · Jan–Jun 2024, in thousand；文案 3 · Revenue；文案 4 · Conversion Rate；文案 5 · Source: Internal analytic",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\156_03_hyperframes-data-chart-3fbfb0.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\hyperframes-data-chart-3fbfb0\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\hyperframes-data-chart-3fbfb0\\hyperframes"
+}

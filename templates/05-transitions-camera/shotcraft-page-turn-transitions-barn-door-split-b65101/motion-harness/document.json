@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "compositionId": "sc-page-turn-transitions--barn-door-split",
+  "revision": 0,
+  "rootInstanceId": "5bcbcdc3-d1aa-4171-ab52-d7a2f4d887d3",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "5bcbcdc3-d1aa-4171-ab52-d7a2f4d887d3": {
+      "componentId": "sc-page-turn-transitions--barn-door-split",
+      "values": {
+        "copy1": "Median render",
+        "copy2": "Manual keyframes",
+        "copy3": "Preview fps",
+        "copy4": "Current release",
+        "copy5": "Shotcraft 3",
+        "copy6": "Shot recipes for product films.",
+        "copy7": "Introducing",
+        "copy8": "Shotcraft",
+        "copy9": "One prompt to a finished promo."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

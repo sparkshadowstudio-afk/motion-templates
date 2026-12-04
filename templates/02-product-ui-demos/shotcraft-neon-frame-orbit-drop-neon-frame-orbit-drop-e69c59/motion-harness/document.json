@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "sc-neon-frame-orbit-drop--neon-frame-orbit-drop",
+  "revision": 0,
+  "rootInstanceId": "2bc7cfd8-85fc-4d80-8884-1490f924906e",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "2bc7cfd8-85fc-4d80-8884-1490f924906e": {
+      "componentId": "sc-neon-frame-orbit-drop--neon-frame-orbit-drop",
+      "values": {
+        "copy1": "SPACES",
+        "copy2": "Good morning, Dana",
+        "copy3": "Tuesday, Oct 14",
+        "copy4": "Search shots, recipes and renders…",
+        "copy5": "⌘K"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

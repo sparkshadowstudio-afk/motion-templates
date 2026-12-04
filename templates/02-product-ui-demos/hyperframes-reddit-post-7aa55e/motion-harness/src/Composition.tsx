@@ -1,0 +1,10 @@
+import React from 'react';
+import {defineComposition,defineComponent,field,ControlPanel,ControlGroup,defineFont,useFont,useAsset} from '@motionharness/sdk';
+import chinese from '../assets/NotoSansSC.ttf';
+import {Scene} from './Scene';
+import f0 from '../assets/f0.woff2';
+import f1 from '../assets/f1.woff2';
+const font0=defineFont({family:"DM Sans",faces:[{asset:f0,weight:400,style:"normal"},{asset:f1,weight:700,style:"normal"}]});
+const KEYS=["copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7"] as const;
+const component=defineComponent({id:"hf-reddit-post",parameters:{copy1:field.text({"label": "文案 1 · r/", "default": "r/"}),copy2:field.text({"label": "文案 2 · r/hyperframes", "default": "r/hyperframes"}),copy3:field.text({"label": "文案 3 · u/placeholder_user · 3h", "default": "u/placeholder_user · 3h"}),copy4:field.text({"label": "文案 4 · Prompt to change this tit", "default": "Prompt to change this title to whatever you want"}),copy5:field.text({"label": "文案 5 · Prompt to change this bod", "default": "Prompt to change this body text, the subreddit, username, and vote count to match your\n          content."}),copy6:field.text({"label": "文案 6 · 4.2k", "default": "4.2k"}),copy7:field.text({"label": "文案 7 · Share", "default": "Share"})},controls:{main:{label:'模板快捷参数',placement:'standard',parameters:KEYS,component({instanceId,renderField}){return <ControlPanel><ControlGroup label="画面内容（主要拍点固定）" defaultOpen>{KEYS.map(name=><div key={name}>{renderField({$instance:instanceId},name)}</div>)}</ControlGroup></ControlPanel>}}},component(p){const cjk=useFont(chinese);const fonts={"DM Sans":useFont(font0)};const assetUrls={};return <Scene values={{...p,cjk,fonts,assetUrls}}/>;}});
+export default defineComposition({id:"hf-reddit-post",component,fonts:[font0],width:1920,height:1080,fps:30,duration:5.0});

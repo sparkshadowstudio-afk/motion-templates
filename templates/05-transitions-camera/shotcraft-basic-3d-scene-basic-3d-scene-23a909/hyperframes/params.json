@@ -1,0 +1,28 @@
+{
+  "compositionId": "sc-basic-3d-scene--basic-3d-scene",
+  "title": "空间步进演示",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 7.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Frame.",
+    "copy2": "文案 2 · Craft.",
+    "copy3": "文案 3 · Ship.",
+    "copy4": "文案 4 · Chapter ·",
+    "copy5": "文案 5 · · Three chapters, one film",
+    "copy6": "文案 6 · Craft the shot.",
+    "copy7": "文案 7 · Shot recipes for cinematic"
+  },
+  "values": {
+    "copy1": "Frame.",
+    "copy2": "Craft.",
+    "copy3": "Ship.",
+    "copy4": "Chapter ·",
+    "copy5": "· Three chapters, one film",
+    "copy6": "Craft the shot.",
+    "copy7": "Shot recipes for cinematic product films."
+  }
+}

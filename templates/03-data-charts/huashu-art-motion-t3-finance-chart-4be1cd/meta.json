@@ -1,0 +1,39 @@
+{
+  "index": 3,
+  "slug": "huashu-art-motion-t3-finance-chart-4be1cd",
+  "id": "huashu-art-motion:t3_finance_chart",
+  "title_zh": "财经图表",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "description": "> 一句话语法：先搭坐标系、再让数据「长」出来、最后只标一件事；一个颜色讲主角、其余变灰；数值永远诚实（柱从 0 起、单位和来源写在图上），动画只决定「怎么出现」，不改变「是多少」。 > > 示范片：scripts/engine/demos/t3financechart/（渲染 render.py --film demos/t3financechart）（8s，3 镜头，数据全部虚构，每镜右下角「示意数据」）· 总览 assets/动画语法/t3financechart总览.jpg · 代码 scripts/engine/demos/t3financechart/",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24.0,
+  "duration": 8.0,
+  "lineage": "custom-pro-tsx",
+  "license": "OFL-1.1(fonts-only/code-review)",
+  "commercialPolicy": "review_required",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "OFL-RobotoCondensed.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 20,
+  "vmgSha256": "506c8b36590d9680455ce7ba4e49d60b54a3873cc5713f9114fb11b028720761",
+  "vmgRelPath": "03-数据与图表/财经图表--4be1cde5/工程.vmg",
+  "paramCount": 7,
+  "paramKeys": [
+    "company",
+    "unit",
+    "r2021",
+    "r2022",
+    "r2023",
+    "r2024",
+    "r2025"
+  ],
+  "editScope": "公司名、营收单位、2021–2025 年营收；股价与日 K 线为固定示意。",
+  "boundary": "# 财经图表 · MotionHarness Pro  原稿为花叔动效库的 `demos/t3_finance_chart` 示范片。成片为 1920×1080、24 fps、8 秒。柱状图、股价折线、日 K 线与两段转场按原镜头顺序绘制。  在 MotionHarness 打开后，从“公司与营收”修改公司名、营收单位与 2021–2025 年的五个值。柱高、坐标刻度及首尾比较会随营收更新。股价与 K 线继续使用原片示意数据。片中保留示意数据标记。  `assets/` 包含原动效库的 Roboto Condensed 和素材档案内的 Noto Sans SC。其许可见 `licenses/`。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\003_03_huashu-art-motion-t3-finance-chart-4be1cd.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\huashu-art-motion-t3-finance-chart-4be1cd\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\huashu-art-motion-t3-finance-chart-4be1cd\\hyperframes"
+}

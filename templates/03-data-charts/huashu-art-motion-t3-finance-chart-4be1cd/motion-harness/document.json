@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "finance-editorial",
+  "revision": 0,
+  "rootInstanceId": "5a767a93-ee6e-4371-888c-9a82be30f163",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "duration": 8
+  },
+  "instances": {
+    "5a767a93-ee6e-4371-888c-9a82be30f163": {
+      "componentId": "finance-chart",
+      "values": {
+        "company": "深算科技",
+        "unit": "亿元",
+        "r2021": 12.4,
+        "r2022": 19.8,
+        "r2023": 34.6,
+        "r2024": 61.2,
+        "r2025": 107.9
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "index": 128,
+  "slug": "shotcraft-transition-hidden-cut-invisible-cut-2f8168",
+  "id": "shotcraft:transition-hidden-cut:invisible-cut",
+  "title_zh": "隐藏切点转场 · invisible-cut 前景遮挡隐形切",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "一张超画幅卡片带重运动模糊贴脸横扫，糊满全屏的遮挡帧内背景 A→B 硬切，卡片飞出观众以为还是同一镜",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "241545723336b88e77fdace287d92dce390cbf53e56dcc9c67be630e422bfc37",
+  "vmgRelPath": "05-转场与镜头/隐藏切点转场 · invisible-cut 前景遮挡隐形切--2f8168b8/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Shot 03；文案 2 · · Golden hour；文案 3 · Launch film · Final cut；文案 4 · Direct the film.；文案 5 · Let the；文案 6 · agent；文案 7 · shoot it.；文案 8 · 1080p；文案 9 · h264 · beat-synced SFX；文案 10 · Render complete",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\128_05_shotcraft-transition-hidden-cut-invisible-cut-2f8168.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-transition-hidden-cut-invisible-cut-2f8168\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-transition-hidden-cut-invisible-cut-2f8168\\hyperframes"
+}

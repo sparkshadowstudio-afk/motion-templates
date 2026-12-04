@@ -1,0 +1,24 @@
+{
+  "compositionId": "sc-vertical-word-roll-blur-cycle--vertical-word-roll-blur-cycle",
+  "title": "竖向词条滚轮",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Launches",
+    "copy2": "文案 2 · Demos",
+    "copy3": "文案 3 · Promos",
+    "copy4": "文案 4 · Every Shot",
+    "copy5": "文案 5 · Crafted for"
+  },
+  "values": {
+    "copy1": "Launches",
+    "copy2": "Demos",
+    "copy3": "Promos",
+    "copy4": "Every Shot",
+    "copy5": "Crafted for"
+  }
+}

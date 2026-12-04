@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-radial-ripple-phone-chips--radial-ripple-phone-chips",
+  "revision": 0,
+  "rootInstanceId": "bacf6611-9872-4386-bc37-bc949324ee07",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.6
+  },
+  "instances": {
+    "bacf6611-9872-4386-bc37-bc949324ee07": {
+      "componentId": "sc-radial-ripple-phone-chips--radial-ripple-phone-chips",
+      "values": {
+        "copy1": "Graze face tour",
+        "copy2": "Riso print hit",
+        "copy3": "Text as mask",
+        "copy4": "Timeline travel",
+        "copy5": "Grain dissolve",
+        "copy6": "Cursor flyover",
+        "copy7": "Logo sting",
+        "copy8": "Exploded view",
+        "copy9": "Today · 3 new shots",
+        "copy10": "Shot library"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

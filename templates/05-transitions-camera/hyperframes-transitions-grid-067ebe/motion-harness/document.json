@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-grid",
+  "revision": 0,
+  "rootInstanceId": "cfb8d2ba-5f9c-4998-a4fa-b18f3ca2e433",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 11
+  },
+  "instances": {
+    "cfb8d2ba-5f9c-4998-a4fa-b18f3ca2e433": {
+      "componentId": "hf-transitions-grid",
+      "values": {
+        "copy1": "Grid Transitions",
+        "copy2": "Grid Dissolve",
+        "copy3": "ONE",
+        "copy4": "Scene A",
+        "copy5": "TWO",
+        "copy6": "Scene B",
+        "copy7": "Grid Dissolve",
+        "copy8": "Grid",
+        "copy9": "Grid Transitions",
+        "copy10": "End"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "sc-overhead-camera-moves--tilt-reveal",
+  "revision": 0,
+  "rootInstanceId": "a9ebe165-c594-4754-b83d-ebfe4f338400",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4
+  },
+  "instances": {
+    "a9ebe165-c594-4754-b83d-ebfe4f338400": {
+      "componentId": "sc-overhead-camera-moves--tilt-reveal",
+      "values": {
+        "copy1": "Overview",
+        "copy2": "Shots",
+        "copy3": "Renders",
+        "copy4": "Gallery",
+        "copy5": "Last 12 months",
+        "copy6": "Render studio · Q3 Overview",
+        "copy7": "Renders are up"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

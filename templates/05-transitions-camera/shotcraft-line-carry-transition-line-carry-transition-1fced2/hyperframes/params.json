@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-line-carry-transition--line-carry-transition",
+  "title": "线条接力转场",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.333333333333333,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · FRAME",
+    "copy2": "文案 2 · MOTION",
+    "copy3": "文案 3 · CRAFT THE SHOT.",
+    "copy4": "文案 4 · launch-film.mp4",
+    "copy5": "文案 5 · 1920×1080 · 30 fps · h264",
+    "copy6": "文案 6 · / 48 MB",
+    "copy7": "文案 7 · Render",
+    "copy8": "文案 8 · Premiere",
+    "copy9": "文案 9 · Crafted with",
+    "copy10": "文案 10 · · 30 fps"
+  },
+  "values": {
+    "copy1": "FRAME",
+    "copy2": "MOTION",
+    "copy3": "CRAFT THE SHOT.",
+    "copy4": "launch-film.mp4",
+    "copy5": "1920×1080 · 30 fps · h264",
+    "copy6": "/ 48 MB",
+    "copy7": "Render",
+    "copy8": "Premiere",
+    "copy9": "Crafted with",
+    "copy10": "· 30 fps"
+  }
+}

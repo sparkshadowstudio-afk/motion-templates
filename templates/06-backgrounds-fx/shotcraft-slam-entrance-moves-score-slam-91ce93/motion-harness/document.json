@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "compositionId": "sc-slam-entrance-moves--score-slam",
+  "revision": 0,
+  "rootInstanceId": "3e7dee54-4d2f-46d2-bb82-a254cc47a24f",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.5
+  },
+  "instances": {
+    "3e7dee54-4d2f-46d2-bb82-a254cc47a24f": {
+      "componentId": "sc-slam-entrance-moves--score-slam",
+      "values": {
+        "copy1": "FULL TIME · 90+4′",
+        "copy2": "Keyframes",
+        "copy3": "MOTION CUP FINAL · BUILT ON REMOTION",
+        "copy4": "Shotcraft lifts the",
+        "copy5": " Cup.",
+        "copy6": "Camera moves I would have keyframed for a week."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

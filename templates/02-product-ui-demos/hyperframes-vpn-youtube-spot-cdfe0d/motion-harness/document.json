@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "compositionId": "hf-vpn-youtube-spot",
+  "revision": 0,
+  "rootInstanceId": "3e2fc481-a634-4d36-97ea-f8d18acc3448",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 7
+  },
+  "instances": {
+    "3e2fc481-a634-4d36-97ea-f8d18acc3448": {
+      "componentId": "hf-vpn-youtube-spot",
+      "values": {
+        "copy1": "PRIVATE",
+        "copy2": "SIMPLY",
+        "copy3": "A calmer way to browse.",
+        "copy4": "SAFE",
+        "copy5": "Search",
+        "copy6": "privacy apps",
+        "copy7": "CloudPocket",
+        "copy8": "Files and backups",
+        "copy9": "GET",
+        "copy10": "LensLab",
+        "copy11": "Photo editor",
+        "copy12": "GET",
+        "copy13": "BeatShelf",
+        "copy14": "Music discovery",
+        "copy15": "GET",
+        "copy16": "VaultPay"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

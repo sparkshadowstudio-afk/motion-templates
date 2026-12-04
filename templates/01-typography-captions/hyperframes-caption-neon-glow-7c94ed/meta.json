@@ -1,0 +1,43 @@
+{
+  "index": 24,
+  "slug": "hyperframes-caption-neon-glow-7c94ed",
+  "id": "hyperframes:caption-neon-glow",
+  "title_zh": "青粉霓虹字幕",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "青色与洋红色霓虹光包裹文字，并用不同强调色区分关键词。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-NotoSansSC.txt",
+    "OFL-Outfit.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 20,
+  "vmgSha256": "88cd6b7773bd7186498fcafc1be23eabfbc61e201a67109524bf6b4957e0af1f",
+  "vmgRelPath": "01-文字与字幕/青粉霓虹字幕--7c94eddf/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "line1",
+    "line2",
+    "line3",
+    "line4",
+    "line5",
+    "line6",
+    "line7",
+    "line8",
+    "line9",
+    "line10"
+  ],
+  "editScope": "第1组文字（空格分词；原组拍点固定）；第2组文字（空格分词；原组拍点固定）；第3组文字（空格分词；原组拍点固定）；第4组文字（空格分词；原组拍点固定）；第5组文字（空格分词；原组拍点固定）；第6组文字（空格分词；原组拍点固定）；第7组文字（空格分词；原组拍点固定）；第8组文字（空格分词；原组拍点固定）；第9组文字（空格分词；原组拍点固定）；第10组文字（空格分词；原组拍点固定）",
+  "boundary": "可改分组文案，空格分词；组的出现与消失拍点沿用原稿。保留原字体与强调色。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\024_01_hyperframes-caption-neon-glow-7c94ed.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\hyperframes-caption-neon-glow-7c94ed\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\hyperframes-caption-neon-glow-7c94ed\\hyperframes"
+}

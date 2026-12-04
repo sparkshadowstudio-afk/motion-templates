@@ -1,0 +1,37 @@
+{
+  "index": 119,
+  "slug": "shotcraft-tear-streak-transitions-glitch-displace-75a4ce",
+  "id": "shotcraft:tear-streak-transitions:glitch-displace",
+  "title_zh": "撕裂拖影转场",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "撕裂转场——glitch-displace 噪声撕裂（16 横条错位抖动中硬切），数字故障语义的条带级撕裂",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "5779a067265f57e574c56c1f4e8f1ed3cd4a0ad4483cc1e5d9c86c297dabc8cb",
+  "vmgRelPath": "05-转场与镜头/撕裂拖影转场--75a4ce77/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · Releases；文案 2 · is；文案 3 · live.；文案 4 · ms；文案 5 · 4.0.0 · SHA 9F3C2E1",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\119_05_shotcraft-tear-streak-transitions-glitch-displace-75a4ce.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-tear-streak-transitions-glitch-displace-75a4ce\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-tear-streak-transitions-glitch-displace-75a4ce\\hyperframes"
+}

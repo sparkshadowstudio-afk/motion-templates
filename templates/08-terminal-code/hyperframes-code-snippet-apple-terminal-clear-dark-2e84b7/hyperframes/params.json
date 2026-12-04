@@ -1,0 +1,42 @@
+{
+  "compositionId": "code-snippet-apple-terminal-clear-dark-pro",
+  "title": "终端打字·半透明深色",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 12.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "窗口标题",
+    "command": "演示命令（仅显示文字）",
+    "prompt": "命令提示符",
+    "typeDuration": "打字时长（秒；输出拍点固定）",
+    "output1": "输出第1行",
+    "output2": "输出第2行",
+    "output3": "输出第3行",
+    "output4": "输出第4行",
+    "output5": "输出第5行",
+    "output6": "输出第6行",
+    "output7": "输出第7行",
+    "output8": "输出第8行",
+    "output9": "输出第9行",
+    "output10": "输出第10行"
+  },
+  "values": {
+    "title": "bash — 80×24",
+    "command": "npm audit",
+    "prompt": "user@Mac ~ % ",
+    "typeDuration": 1.5,
+    "output1": "Last login: Mon Jun 2 09:14:22 on ttys002",
+    "output2": "Scanning dependencies...",
+    "output3": "Found 3 vulnerabilities (1 moderate, 2 low)",
+    "output4": " package: lodash@4.17.20",
+    "output5": " severity: moderate",
+    "output6": " fix: lodash@4.17.21",
+    "output7": " package: minimist@1.2.5",
+    "output8": " severity: low",
+    "output9": " fix: minimist@1.2.6",
+    "output10": "Run `npm audit fix` to fix them."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-word-relay-geometry--word-relay-geometry",
+  "revision": 0,
+  "rootInstanceId": "f6af1cb5-8101-42e1-911c-b8a6d0c1d57b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6
+  },
+  "instances": {
+    "f6af1cb5-8101-42e1-911c-b8a6d0c1d57b": {
+      "componentId": "sc-word-relay-geometry--word-relay-geometry",
+      "values": {
+        "copy1": "Faster",
+        "copy2": "Tighter",
+        "copy3": "Stronger"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

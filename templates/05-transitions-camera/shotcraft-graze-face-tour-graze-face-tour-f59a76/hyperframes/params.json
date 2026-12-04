@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-graze-face-tour--graze-face-tour",
+  "title": "贴面游走",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · List",
+    "copy2": "文案 2 · Gallery",
+    "copy3": "文案 3 · SPACES",
+    "copy4": "文案 4 · Launch film",
+    "copy5": "文案 5 · Add shot · crash zoom",
+    "copy6": "文案 6 · Home",
+    "copy7": "文案 7 · Home",
+    "copy8": "文案 8 · Home",
+    "copy9": "文案 9 · Search shots, recipes…",
+    "copy10": "文案 10 · ⌘K"
+  },
+  "values": {
+    "copy1": "List",
+    "copy2": "Gallery",
+    "copy3": "SPACES",
+    "copy4": "Launch film",
+    "copy5": "Add shot · crash zoom",
+    "copy6": "Home",
+    "copy7": "Home",
+    "copy8": "Home",
+    "copy9": "Search shots, recipes…",
+    "copy10": "⌘K"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "compositionId": "sc-impact-feedback--hit-counter",
+  "revision": 0,
+  "rootInstanceId": "1217fe38-07e7-4d4d-b36a-d5016c011437",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.866666666666666
+  },
+  "instances": {
+    "1217fe38-07e7-4d4d-b36a-d5016c011437": {
+      "componentId": "sc-impact-feedback--hit-counter",
+      "values": {
+        "copy1": "Pick a move, not a blank canvas.",
+        "copy2": "Every cut lands on the music.",
+        "copy3": "Real pages, filmed in depth.",
+        "copy4": "What’s new",
+        "copy5": "Combo",
+        "copy6": "Up to a week back on every promo."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

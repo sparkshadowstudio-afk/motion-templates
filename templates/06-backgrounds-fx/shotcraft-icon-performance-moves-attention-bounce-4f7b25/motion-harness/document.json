@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "sc-icon-performance-moves--attention-bounce",
+  "revision": 0,
+  "rootInstanceId": "69e4eeb6-d53e-4699-b0bd-8d072bc99e65",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.2
+  },
+  "instances": {
+    "69e4eeb6-d53e-4699-b0bd-8d072bc99e65": {
+      "componentId": "sc-icon-performance-moves--attention-bounce",
+      "values": {
+        "copy1": "Hero push-in",
+        "copy2": "Beat-synced cuts",
+        "copy3": "Logo sting",
+        "copy4": "New in",
+        "copy5": "Every shot, tuned."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

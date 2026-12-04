@@ -1,0 +1,42 @@
+{
+  "index": 44,
+  "slug": "shotcraft-card-flip-reveal-card-flip-reveal-688481",
+  "id": "shotcraft:card-flip-reveal:card-flip-reveal",
+  "title_zh": "卡片翻面揭示",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "功能卡 3D 翻面揭示——卡片沿 Y 轴翻 180°，正面 UI 翻到侧棱最薄处掠过一道随角度移动的受光，背面揭出大号结论数字，逐张错峰扫过整排",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "587559a936c57fb61c04602e92b5cb5c5b4181dfe876f4874f921bd4b5edccfc",
+  "vmgRelPath": "05-转场与镜头/卡片翻面揭示--6884816f/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · One line in, a whole film ；文案 2 · faster first cut；文案 3 · Camera moves, pre-tuned.；文案 4 · time spent keyframing；文案 5 · Every shot, one search awa；文案 6 · to find the right move；文案 7 · Make a 30s launch film,；文案 8 · open on a crash zoom；文案 9 · and；文案 10 · end on the logo sting.",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\044_05_shotcraft-card-flip-reveal-card-flip-reveal-688481.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-card-flip-reveal-card-flip-reveal-688481\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-card-flip-reveal-card-flip-reveal-688481\\hyperframes"
+}

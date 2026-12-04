@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-ui-strip-away-outro--ui-strip-away-outro",
+  "revision": 0,
+  "rootInstanceId": "3de901f1-e293-4d98-89c3-f3fc70c369ea",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.8
+  },
+  "instances": {
+    "3de901f1-e293-4d98-89c3-f3fc70c369ea": {
+      "componentId": "sc-ui-strip-away-outro--ui-strip-away-outro",
+      "values": {
+        "copy1": "LAYERS",
+        "copy2": "Frame",
+        "copy3": "X",
+        "copy4": "Y",
+        "copy5": "W",
+        "copy6": "H",
+        "copy7": "Layout",
+        "copy8": "Gap",
+        "copy9": "Pad",
+        "copy10": "Fill"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"name": "motionharness-template", "private": true, "type": "module", "dependencies": {"@motionharness/sdk": "0.1.7", "react": "19.2.8", "react-dom": "19.2.8", "gsap": "3.14.2"}, "devDependencies": {"@types/react": "19.2.14", "typescript": "5.9.3"}}

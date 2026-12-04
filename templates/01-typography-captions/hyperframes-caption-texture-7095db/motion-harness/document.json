@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "caption-texture-pro",
+  "revision": 0,
+  "rootInstanceId": "2e39e47a-f4a7-4da2-a521-1d7a45dacc74",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 8
+  },
+  "instances": {
+    "2e39e47a-f4a7-4da2-a521-1d7a45dacc74": {
+      "componentId": "caption-texture",
+      "values": {
+        "line1": "Every great video starts with a single frame.",
+        "line2": "HyperFrames lets you write HTML and render professional video.",
+        "line3": "No timeline. No drag and drop.",
+        "line4": "Just code that becomes cinema."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

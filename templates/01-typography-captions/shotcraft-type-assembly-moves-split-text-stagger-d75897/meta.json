@@ -1,0 +1,33 @@
+{
+  "index": 152,
+  "slug": "shotcraft-type-assembly-moves-split-text-stagger-d75897",
+  "id": "shotcraft:type-assembly-moves:split-text-stagger",
+  "title_zh": "文字集结 · split-text-stagger 裂升",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "每字 overflow 盒内 translateY(115%→0) 带 10% 过冲，delay i×2f，基线同步生长",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.333,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "12e51883d139f8d430da851a55667eec62ceba03215841f9bfbe563534e18221",
+  "vmgRelPath": "01-文字与字幕/文字集结 · split-text-stagger 裂升--d75897cd/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "accent"
+  ],
+  "editScope": "主画面配色",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。 配色参数只控制源码中选定的一处色值，其他同色图形不联动；原稿文字仍在可编辑源码内。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\152_01_shotcraft-type-assembly-moves-split-text-stagger-d75897.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-type-assembly-moves-split-text-stagger-d75897\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-type-assembly-moves-split-text-stagger-d75897\\hyperframes"
+}

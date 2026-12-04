@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-radial",
+  "revision": 0,
+  "rootInstanceId": "7a57bb6c-5706-4fd4-95d2-da17bae0324e",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 20
+  },
+  "instances": {
+    "7a57bb6c-5706-4fd4-95d2-da17bae0324e": {
+      "componentId": "hf-transitions-radial",
+      "values": {
+        "copy1": "Radial Transitions",
+        "copy2": "3 Transitions",
+        "copy3": "ONE",
+        "copy4": "Scene A",
+        "copy5": "TWO",
+        "copy6": "Scene B",
+        "copy7": "Transition Name",
+        "copy8": "End of Radial Transitions"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

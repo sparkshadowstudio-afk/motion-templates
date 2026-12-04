@@ -1,0 +1,10 @@
+import React from 'react';
+import {defineComposition,defineComponent,field,ControlPanel,ControlGroup,defineFont,useFont,useAsset} from '@motionharness/sdk';
+import chinese from '../assets/NotoSansSC.ttf';
+import {Scene} from './Scene';
+import f0 from '../assets/f0.woff2';
+import f1 from '../assets/f1.woff2';
+const font0=defineFont({family:"Inter",faces:[{asset:f0,weight:400,style:"normal"},{asset:f1,weight:700,style:"normal"}]});
+const KEYS=["copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7"] as const;
+const component=defineComponent({id:"hf-x-post",parameters:{copy1:field.text({"label": "文案 1 · Hyperframes", "default": "Hyperframes"}),copy2:field.text({"label": "文案 2 · @hyperframes", "default": "@hyperframes"}),copy3:field.text({"label": "文案 3 · #YourHashtag", "default": "#YourHashtag"}),copy4:field.text({"label": "文案 4 · 1:10 PM · Apr 7, 2026", "default": "1:10 PM · Apr 7, 2026"}),copy5:field.text({"label": "文案 5 · 2.3K", "default": "2.3K"}),copy6:field.text({"label": "文案 6 · 10.9K", "default": "10.9K"}),copy7:field.text({"label": "文案 7 · 150K", "default": "150K"})},controls:{main:{label:'模板快捷参数',placement:'standard',parameters:KEYS,component({instanceId,renderField}){return <ControlPanel><ControlGroup label="画面内容（主要拍点固定）" defaultOpen>{KEYS.map(name=><div key={name}>{renderField({$instance:instanceId},name)}</div>)}</ControlGroup></ControlPanel>}}},component(p){const cjk=useFont(chinese);const fonts={"Inter":useFont(font0)};const assetUrls={};return <Scene values={{...p,cjk,fonts,assetUrls}}/>;}});
+export default defineComposition({id:"hf-x-post",component,fonts:[font0],width:1920,height:1080,fps:30,duration:5.0});

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "sc-cursor-flyover--cursor-flyover",
+  "revision": 0,
+  "rootInstanceId": "479777d8-9b31-434f-b1ec-488a445f4e2e",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 8
+  },
+  "instances": {
+    "479777d8-9b31-434f-b1ec-488a445f4e2e": {
+      "componentId": "sc-cursor-flyover--cursor-flyover",
+      "values": {
+        "copy1": "Frames rendered",
+        "copy2": "Shot previews",
+        "copy3": "48.2k",
+        "copy4": "Sep 22",
+        "copy5": "Release · v4.2",
+        "copy6": "Rolling out ·",
+        "copy7": "Top shots",
+        "copy8": "Search shots ⌘K"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

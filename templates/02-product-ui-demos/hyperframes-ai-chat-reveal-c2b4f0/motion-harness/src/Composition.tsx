@@ -1,0 +1,8 @@
+import React from 'react';
+import {defineComposition,defineComponent,field,ControlPanel,ControlGroup,defineFont,useFont,useAsset} from '@motionharness/sdk';
+import chinese from '../assets/NotoSansSC.ttf';
+import {Scene} from './Scene';
+import asset0 from '../assets/original-0.svg';
+const KEYS=["copy1", "copy2", "copy3", "copy4", "copy5", "copy6", "copy7", "copy8"] as const;
+const component=defineComponent({id:"hf-ai-chat-reveal",parameters:{copy1:field.text({"label": "文案 1 · Assistant", "default": "Assistant"}),copy2:field.text({"label": "文案 2 · How do I turn my HTML int", "default": "How do I turn my HTML into real video?"}),copy3:field.text({"label": "文案 3 · Ask anything", "default": "Ask anything"}),copy4:field.text({"label": "文案 4 · How", "default": "How"}),copy5:field.text({"label": "文案 5 · Can", "default": "Can"}),copy6:field.text({"label": "文案 6 · My", "default": "My"}),copy7:field.text({"label": "文案 7 · Open-source video renderi", "default": "Open-source video rendering — write HTML, ship pixel-perfect video."}),copy8:field.text({"label": "文案 8 · HYPERFRAMES.HEYGEN.COM", "default": "HYPERFRAMES.HEYGEN.COM"})},controls:{main:{label:'模板快捷参数',placement:'standard',parameters:KEYS,component({instanceId,renderField}){return <ControlPanel><ControlGroup label="画面内容（主要拍点固定）" defaultOpen>{KEYS.map(name=><div key={name}>{renderField({$instance:instanceId},name)}</div>)}</ControlGroup></ControlPanel>}}},component(p){const cjk=useFont(chinese);const fonts={};const assetUrls={"__MH_ASSET_0__":useAsset(asset0)};return <Scene values={{...p,cjk,fonts,assetUrls}}/>;}});
+export default defineComposition({id:"hf-ai-chat-reveal",component,fonts:[],width:1080,height:1920,fps:30,duration:19.3333});

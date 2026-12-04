@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>张力运镜 · bullet-time-freeze-orbit 冻结环绕 · Spark Shadow Motion Template</title>
+  <link rel="stylesheet" href="../theme.css">
+  <style>
+    @font-face {
+      font-family: "Noto Sans SC";
+      src: url("../../../../../shared/fonts/NotoSansSC.ttf") format("truetype");
+      font-weight: 100 900;
+      font-display: block;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #090c14;
+      font-family: var(--font, "Noto Sans SC", "Microsoft YaHei", sans-serif);
+    }
+    #main {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+    #stage {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <main id="main" data-composition-id="main" data-width="1920" data-height="1080" data-duration="5.6667" data-fps="30">
+    <div id="stage"></div>
+  </main>
+  <script src="./bundle.js"></script>
+</body>
+</html>

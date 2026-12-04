@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-beat-cut-moves--paparazzi-flash",
+  "title": "节拍硬切",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Best in Motion · 2026",
+    "copy2": "文案 2 · Shot of the Year",
+    "copy3": "文案 3 · Take",
+    "copy4": "文案 4 · first",
+    "copy5": "文案 5 · prompt,",
+    "copy6": "文案 6 · final cut.",
+    "copy7": "文案 7 · RAW · 45MP",
+    "copy8": "文案 8 · F2.8",
+    "copy9": "文案 9 · ISO 1600",
+    "copy10": "文案 10 · ✓ SAVED"
+  },
+  "values": {
+    "copy1": "Best in Motion · 2026",
+    "copy2": "Shot of the Year",
+    "copy3": "Take",
+    "copy4": "first",
+    "copy5": "prompt,",
+    "copy6": "final cut.",
+    "copy7": "RAW · 45MP",
+    "copy8": "F2.8",
+    "copy9": "ISO 1600",
+    "copy10": "✓ SAVED"
+  }
+}

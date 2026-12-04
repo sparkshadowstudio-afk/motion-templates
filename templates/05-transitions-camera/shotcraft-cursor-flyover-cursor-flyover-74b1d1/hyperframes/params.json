@@ -1,0 +1,30 @@
+{
+  "compositionId": "sc-cursor-flyover--cursor-flyover",
+  "title": "四角巡览指点",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Frames rendered",
+    "copy2": "文案 2 · Shot previews",
+    "copy3": "文案 3 · 48.2k",
+    "copy4": "文案 4 · Sep 22",
+    "copy5": "文案 5 · Release · v4.2",
+    "copy6": "文案 6 · Rolling out ·",
+    "copy7": "文案 7 · Top shots",
+    "copy8": "文案 8 · Search shots ⌘K"
+  },
+  "values": {
+    "copy1": "Frames rendered",
+    "copy2": "Shot previews",
+    "copy3": "48.2k",
+    "copy4": "Sep 22",
+    "copy5": "Release · v4.2",
+    "copy6": "Rolling out ·",
+    "copy7": "Top shots",
+    "copy8": "Search shots ⌘K"
+  }
+}

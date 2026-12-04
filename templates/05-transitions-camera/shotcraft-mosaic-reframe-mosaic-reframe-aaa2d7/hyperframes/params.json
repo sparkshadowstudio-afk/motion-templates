@@ -1,0 +1,26 @@
+{
+  "compositionId": "sc-mosaic-reframe--mosaic-reframe",
+  "title": "三段布局重排",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 7.133333333333334,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Storyboard",
+    "copy2": "文案 2 · Every shot,",
+    "copy3": "文案 3 · in sequence.",
+    "copy4": "文案 4 · Featured shot",
+    "copy5": "文案 5 · Golden Hour",
+    "copy6": "文案 6 · Shot 01 · Crash zoom · 4.5"
+  },
+  "values": {
+    "copy1": "Storyboard",
+    "copy2": "Every shot,",
+    "copy3": "in sequence.",
+    "copy4": "Featured shot",
+    "copy5": "Golden Hour",
+    "copy6": "Shot 01 · Crash zoom · 4.5 s"
+  }
+}

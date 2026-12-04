@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-ui-to-brand-morph--input-morph-assemble",
+  "revision": 0,
+  "rootInstanceId": "58aa7a2b-b2d9-4c64-815e-a985286c0d64",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.6
+  },
+  "instances": {
+    "58aa7a2b-b2d9-4c64-815e-a985286c0d64": {
+      "componentId": "sc-ui-to-brand-morph--input-morph-assemble",
+      "values": {
+        "copy1": "launch-film",
+        "copy2": "12 members",
+        "copy3": "Render the launch film. Ship it."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-space-camera-moves--exploded-view",
+  "title": "空间运镜 · exploded-view",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Add a shot or search recip",
+    "copy2": "文案 2 · ⌘K",
+    "copy3": "文案 3 · Render volume",
+    "copy4": "文案 4 · Last 14 days",
+    "copy5": "文案 5 · Assistant",
+    "copy6": "文案 6 · Hero shot lands 6f late. S",
+    "copy7": "文案 7 · “Moved the crash zoom to f",
+    "copy8": "文案 8 · Approve",
+    "copy9": "文案 9 · Edit",
+    "copy10": "文案 10 · Built in layers."
+  },
+  "values": {
+    "copy1": "Add a shot or search recipes…",
+    "copy2": "⌘K",
+    "copy3": "Render volume",
+    "copy4": "Last 14 days",
+    "copy5": "Assistant",
+    "copy6": "Hero shot lands 6f late. Snap the cut to the kick?",
+    "copy7": "“Moved the crash zoom to f240, right on the beat, and…”",
+    "copy8": "Approve",
+    "copy9": "Edit",
+    "copy10": "Built in layers."
+  }
+}

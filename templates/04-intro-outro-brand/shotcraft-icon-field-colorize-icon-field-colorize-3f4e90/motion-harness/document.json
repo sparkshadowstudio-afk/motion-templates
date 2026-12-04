@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "compositionId": "sc-icon-field-colorize--icon-field-colorize",
+  "revision": 0,
+  "rootInstanceId": "1a3f5f46-5f77-4106-9f26-4bb887b66f47",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.666666666666667
+  },
+  "instances": {
+    "1a3f5f46-5f77-4106-9f26-4bb887b66f47": {
+      "componentId": "sc-icon-field-colorize--icon-field-colorize",
+      "values": {
+        "copy1": "Every shot,",
+        "copy2": "one place."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "index": 155,
+  "slug": "hyperframes-flowchart-67a9e0",
+  "id": "hyperframes:flowchart",
+  "title_zh": "便签流程图演示",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "description": "便签节点与连线逐步展开，加入光标操作和文字输入修正，解释决策路径。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 12.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-inter.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 22,
+  "vmgSha256": "3671fff680d37beca2b2f1b2e41e7ad694cf0a8bd4cab88079b42cced2d45f2e",
+  "vmgRelPath": "03-数据与图表/便签流程图演示--67a9e02e/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Yes；文案 2 · Not sure；文案 3 · Should I learn to code?；文案 4 · Yes；文案 5 · Not sure；文案 6 · Start with Pythom；文案 7 · Try no-code first；文案 8 · Build a personal website；文案 9 · Take a free intro course；文案 10 · You",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\155_03_hyperframes-flowchart-67a9e0.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\hyperframes-flowchart-67a9e0\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\hyperframes-flowchart-67a9e0\\hyperframes"
+}

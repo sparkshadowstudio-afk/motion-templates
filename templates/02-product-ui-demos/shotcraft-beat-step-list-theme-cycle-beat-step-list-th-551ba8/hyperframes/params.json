@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-beat-step-list-theme-cycle--beat-step-list-theme-cycle",
+  "title": "节拍列表换色",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · minimal",
+    "copy2": "文案 2 · clean",
+    "copy3": "文案 3 · modern",
+    "copy4": "文案 4 · playful",
+    "copy5": "文案 5 · expressive",
+    "copy6": "文案 6 · bold",
+    "copy7": "文案 7 · yours.",
+    "copy8": "文案 8 · timeless",
+    "copy9": "文案 9 · quiet",
+    "copy10": "文案 10 · Make it"
+  },
+  "values": {
+    "copy1": "minimal",
+    "copy2": "clean",
+    "copy3": "modern",
+    "copy4": "playful",
+    "copy5": "expressive",
+    "copy6": "bold",
+    "copy7": "yours.",
+    "copy8": "timeless",
+    "copy9": "quiet",
+    "copy10": "Make it"
+  }
+}

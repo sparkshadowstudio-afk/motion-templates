@@ -1,0 +1,28 @@
+{
+  "compositionId": "sc-riso-print-hits--misregistration-hit",
+  "title": "孔版印刷冲击",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · CRA",
+    "copy2": "文案 2 · F",
+    "copy3": "文案 3 · T IT",
+    "copy4": "文案 4 · LOUD.",
+    "copy5": "文案 5 · ON REGISTER ✶ SHOTCRAFT ✶",
+    "copy6": "文案 6 · VIDEO-SHOTCRAFT — Nº 07",
+    "copy7": "文案 7 · TWO-COLOUR RISO · 1 OF 300"
+  },
+  "values": {
+    "copy1": "CRA",
+    "copy2": "F",
+    "copy3": "T IT",
+    "copy4": "LOUD.",
+    "copy5": "ON REGISTER ✶ SHOTCRAFT ✶",
+    "copy6": "VIDEO-SHOTCRAFT — Nº 07",
+    "copy7": "TWO-COLOUR RISO · 1 OF 300"
+  }
+}

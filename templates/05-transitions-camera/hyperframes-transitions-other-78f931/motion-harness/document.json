@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-other",
+  "revision": 0,
+  "rootInstanceId": "044124f1-b5ab-474e-85c9-2515677e3eda",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 20
+  },
+  "instances": {
+    "044124f1-b5ab-474e-85c9-2515677e3eda": {
+      "componentId": "hf-transitions-other",
+      "values": {
+        "copy1": "TRANSITION CATALOG",
+        "copy2": "Other Transitions",
+        "copy3": "3 transitions",
+        "copy4": "ONE",
+        "copy5": "SCENE A",
+        "copy6": "TWO",
+        "copy7": "SCENE B",
+        "copy8": "Flash Cut",
+        "copy9": "Use a flash cut transition",
+        "copy10": "Gravity Drop",
+        "copy11": "Use a gravity drop transition",
+        "copy12": "Morph Circle",
+        "copy13": "Use a morph circle expanding transition",
+        "copy14": "OTHER TRANSITIONS",
+        "copy15": "3 Transitions"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

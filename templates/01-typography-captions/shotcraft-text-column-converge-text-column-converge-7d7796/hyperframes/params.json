@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-text-column-converge--text-column-converge",
+  "title": "双词合拢",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · SHOT RECIPE CARDS",
+    "copy2": "文案 2 · PAGE CAPTURES",
+    "copy3": "文案 3 · 2.5D CAMERA MOVES",
+    "copy4": "文案 4 · BEAT-SYNCED CUTS",
+    "copy5": "文案 5 · FILM-GRADE SFX",
+    "copy6": "文案 6 · MOTION WORKBENCH",
+    "copy7": "文案 7 · REMOTION RENDER",
+    "copy8": "文案 8 · JIANYING EXPORT",
+    "copy9": "文案 9 · NEW",
+    "copy10": "文案 10 · CRAFT THE SHOT."
+  },
+  "values": {
+    "copy1": "SHOT RECIPE CARDS",
+    "copy2": "PAGE CAPTURES",
+    "copy3": "2.5D CAMERA MOVES",
+    "copy4": "BEAT-SYNCED CUTS",
+    "copy5": "FILM-GRADE SFX",
+    "copy6": "MOTION WORKBENCH",
+    "copy7": "REMOTION RENDER",
+    "copy8": "JIANYING EXPORT",
+    "copy9": "NEW",
+    "copy10": "CRAFT THE SHOT."
+  }
+}

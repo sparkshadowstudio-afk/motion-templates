@@ -1,0 +1,42 @@
+{
+  "index": 42,
+  "slug": "shotcraft-canvas-materialize-moves-panel-to-canvas-b4cbc8",
+  "id": "shotcraft:canvas-materialize-moves:panel-to-canvas",
+  "title_zh": "画布物化动效 · panel-to-canvas 行倒卡",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "复选框逐个自动打勾→按钮按下→三行沿上抛弧线错峰飞出，途中行形态与卡形态交叉淡化，落位带随机倾角；面板行槽塌陷成虚线留白",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "8949668be489f41f6af36026bc5cc321f7b0577d80236fd7f418605b467dcd85",
+  "vmgRelPath": "02-产品界面与演示/画布物化动效 · panel-to-canvas 行倒卡--b4cbc8f4/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Crash zoom punch-in；文案 2 · Text as mask opener；文案 3 · Cursor flyover tour；文案 4 · Chart axis rescale shock；文案 5 · Grain dissolve outro；文案 6 · · Storyboard；文案 7 · Launch film；文案 8 · shot；文案 9 · pinned；文案 10 · Shot recipes",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\042_02_shotcraft-canvas-materialize-moves-panel-to-canvas-b4cbc8.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-canvas-materialize-moves-panel-to-canvas-b4cbc8\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-canvas-materialize-moves-panel-to-canvas-b4cbc8\\hyperframes"
+}

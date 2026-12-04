@@ -1,0 +1,39 @@
+{
+  "index": 81,
+  "slug": "shotcraft-list-reveal-list-reveal-544b9d",
+  "id": "shotcraft:list-reveal:list-reveal",
+  "title_zh": "逐项找位",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "垂直菜单 6 项按 10f 的间隔依次 scale 找位、软 back 轻微过冲落定，同时整个列表容器全程匀速上移——逐项入场与整体漂移是两层不相干的运动",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "8393783eaa13a749ec1f95e7554deb7b5704eba91aeb1638ce6aa42c91881d93",
+  "vmgRelPath": "02-产品界面与演示/逐项找位--544b9d88/工程.vmg",
+  "paramCount": 7,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7"
+  ],
+  "editScope": "文案 1 · Home；文案 2 · Shots；文案 3 · Renders；文案 4 · Reviews；文案 5 · Settings；文案 6 · Sign out；文案 7 · video-shotcraft · workbenc",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\081_02_shotcraft-list-reveal-list-reveal-544b9d.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-list-reveal-list-reveal-544b9d\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-list-reveal-list-reveal-544b9d\\hyperframes"
+}

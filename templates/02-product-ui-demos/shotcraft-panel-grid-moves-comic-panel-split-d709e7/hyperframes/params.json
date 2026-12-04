@@ -1,0 +1,22 @@
+{
+  "compositionId": "sc-panel-grid-moves--comic-panel-split",
+  "title": "面板网格动效",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.2,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Three angles, cut on the b",
+    "copy2": "文案 2 · Frame motion.",
+    "copy3": "文案 3 · 0.3 m → ∞",
+    "copy4": "文案 4 · f/1.2"
+  },
+  "values": {
+    "copy1": "Three angles, cut on the beat.",
+    "copy2": "Frame motion.",
+    "copy3": "0.3 m → ∞",
+    "copy4": "f/1.2"
+  }
+}

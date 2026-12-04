@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "compositionId": "hf-transitions-dissolve",
+  "revision": 0,
+  "rootInstanceId": "1cedb5d9-a18f-45fa-aac6-447bbe449cbe",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 24
+  },
+  "instances": {
+    "1cedb5d9-a18f-45fa-aac6-447bbe449cbe": {
+      "componentId": "hf-transitions-dissolve",
+      "values": {
+        "copy1": "TRANSITION CATALOG",
+        "copy2": "Dissolve Transitions",
+        "copy3": "4 transitions",
+        "copy4": "ONE",
+        "copy5": "SCENE A",
+        "copy6": "TWO",
+        "copy7": "SCENE B",
+        "copy8": "Crossfade",
+        "copy9": "Use a crossfade transition",
+        "copy10": "Blur Crossfade",
+        "copy11": "Use a blur crossfade transition",
+        "copy12": "Focus Pull",
+        "copy13": "Use a focus pull transition",
+        "copy14": "Color Dip",
+        "copy15": "Use a color dip to black transition",
+        "copy16": "DISSOLVE TRANSITIONS"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

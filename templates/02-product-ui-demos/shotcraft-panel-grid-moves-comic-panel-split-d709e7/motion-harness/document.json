@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-panel-grid-moves--comic-panel-split",
+  "revision": 0,
+  "rootInstanceId": "9c319a3d-fabb-4532-92a2-cbc07d9fbfa0",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.2
+  },
+  "instances": {
+    "9c319a3d-fabb-4532-92a2-cbc07d9fbfa0": {
+      "componentId": "sc-panel-grid-moves--comic-panel-split",
+      "values": {
+        "copy1": "Three angles, cut on the beat.",
+        "copy2": "Frame motion.",
+        "copy3": "0.3 m → ∞",
+        "copy4": "f/1.2"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

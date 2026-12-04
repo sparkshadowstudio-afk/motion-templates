@@ -1,0 +1,37 @@
+{
+  "index": 74,
+  "slug": "shotcraft-icon-performance-moves-attention-bounce-4f7b25",
+  "id": "shotcraft:icon-performance-moves:attention-bounce",
+  "title_zh": "图标表演动效",
+  "category_zh": "06-背景与特效",
+  "category_slug": "06-backgrounds-fx",
+  "description": "图标表演——attention-bounce 求关注弹跳（图标连跳递增+落地压扁+镜头被吸引）",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.2,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "cbd9f186b07aef111fc20aa5b283dfbd509f74e120b4e60fbda244de119baa21",
+  "vmgRelPath": "06-背景与特效/图标表演动效--4f7b252c/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · Hero push-in；文案 2 · Beat-synced cuts；文案 3 · Logo sting；文案 4 · New in；文案 5 · Every shot, tuned.",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\074_06_shotcraft-icon-performance-moves-attention-bounce-4f7b25.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-icon-performance-moves-attention-bounce-4f7b25\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-icon-performance-moves-attention-bounce-4f7b25\\hyperframes"
+}

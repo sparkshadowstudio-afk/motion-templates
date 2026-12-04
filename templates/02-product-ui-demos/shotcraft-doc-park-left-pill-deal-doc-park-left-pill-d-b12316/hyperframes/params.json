@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-doc-park-left-pill-deal--doc-park-left-pill-deal",
+  "title": "文档驻留发牌",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.8,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Launch film brief · video-",
+    "copy2": "文案 2 · Prepared by the Shotcraft ",
+    "copy3": "文案 3 · PRODUCT",
+    "copy4": "文案 4 · Agent skill for Claude Cod",
+    "copy5": "文案 5 · Takes a frontend repo, rea",
+    "copy6": "文案 6 · Ships a 1080p promo with b",
+    "copy7": "文案 7 · OPENER",
+    "copy8": "文案 8 · Wants a bold opener that h",
+    "copy9": "文案 9 · Asked twice for camera mov",
+    "copy10": "文案 10 · The hook has to read in tw"
+  },
+  "values": {
+    "copy1": "Launch film brief · video-shotcraft",
+    "copy2": "Prepared by the Shotcraft agent  ·  Oct 2  ·  12 captures",
+    "copy3": "PRODUCT",
+    "copy4": "Agent skill for Claude Code and Codex, rendered with Remotion.",
+    "copy5": "Takes a frontend repo, real page captures and a one-line prompt.",
+    "copy6": "Ships a 1080p promo with beat-synced cuts and film-grade SFX.",
+    "copy7": "OPENER",
+    "copy8": "Wants a bold opener that hits the hero number on the first beat.",
+    "copy9": "Asked twice for camera moves instead of static slide transitions.",
+    "copy10": "The hook has to read in two seconds on a muted autoplay feed."
+  }
+}

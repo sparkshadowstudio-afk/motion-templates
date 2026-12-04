@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "sc-paper-title-card--paper-title-card",
+  "revision": 0,
+  "rootInstanceId": "b7d6fe6a-edac-4efc-a292-27ba081d921f",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 1.8333333333333333
+  },
+  "instances": {
+    "b7d6fe6a-edac-4efc-a292-27ba081d921f": {
+      "componentId": "sc-paper-title-card--paper-title-card",
+      "values": {
+        "copy1": "Direct",
+        "copy2": "the",
+        "copy3": "film.",
+        "copy4": "Let",
+        "copy5": "the",
+        "copy6": "agent",
+        "copy7": "shoot",
+        "copy8": "it."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

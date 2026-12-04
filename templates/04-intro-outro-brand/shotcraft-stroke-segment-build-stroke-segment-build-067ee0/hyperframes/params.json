@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-stroke-segment-build--stroke-segment-build",
+  "title": "描边分段构建",
+  "category": "04-片头片尾与品牌",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · ONE PROMPT, ONE FILM"
+  },
+  "values": {
+    "copy1": "ONE PROMPT, ONE FILM"
+  }
+}

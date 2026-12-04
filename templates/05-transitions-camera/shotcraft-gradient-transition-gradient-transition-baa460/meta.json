@@ -1,0 +1,35 @@
+{
+  "index": 69,
+  "slug": "shotcraft-gradient-transition-gradient-transition-baa460",
+  "id": "shotcraft:gradient-transition:gradient-transition",
+  "title_zh": "渐变参数变奏",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "背景在 linear、radial、conic 三类 CSS 渐变间平滑过渡——角度、色标、中心、半径逐参数插值，段间交叉淡化换类型",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "30c8cce667d567ae496f768fc1e27597384a1046793cdcff05a4b2be8cd341ce",
+  "vmgRelPath": "05-转场与镜头/渐变参数变奏--baa460e0/工程.vmg",
+  "paramCount": 3,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3"
+  ],
+  "editScope": "文案 1 · Bend light.；文案 2 · Focus it.；文案 3 · Introducing",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\069_05_shotcraft-gradient-transition-gradient-transition-baa460.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-gradient-transition-gradient-transition-baa460\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-gradient-transition-gradient-transition-baa460\\hyperframes"
+}

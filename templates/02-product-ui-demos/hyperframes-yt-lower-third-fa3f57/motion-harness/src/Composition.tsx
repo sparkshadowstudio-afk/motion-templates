@@ -1,0 +1,11 @@
+import React from 'react';
+import {defineComposition,defineComponent,field,ControlPanel,ControlGroup,defineFont,useFont,useAsset} from '@motionharness/sdk';
+import chinese from '../assets/NotoSansSC.ttf';
+import {Scene} from './Scene';
+import asset0 from '../assets/original-0.jpg';
+import f0 from '../assets/f0.woff2';
+import f1 from '../assets/f1.woff2';
+const font0=defineFont({family:"DM Sans",faces:[{asset:f0,weight:400,style:"normal"},{asset:f1,weight:700,style:"normal"}]});
+const KEYS=["copy1", "copy2", "copy3"] as const;
+const component=defineComponent({id:"hf-yt-lower-third",parameters:{copy1:field.text({"label": "文案 1 · HeyGen", "default": "HeyGen"}),copy2:field.text({"label": "文案 2 · 82.2K subscribers", "default": "82.2K subscribers"}),copy3:field.text({"label": "文案 3 · Subscribe", "default": "Subscribe"})},controls:{main:{label:'模板快捷参数',placement:'standard',parameters:KEYS,component({instanceId,renderField}){return <ControlPanel><ControlGroup label="画面内容（主要拍点固定）" defaultOpen>{KEYS.map(name=><div key={name}>{renderField({$instance:instanceId},name)}</div>)}</ControlGroup></ControlPanel>}}},component(p){const cjk=useFont(chinese);const fonts={"DM Sans":useFont(font0)};const assetUrls={"__MH_ASSET_0__":useAsset(asset0)};return <Scene values={{...p,cjk,fonts,assetUrls}}/>;}});
+export default defineComposition({id:"hf-yt-lower-third",component,fonts:[font0],width:1920,height:1080,fps:30,duration:4.5});

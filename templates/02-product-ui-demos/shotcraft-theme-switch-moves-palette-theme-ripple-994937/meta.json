@@ -1,0 +1,42 @@
+{
+  "index": 126,
+  "slug": "shotcraft-theme-switch-moves-palette-theme-ripple-994937",
+  "id": "shotcraft:theme-switch-moves:palette-theme-ripple",
+  "title_zh": "主题切换动效 · palette-theme-ripple",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "面板 back(1.9) 弹落→逐字输入→回车面板 ease-in 收缩到 0 + 白色高光核钉住位置→圆形 clip 半径 12→1250px cubic-out 荡开，边缘 5px 白环双向辉光",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.2,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "751257736389e9e8e002b1de0aeb90b5bf6b1631b14304ce2555c0340e71f190",
+  "vmgRelPath": "02-产品界面与演示/主题切换动效 · palette-theme-ripple--99493720/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Gallery；文案 2 · 1080p · 30fps · sorted by ；文案 3 · Launch Film；文案 4 · Preview · Shot 04；文案 5 · Switch to dark appearance；文案 6 · Match system appearance；文案 7 · Appearance settings…；文案 8 · Search commands…；文案 9 · esc；文案 10 · ⇧⌘D",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\126_02_shotcraft-theme-switch-moves-palette-theme-ripple-994937.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-theme-switch-moves-palette-theme-ripple-994937\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-theme-switch-moves-palette-theme-ripple-994937\\hyperframes"
+}

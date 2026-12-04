@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-brace-expand--brace-expand",
+  "revision": 0,
+  "rootInstanceId": "e9002475-e421-4c2c-a6cc-b6648f059152",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4
+  },
+  "instances": {
+    "e9002475-e421-4c2c-a6cc-b6648f059152": {
+      "componentId": "sc-brace-expand--brace-expand",
+      "values": {
+        "copy1": "// shot recipes for your agent"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

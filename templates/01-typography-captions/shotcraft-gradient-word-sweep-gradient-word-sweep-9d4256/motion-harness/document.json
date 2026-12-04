@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "compositionId": "sc-gradient-word-sweep--gradient-word-sweep",
+  "revision": 0,
+  "rootInstanceId": "64ebfb1b-0a05-45d1-b11f-7bafc3630696",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3.5
+  },
+  "instances": {
+    "64ebfb1b-0a05-45d1-b11f-7bafc3630696": {
+      "componentId": "sc-gradient-word-sweep--gradient-word-sweep",
+      "values": {
+        "copy1": "Supercharged",
+        "copy2": "Supercharged",
+        "copy3": "Supercharged",
+        "copy4": "Supercharged",
+        "copy5": "Supercharged",
+        "copy6": "Supercharged",
+        "copy7": "Supercharged",
+        "copy8": "product films",
+        "copy9": "made with"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-man-page-pro",
+  "revision": 0,
+  "rootInstanceId": "c996fdc0-dea7-4160-aa49-cf102a153af4",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "c996fdc0-dea7-4160-aa49-cf102a153af4": {
+      "componentId": "code-snippet-apple-terminal-man-page",
+      "values": {
+        "title": "man — 80×24",
+        "command": "man curl",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "CURL(1) General Commands Manual CURL(1)",
+        "output2": "",
+        "output3": "NAME",
+        "output4": "curl -- transfer a URL",
+        "output5": "",
+        "output6": "SYNOPSIS",
+        "output7": "curl [options / URLs]",
+        "output8": "",
+        "output9": "DESCRIPTION",
+        "output10": "curl is a tool for transferring data from or to a server using URLs."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

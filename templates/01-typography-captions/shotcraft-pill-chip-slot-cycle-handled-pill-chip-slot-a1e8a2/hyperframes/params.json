@@ -1,0 +1,18 @@
+{
+  "compositionId": "sc-pill-chip-slot-cycle-handled--pill-chip-slot-cycle-handled",
+  "title": "胶囊滚轮挤开",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Your",
+    "copy2": "文案 2 · Handled"
+  },
+  "values": {
+    "copy1": "Your",
+    "copy2": "Handled"
+  }
+}

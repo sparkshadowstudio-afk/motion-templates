@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "sc-slam-entrance-moves--impact-burst-kit",
+  "revision": 0,
+  "rootInstanceId": "d5a41f15-e945-4b6b-b995-684d013d46dc",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "d5a41f15-e945-4b6b-b995-684d013d46dc": {
+      "componentId": "sc-slam-entrance-moves--impact-burst-kit",
+      "values": {
+        "copy1": "Cut a teaser",
+        "copy2": "Render launch film",
+        "copy3": "Storyboard it",
+        "copy4": "· formats",
+        "copy5": "One prompt to a finished promo."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "index": 189,
+  "slug": "hyperframes-ai-chat-reveal-c2b4f0",
+  "id": "hyperframes:ai-chat-reveal",
+  "title_zh": "AI问答渐显",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "键盘升起后输入并发送问题，AI按词流式回答，穿插思考圆点和列表，最后落到品牌尾卡。",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "duration": 19.333,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 18,
+  "vmgSha256": "1a8f1181c633cadea3c8d583ed8bbf858059f7a03817453e85a41d037085ab43",
+  "vmgRelPath": "02-产品界面与演示/AI问答渐显--c2b4f072/工程.vmg",
+  "paramCount": 8,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8"
+  ],
+  "editScope": "文案 1 · Assistant；文案 2 · How do I turn my HTML int；文案 3 · Ask anything；文案 4 · How；文案 5 · Can；文案 6 · My；文案 7 · Open-source video renderi；文案 8 · HYPERFRAMES.HEYGEN.COM",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\189_02_hyperframes-ai-chat-reveal-c2b4f0.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-ai-chat-reveal-c2b4f0\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-ai-chat-reveal-c2b4f0\\hyperframes"
+}

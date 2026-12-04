@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-clear-dark-pro",
+  "revision": 2,
+  "rootInstanceId": "d6750a89-c235-4938-a49c-b9108780ba99",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "d6750a89-c235-4938-a49c-b9108780ba99": {
+      "componentId": "code-snippet-apple-terminal-clear-dark",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "npm audit",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys002",
+        "output2": "Scanning dependencies...",
+        "output3": "Found 3 vulnerabilities (1 moderate, 2 low)",
+        "output4": " package: lodash@4.17.20",
+        "output5": " severity: moderate",
+        "output6": " fix: lodash@4.17.21",
+        "output7": " package: minimist@1.2.5",
+        "output8": " severity: low",
+        "output9": " fix: minimist@1.2.6",
+        "output10": "Run `npm audit fix` to fix them."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

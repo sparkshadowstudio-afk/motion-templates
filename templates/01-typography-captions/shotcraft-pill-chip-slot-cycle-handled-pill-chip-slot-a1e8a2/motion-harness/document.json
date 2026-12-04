@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "compositionId": "sc-pill-chip-slot-cycle-handled--pill-chip-slot-cycle-handled",
+  "revision": 0,
+  "rootInstanceId": "85453bcf-52cf-4af7-a6aa-c0a0560e1461",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "85453bcf-52cf-4af7-a6aa-c0a0560e1461": {
+      "componentId": "sc-pill-chip-slot-cycle-handled--pill-chip-slot-cycle-handled",
+      "values": {
+        "copy1": "Your",
+        "copy2": "Handled"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

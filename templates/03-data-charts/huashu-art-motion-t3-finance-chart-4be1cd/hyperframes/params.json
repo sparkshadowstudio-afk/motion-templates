@@ -1,0 +1,20 @@
+{
+  "compositionId": "finance-editorial",
+  "title": "财经图表",
+  "category": "03-数据与图表",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24.0,
+  "duration": 8.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {},
+  "values": {
+    "company": "深算科技",
+    "unit": "亿元",
+    "r2021": 12.4,
+    "r2022": 19.8,
+    "r2023": 34.6,
+    "r2024": 61.2,
+    "r2025": 107.9
+  }
+}

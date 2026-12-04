@@ -1,0 +1,26 @@
+{
+  "compositionId": "sc-impact-feedback--hit-counter",
+  "title": "冲击反馈 · hit-counter 连招计数",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.866666666666666,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Pick a move, not a blank c",
+    "copy2": "文案 2 · Every cut lands on the mus",
+    "copy3": "文案 3 · Real pages, filmed in dept",
+    "copy4": "文案 4 · What’s new",
+    "copy5": "文案 5 · Combo",
+    "copy6": "文案 6 · Up to a week back on every"
+  },
+  "values": {
+    "copy1": "Pick a move, not a blank canvas.",
+    "copy2": "Every cut lands on the music.",
+    "copy3": "Real pages, filmed in depth.",
+    "copy4": "What’s new",
+    "copy5": "Combo",
+    "copy6": "Up to a week back on every promo."
+  }
+}

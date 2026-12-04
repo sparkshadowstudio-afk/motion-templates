@@ -1,0 +1,33 @@
+{
+  "index": 76,
+  "slug": "shotcraft-impact-feedback-anime-impact-7dbad6",
+  "id": "shotcraft:impact-feedback:anime-impact",
+  "title_zh": "冲击反馈 · anime-impact 打击帧",
+  "category_zh": "06-背景与特效",
+  "category_slug": "06-backgrounds-fx",
+  "description": "crash-zoom 撞停的 3f 整幅负片反色 + 放射集中线 + 红青色散，第 4f 全撤",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "d9cf75fa8d450b05512c6e5a8e4e4216b98c4d9dbe5763b57c63235b97c6d807",
+  "vmgRelPath": "06-背景与特效/冲击反馈 · anime-impact 打击帧--7dbad674/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "accent"
+  ],
+  "editScope": "主画面配色",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。 配色参数只控制源码中选定的一处色值，其他同色图形不联动；原稿文字仍在可编辑源码内。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\076_06_shotcraft-impact-feedback-anime-impact-7dbad6.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-impact-feedback-anime-impact-7dbad6\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-impact-feedback-anime-impact-7dbad6\\hyperframes"
+}

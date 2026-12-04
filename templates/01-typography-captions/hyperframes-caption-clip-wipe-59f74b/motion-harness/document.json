@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "caption-clip-wipe-pro",
+  "revision": 0,
+  "rootInstanceId": "53041ffe-40b9-4d4d-899a-665a9c2efd59",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 8
+  },
+  "instances": {
+    "53041ffe-40b9-4d4d-899a-665a9c2efd59": {
+      "componentId": "caption-clip-wipe",
+      "values": {
+        "line1": "Every great video starts",
+        "line2": "with a single frame.",
+        "line3": "HyperFrames",
+        "line4": "lets you write HTML",
+        "line5": "and render professional",
+        "line6": "video.",
+        "line7": "No timeline. No",
+        "line8": "drag and drop.",
+        "line9": "Just code",
+        "line10": "that becomes cinema."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

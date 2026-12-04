@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-grain-dissolve--grain-dissolve",
+  "title": "文字砂化凝聚",
+  "category": "04-片头片尾与品牌",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 2.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "accent": "主画面配色"
+  },
+  "values": {
+    "accent": "#d6d9e0"
+  }
+}

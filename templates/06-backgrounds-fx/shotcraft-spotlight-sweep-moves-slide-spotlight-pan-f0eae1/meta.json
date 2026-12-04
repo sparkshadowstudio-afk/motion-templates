@@ -1,0 +1,33 @@
+{
+  "index": 115,
+  "slug": "shotcraft-spotlight-sweep-moves-slide-spotlight-pan-f0eae1",
+  "id": "shotcraft:spotlight-sweep-moves:slide-spotlight-pan",
+  "title_zh": "暗场聚光显影 · slide-spotlight-pan",
+  "category_zh": "06-背景与特效",
+  "category_slug": "06-backgrounds-fx",
+  "description": "贴边泛光横摇：光线先绕左上角竖缘、转角后沿顶边横走，紫光晕染渗入 UI 顶部内侧；聚光头匀速右移显影 + 面板匀速左滑＝相机右摇感",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.4,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "210b6161ad3022e2604556a87a63573215526c5e7a1784190da99be548b32e95",
+  "vmgRelPath": "06-背景与特效/暗场聚光显影 · slide-spotlight-pan--f0eae1fe/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "accent"
+  ],
+  "editScope": "主画面配色",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。 配色参数只控制源码中选定的一处色值，其他同色图形不联动；原稿文字仍在可编辑源码内。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\115_06_shotcraft-spotlight-sweep-moves-slide-spotlight-pan-f0eae1.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-spotlight-sweep-moves-slide-spotlight-pan-f0eae1\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-spotlight-sweep-moves-slide-spotlight-pan-f0eae1\\hyperframes"
+}

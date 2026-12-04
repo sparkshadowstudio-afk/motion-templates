@@ -1,0 +1,20 @@
+{
+  "compositionId": "logo-outro-pro",
+  "title": "品牌标志组装尾卡",
+  "category": "04-片头片尾与品牌",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "tagline": "品牌标语",
+    "url": "网址 / 副标题",
+    "revealDuration": "标语渐显时长（秒）"
+  },
+  "values": {
+    "tagline": "Nothing great is made alone.",
+    "url": "figma.com",
+    "revealDuration": 1
+  }
+}

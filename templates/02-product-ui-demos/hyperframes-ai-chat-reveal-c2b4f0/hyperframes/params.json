@@ -1,0 +1,30 @@
+{
+  "compositionId": "hf-ai-chat-reveal",
+  "title": "AI问答渐显",
+  "category": "02-产品界面与演示",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "duration": 19.3333,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "copy1": "文案 1 · Assistant",
+    "copy2": "文案 2 · How do I turn my HTML int",
+    "copy3": "文案 3 · Ask anything",
+    "copy4": "文案 4 · How",
+    "copy5": "文案 5 · Can",
+    "copy6": "文案 6 · My",
+    "copy7": "文案 7 · Open-source video renderi",
+    "copy8": "文案 8 · HYPERFRAMES.HEYGEN.COM"
+  },
+  "values": {
+    "copy1": "Assistant",
+    "copy2": "How do I turn my HTML into real video?",
+    "copy3": "Ask anything",
+    "copy4": "How",
+    "copy5": "Can",
+    "copy6": "My",
+    "copy7": "Open-source video rendering — write HTML, ship pixel-perfect video.",
+    "copy8": "HYPERFRAMES.HEYGEN.COM"
+  }
+}

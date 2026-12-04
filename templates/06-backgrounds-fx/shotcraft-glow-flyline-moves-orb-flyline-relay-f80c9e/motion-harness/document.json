@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-glow-flyline-moves--orb-flyline-relay",
+  "revision": 0,
+  "rootInstanceId": "338dc7c5-30bc-457c-a2a3-6cef688f1375",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "338dc7c5-30bc-457c-a2a3-6cef688f1375": {
+      "componentId": "sc-glow-flyline-moves--orb-flyline-relay",
+      "values": {
+        "copy1": "Brief",
+        "copy2": "Storyboard",
+        "copy3": "Ship"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

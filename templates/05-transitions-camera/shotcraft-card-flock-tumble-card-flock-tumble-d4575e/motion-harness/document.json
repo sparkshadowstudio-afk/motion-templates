@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-card-flock-tumble--card-flock-tumble",
+  "revision": 0,
+  "rootInstanceId": "46907c27-d34c-47cc-b67f-2d86a9ab5f0d",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.5
+  },
+  "instances": {
+    "46907c27-d34c-47cc-b67f-2d86a9ab5f0d": {
+      "componentId": "sc-card-flock-tumble--card-flock-tumble",
+      "values": {
+        "copy1": "SHOT",
+        "copy2": "STATUS",
+        "copy3": "Rendered this week",
+        "copy4": "4 ahead of plan",
+        "copy5": "Renders",
+        "copy6": "Jamie Lee",
+        "copy7": "+ New",
+        "copy8": "Inbox",
+        "copy9": "Shots",
+        "copy10": "Home"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

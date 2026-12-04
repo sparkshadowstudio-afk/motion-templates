@@ -1,0 +1,26 @@
+{
+  "compositionId": "sc-slam-entrance-moves--score-slam",
+  "title": "砸入式登场 · score-slam",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · FULL TIME · 90+4′",
+    "copy2": "文案 2 · Keyframes",
+    "copy3": "文案 3 · MOTION CUP FINAL · BUILT O",
+    "copy4": "文案 4 · Shotcraft lifts the",
+    "copy5": "文案 5 ·  Cup.",
+    "copy6": "文案 6 · Camera moves I would have "
+  },
+  "values": {
+    "copy1": "FULL TIME · 90+4′",
+    "copy2": "Keyframes",
+    "copy3": "MOTION CUP FINAL · BUILT ON REMOTION",
+    "copy4": "Shotcraft lifts the",
+    "copy5": " Cup.",
+    "copy6": "Camera moves I would have keyframed for a week."
+  }
+}

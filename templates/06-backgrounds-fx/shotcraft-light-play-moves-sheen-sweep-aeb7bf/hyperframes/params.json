@@ -1,0 +1,26 @@
+{
+  "compositionId": "sc-light-play-moves--sheen-sweep",
+  "title": "光影动效 · sheen-sweep",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Director",
+    "copy2": "文案 2 · A. MORENO",
+    "copy3": "文案 3 · Studio",
+    "copy4": "文案 4 · Shot recipe cards for your",
+    "copy5": "文案 5 · From screenshot to showree",
+    "copy6": "文案 6 · Make your first film"
+  },
+  "values": {
+    "copy1": "Director",
+    "copy2": "A. MORENO",
+    "copy3": "Studio",
+    "copy4": "Shot recipe cards for your agent.",
+    "copy5": "From screenshot to showreel.",
+    "copy6": "Make your first film"
+  }
+}

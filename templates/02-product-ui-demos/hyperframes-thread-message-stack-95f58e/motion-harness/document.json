@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "hf-thread-message-stack",
+  "revision": 0,
+  "rootInstanceId": "f01bd585-2f3e-4abc-9d09-70e44f807c89",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 8
+  },
+  "instances": {
+    "f01bd585-2f3e-4abc-9d09-70e44f807c89": {
+      "componentId": "hf-thread-message-stack",
+      "values": {
+        "message1": "wait, that is actually wild",
+        "message2": "can you fix it?",
+        "message3": "way ahead of you",
+        "message4": "you are unreal",
+        "message5": "he owes you dinner for this one",
+        "message6": "already booked",
+        "sender": "Northbeam support"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

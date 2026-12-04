@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-line-carry-transition--line-carry-transition",
+  "revision": 0,
+  "rootInstanceId": "b98f1904-c9e1-4463-a551-0bc6bc61d375",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6.333333333333333
+  },
+  "instances": {
+    "b98f1904-c9e1-4463-a551-0bc6bc61d375": {
+      "componentId": "sc-line-carry-transition--line-carry-transition",
+      "values": {
+        "copy1": "FRAME",
+        "copy2": "MOTION",
+        "copy3": "CRAFT THE SHOT.",
+        "copy4": "launch-film.mp4",
+        "copy5": "1920×1080 · 30 fps · h264",
+        "copy6": "/ 48 MB",
+        "copy7": "Render",
+        "copy8": "Premiere",
+        "copy9": "Crafted with",
+        "copy10": "· 30 fps"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

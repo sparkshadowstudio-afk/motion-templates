@@ -1,0 +1,38 @@
+{
+  "index": 193,
+  "slug": "hyperframes-tiktok-follow-1b2ad1",
+  "id": "hyperframes:tiktok-follow",
+  "title_zh": "TikTok关注卡",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "以动态个人资料卡和关注按钮引导观众关注TikTok账号。",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-dmsans.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 21,
+  "vmgSha256": "8625c76c26dde38bf459ce9a8b0675aa8530be4a1692909d240c7770a5d45bb4",
+  "vmgRelPath": "02-产品界面与演示/TikTok关注卡--1b2ad168/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · HeyGen；文案 2 · @heygen.com；文案 3 · 1,999 followers；文案 4 · Follow；文案 5 · Following",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\193_02_hyperframes-tiktok-follow-1b2ad1.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-tiktok-follow-1b2ad1\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-tiktok-follow-1b2ad1\\hyperframes"
+}

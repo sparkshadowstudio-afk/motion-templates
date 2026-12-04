@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-glass-pill-dictation-typing--glass-pill-dictation-typing",
+  "title": "玻璃胶囊听写",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.3333333333333335,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · · speak or type"
+  },
+  "values": {
+    "copy1": "· speak or type"
+  }
+}

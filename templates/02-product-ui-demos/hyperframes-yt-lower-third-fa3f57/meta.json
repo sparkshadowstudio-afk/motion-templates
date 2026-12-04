@@ -1,0 +1,36 @@
+{
+  "index": 194,
+  "slug": "hyperframes-yt-lower-third-fa3f57",
+  "id": "hyperframes:yt-lower-third",
+  "title_zh": "YouTube订阅提示条",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "画面下方出现带头像和频道信息的动态订阅提示。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-dmsans.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 21,
+  "vmgSha256": "5e68003b9a67a35d4cab39b29c4a4e0c922a4385eb63ec96de6934318dc11301",
+  "vmgRelPath": "02-产品界面与演示/YouTube订阅提示条--fa3f575e/工程.vmg",
+  "paramCount": 3,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3"
+  ],
+  "editScope": "文案 1 · HeyGen；文案 2 · 82.2K subscribers；文案 3 · Subscribe",
+  "boundary": "主要拍点、画幅、示意图形保持原稿。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\194_02_hyperframes-yt-lower-third-fa3f57.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-yt-lower-third-fa3f57\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-yt-lower-third-fa3f57\\hyperframes"
+}

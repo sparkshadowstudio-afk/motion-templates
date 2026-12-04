@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "compositionId": "sc-chart-live-moves--unit-dot-swarm-regroup",
+  "revision": 0,
+  "rootInstanceId": "458a6b55-825b-47dc-8d07-7ecbfb9ee8af",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6.4
+  },
+  "instances": {
+    "458a6b55-825b-47dc-8d07-7ecbfb9ee8af": {
+      "componentId": "sc-chart-live-moves--unit-dot-swarm-regroup",
+      "values": {
+        "copy1": "· Renders · Q3 2026",
+        "copy2": "Every dot is 40 renders",
+        "copy3": "Split by format",
+        "copy4": "Stacked by format",
+        "copy5": "Total renders",
+        "copy6": "Each dot ≈ 40 renders"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

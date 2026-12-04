@@ -1,0 +1,38 @@
+{
+  "index": 26,
+  "slug": "hyperframes-macos-notification-fff1b5",
+  "id": "hyperframes:macos-notification",
+  "title_zh": "macOS通知横幅",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "模拟带应用图标和消息内容的macOS动态通知横幅。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt",
+    "OFL-Inter.txt",
+    "OFL-NotoSansSC.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 22,
+  "vmgSha256": "d7b1146a28779a7cd892c09984c14e126d67d623bc3188b3bc13e62075ad3d6e",
+  "vmgRelPath": "02-产品界面与演示/macOS通知横幅--fff1b554/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "app",
+    "time",
+    "title",
+    "body",
+    "enterDuration"
+  ],
+  "editScope": "应用名称；时间提示；通知标题；通知正文；滑入时长（秒）",
+  "boundary": "应用标记图形和右上角布局保留；四处文字、滑入时长可改。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\026_02_hyperframes-macos-notification-fff1b5.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-macos-notification-fff1b5\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\hyperframes-macos-notification-fff1b5\\hyperframes"
+}

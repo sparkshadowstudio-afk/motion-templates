@@ -1,0 +1,35 @@
+{
+  "index": 5,
+  "slug": "hyperframes-apple-money-count-0e0800",
+  "id": "hyperframes:apple-money-count",
+  "title_zh": "极简金额增长",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "description": "金额从0增长到10,000美元，完成时闪绿并爆出金钱图标，带配套音效。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "hyperframes-native-gsap",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "HyperFrames-LICENSE.txt"
+  ],
+  "dedupedFont": false,
+  "mhFilesCount": 19,
+  "vmgSha256": "178f832bc58b502760b9a9e8a765a9bf1d1e77a0fc4faf83da41e8b9915cadea",
+  "vmgRelPath": "03-数据与图表/极简金额增长--0e080023/工程.vmg",
+  "paramCount": 4,
+  "paramKeys": [
+    "target",
+    "symbol",
+    "countDuration",
+    "soundtrack"
+  ],
+  "editScope": "目标金额；货币符号；数额增长时长（秒；庆祝拍点固定）；原稿音效",
+  "boundary": "# 来源  固定视频工坊 0.3.8 归档中的 `apple-money-count`，原源码和作者信息见随批 source/apple-money-count。 HyperFrames 源修订：b687d062353f2dd43a9a4b8b77aafeb1077b3875；部分保留目录来自 5ca2e78383a1db3ed632a2eb5db9233db125afb3。 本工程保留原视觉和时间计算，通过 MotionHarness SDK 0.1.7 的 Pro 参数和绝对时间驱动。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\005_03_hyperframes-apple-money-count-0e0800.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\hyperframes-apple-money-count-0e0800\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\hyperframes-apple-money-count-0e0800\\hyperframes"
+}

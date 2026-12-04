@@ -1,0 +1,102 @@
+
+      .template-scene *,
+      .template-scene *::before,
+      .template-scene *::after {
+        box-sizing: border-box;
+      }
+
+      .template-scene {
+        width: 1920px;
+        height: 1080px;
+        margin: 0;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Poppins", Arial, var(--cjk-font), sans-serif;
+      }
+
+      #pill-karaoke {
+        pointer-events: none;
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: transparent;
+      }
+
+      .caption-layer {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        transform: translateZ(0);
+      }
+
+      .safe-zone {
+        position: absolute;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 1600px;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .caption-group {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 1600px;
+        height: 220px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+      }
+
+      .caption-pill {
+        width: auto;
+        max-width: 1600px;
+        padding: 18px 60px 20px;
+        border-radius: 22px;
+        background: #e7e5e7;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+        text-align: center;
+        overflow: visible;
+      }
+
+      .caption-copy {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        color: #a6a6a6;
+        font-family: "Poppins", Arial, var(--cjk-font), sans-serif;
+        font-size: 72px;
+        font-weight: 700;
+        line-height: 1.16;
+        letter-spacing: 0;
+        white-space: nowrap;
+        word-break: normal;
+        overflow: visible;
+      }
+
+      .caption-line {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        width: 100%;
+        max-width: none;
+        line-height: 1.16;
+        white-space: nowrap;
+        overflow: visible;
+      }
+
+      .caption-word {
+        display: inline-block;
+        color: #a6a6a6;
+      }
+    
+.template-scene{background:#000;}

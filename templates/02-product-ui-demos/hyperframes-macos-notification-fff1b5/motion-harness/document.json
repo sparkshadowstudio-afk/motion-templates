@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "macos-notification-pro",
+  "revision": 0,
+  "rootInstanceId": "4d2a0c71-7620-4da5-b02b-da379c9d1b26",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "4d2a0c71-7620-4da5-b02b-da379c9d1b26": {
+      "componentId": "macos-notification",
+      "values": {
+        "app": "HyperFrames",
+        "time": "now",
+        "title": "Prompt to replace this title",
+        "body": "Prompt to change this body text, the app icon, and the app name to match your content.",
+        "enterDuration": 0.5
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

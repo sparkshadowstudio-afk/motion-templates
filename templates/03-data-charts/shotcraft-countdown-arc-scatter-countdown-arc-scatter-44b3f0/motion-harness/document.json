@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "sc-countdown-arc-scatter--countdown-arc-scatter",
+  "revision": 0,
+  "rootInstanceId": "a985f881-58f2-4895-bcb1-39fdfe3d52f8",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3.3333333333333335
+  },
+  "instances": {
+    "a985f881-58f2-4895-bcb1-39fdfe3d52f8": {
+      "componentId": "sc-countdown-arc-scatter--countdown-arc-scatter",
+      "values": {
+        "copy1": "min",
+        "copy2": "to",
+        "copy3": "install",
+        "copy4": "SETUP TIME",
+        "copy5": "npx skills add Vincentwei1021/video-shotcraft"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

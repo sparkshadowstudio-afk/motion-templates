@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-chart-live-moves--oscilloscope-stream",
+  "revision": 0,
+  "rootInstanceId": "594e6a68-605c-45e6-9a1e-8bbbd220760e",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "594e6a68-605c-45e6-9a1e-8bbbd220760e": {
+      "componentId": "sc-chart-live-moves--oscilloscope-stream",
+      "values": {
+        "copy1": "render-farm · prod · fps",
+        "copy2": "fps",
+        "copy3": "Burst",
+        "copy4": "fps"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

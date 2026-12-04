@@ -1,0 +1,34 @@
+{
+  "compositionId": "caption-neon-glow-pro",
+  "title": "青粉霓虹字幕",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "line1": "第1组文字（空格分词；原组拍点固定）",
+    "line2": "第2组文字（空格分词；原组拍点固定）",
+    "line3": "第3组文字（空格分词；原组拍点固定）",
+    "line4": "第4组文字（空格分词；原组拍点固定）",
+    "line5": "第5组文字（空格分词；原组拍点固定）",
+    "line6": "第6组文字（空格分词；原组拍点固定）",
+    "line7": "第7组文字（空格分词；原组拍点固定）",
+    "line8": "第8组文字（空格分词；原组拍点固定）",
+    "line9": "第9组文字（空格分词；原组拍点固定）",
+    "line10": "第10组文字（空格分词；原组拍点固定）"
+  },
+  "values": {
+    "line1": "Every great video starts",
+    "line2": "with a single frame.",
+    "line3": "HyperFrames",
+    "line4": "lets you write HTML",
+    "line5": "and render professional",
+    "line6": "video.",
+    "line7": "No timeline. No",
+    "line8": "drag and drop.",
+    "line9": "Just code",
+    "line10": "that becomes cinema."
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "index": 100,
+  "slug": "shotcraft-research-card-stack-scroll-research-card-sta-906e0b",
+  "id": "shotcraft:research-card-stack-scroll:research-card-stack-scroll",
+  "title_zh": "论文卡叠压",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "深色论文卡每 12 帧一张沿右下轴线飞入中心叠压，落位带 1 帧压缩，只有最上一张全清晰渲染标题+作者+摘要，下方卡按堆积深度递增模糊变暗只露标题条，背景横向 grid 同步下移做速度参照",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.8,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "149bbe7b39157923bc83147ff991e05e0ef8d7b14967f4166f064165773f28da",
+  "vmgRelPath": "02-产品界面与演示/论文卡叠压--906e0b90/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Sparse Attention Mechanism；文案 2 · Retrieval Drift in Multi-H；文案 3 · Latent Caching Reduces Too；文案 4 · On the Calibration of Pref；文案 5 · Grid-Aligned Motion Priors；文案 6 · Cheap Verifiers Beat Expen；文案 7 · Structured Decoding Withou；文案 8 · Depth-Ordered Compositing ；文案 9 · Token-Budget Routing in Ag；文案 10 · Contrastive Layouts for Do",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\100_02_shotcraft-research-card-stack-scroll-research-card-sta-906e0b.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-research-card-stack-scroll-research-card-sta-906e0b\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-research-card-stack-scroll-research-card-sta-906e0b\\hyperframes"
+}

@@ -1,0 +1,28 @@
+{
+  "compositionId": "sc-overhead-camera-moves--tilt-reveal",
+  "title": "俯视运镜 · tilt-reveal",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Overview",
+    "copy2": "文案 2 · Shots",
+    "copy3": "文案 3 · Renders",
+    "copy4": "文案 4 · Gallery",
+    "copy5": "文案 5 · Last 12 months",
+    "copy6": "文案 6 · Render studio · Q3 Overvie",
+    "copy7": "文案 7 · Renders are up"
+  },
+  "values": {
+    "copy1": "Overview",
+    "copy2": "Shots",
+    "copy3": "Renders",
+    "copy4": "Gallery",
+    "copy5": "Last 12 months",
+    "copy6": "Render studio · Q3 Overview",
+    "copy7": "Renders are up"
+  }
+}

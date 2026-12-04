@@ -1,0 +1,22 @@
+{
+  "compositionId": "sc-tension-camera-moves--pull-back-isolation",
+  "title": "张力运镜 · pull-back-isolation 拉远孤立",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Render success",
+    "copy2": "文案 2 · 90 days",
+    "copy3": "文案 3 · 90 days ago",
+    "copy4": "文案 4 · Today"
+  },
+  "values": {
+    "copy1": "Render success",
+    "copy2": "90 days",
+    "copy3": "90 days ago",
+    "copy4": "Today"
+  }
+}

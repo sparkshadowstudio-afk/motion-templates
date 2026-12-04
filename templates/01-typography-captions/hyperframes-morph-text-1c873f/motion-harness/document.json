@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "morph-text-pro",
+  "revision": 0,
+  "rootInstanceId": "9d004599-3c3f-4481-b7cd-c96f854a659d",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 15
+  },
+  "instances": {
+    "9d004599-3c3f-4481-b7cd-c96f854a659d": {
+      "componentId": "morph-text",
+      "values": {
+        "line1": "Do more with less.",
+        "line2": "Built for what's next.",
+        "line3": "Fast. Focused. Powerful.",
+        "line4": "Your work, amplified.",
+        "line5": "Start free today.",
+        "morphSpeed": 1,
+        "morphPause": 1.5,
+        "color": "#000000"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

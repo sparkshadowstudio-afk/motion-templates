@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "compositionId": "sc-transition-hidden-cut--versus-slam",
+  "revision": 0,
+  "rootInstanceId": "23484367-386a-4100-b011-f04da5fd9ff8",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3.5
+  },
+  "instances": {
+    "23484367-386a-4100-b011-f04da5fd9ff8": {
+      "componentId": "sc-transition-hidden-cut--versus-slam",
+      "values": {
+        "copy1": "Storyboards, keyframes and three rounds of render notes.",
+        "copy2": "Your agent shoots, cuts and scores it to the beat.",
+        "copy3": "Product launch film",
+        "copy4": "What does a promo take?",
+        "copy5": "VS",
+        "copy6": "Direct the film. Let the agent shoot it."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

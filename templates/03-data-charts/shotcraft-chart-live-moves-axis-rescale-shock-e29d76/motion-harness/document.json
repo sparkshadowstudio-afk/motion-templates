@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "sc-chart-live-moves--axis-rescale-shock",
+  "revision": 0,
+  "rootInstanceId": "ff2196eb-f60f-4a03-b080-6234860a6047",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.6
+  },
+  "instances": {
+    "ff2196eb-f60f-4a03-b080-6234860a6047": {
+      "componentId": "sc-chart-live-moves--axis-rescale-shock",
+      "values": {
+        "copy1": "Renders",
+        "copy2": "· FY2026",
+        "copy3": "Monthly renders",
+        "copy4": "FY total",
+        "copy5": "k",
+        "copy6": "340k",
+        "copy7": "▲ 372% vs Nov"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "index": 108,
+  "slug": "shotcraft-segmented-thumb-hero-segmented-thumb-hero-3acb68",
+  "id": "shotcraft:segmented-thumb-hero:segmented-thumb-hero",
+  "title_zh": "分段控件特写",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "分段控件 thumb 位移当主角特写——超大胶囊 segmented control 弹簧浮入，描边箭头光标画外滑入按下，白 thumb 8f ease-out 滑到另一段，到位瞬间新图标 spring 弹出、旧图标收起",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 3.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "f6eb58c51d1f8e462407612765329d27f2e1d0dec82913df77953846ff4aed85",
+  "vmgRelPath": "02-产品界面与演示/分段控件特写--3acb68f6/工程.vmg",
+  "paramCount": 2,
+  "paramKeys": [
+    "copy1",
+    "copy2"
+  ],
+  "editScope": "文案 1 · Prompt；文案 2 · Film",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\108_02_shotcraft-segmented-thumb-hero-segmented-thumb-hero-3acb68.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-segmented-thumb-hero-segmented-thumb-hero-3acb68\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-segmented-thumb-hero-segmented-thumb-hero-3acb68\\hyperframes"
+}

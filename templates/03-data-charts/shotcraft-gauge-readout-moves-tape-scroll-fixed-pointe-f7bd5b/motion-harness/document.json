@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "sc-gauge-readout-moves--tape-scroll-fixed-pointer",
+  "revision": 0,
+  "rootInstanceId": "8b5a6740-b554-4926-a389-ca0b271b546d",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "8b5a6740-b554-4926-a389-ca0b271b546d": {
+      "componentId": "sc-gauge-readout-moves--tape-scroll-fixed-pointer",
+      "values": {
+        "copy1": "Old limit",
+        "copy2": "New limit",
+        "copy3": "k",
+        "copy4": "· frames / hour",
+        "copy5": "Throughput",
+        "copy6": "tripled.",
+        "copy7": "140k → 420k"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

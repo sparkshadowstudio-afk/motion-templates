@@ -1,0 +1,33 @@
+{
+  "index": 142,
+  "slug": "shotcraft-wall-reveal-moves-bento-light-up-8688c1",
+  "id": "shotcraft:wall-reveal-moves:bento-light-up",
+  "title_zh": "整墙揭示 · bento-light-up 逐格点亮",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "暗场 3×2 bento 墙压暗待命，琥珀流光逐格描边一圈、内容随即提亮上浮，全亮后镜头缓推收住",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "41093f1531d635b9c9b2f504fbf861a2abdcb4e6a9744db1bbe8fdf96136383c",
+  "vmgRelPath": "02-产品界面与演示/整墙揭示 · bento-light-up 逐格点亮--8688c1e6/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "accent"
+  ],
+  "editScope": "主画面配色",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。 配色参数只控制源码中选定的一处色值，其他同色图形不联动；原稿文字仍在可编辑源码内。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\142_02_shotcraft-wall-reveal-moves-bento-light-up-8688c1.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-wall-reveal-moves-bento-light-up-8688c1\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-wall-reveal-moves-bento-light-up-8688c1\\hyperframes"
+}

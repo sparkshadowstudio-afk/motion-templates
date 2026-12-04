@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "compositionId": "sc-pill-slot-cycle--pill-slot-cycle",
+  "revision": 0,
+  "rootInstanceId": "78073400-2eaf-410a-a10f-07a26beaff38",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6.666666666666667
+  },
+  "instances": {
+    "78073400-2eaf-410a-a10f-07a26beaff38": {
+      "componentId": "sc-pill-slot-cycle--pill-slot-cycle",
+      "values": {
+        "copy1": "Storyboard it",
+        "copy2": "Capture the page",
+        "copy3": "Move the camera",
+        "copy4": "Cut on the beat",
+        "copy5": "Design the sound",
+        "copy6": "Render the film",
+        "copy7": "do it all.",
+        "copy8": "do it all."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

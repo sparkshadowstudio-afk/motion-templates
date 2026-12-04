@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-timeline-travel--timeline-travel",
+  "revision": 0,
+  "rootInstanceId": "8e5bb964-1418-47da-bc52-2a886b0a3ec9",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.333333333333333
+  },
+  "instances": {
+    "8e5bb964-1418-47da-bc52-2a886b0a3ec9": {
+      "componentId": "sc-timeline-travel--timeline-travel",
+      "values": {
+        "copy1": "v1.0",
+        "copy2": "Public launch",
+        "copy3": "Shot recipe cards, a template and a gallery.",
+        "copy4": "v2.0",
+        "copy5": "Camera & sound",
+        "copy6": "2.5D camera moves with beat-synced SFX.",
+        "copy7": "v3.0",
+        "copy8": "Motion workbench",
+        "copy9": "Every shot, tuned in one place.",
+        "copy10": "Today"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

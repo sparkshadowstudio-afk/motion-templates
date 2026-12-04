@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "hf-reddit-post",
+  "revision": 0,
+  "rootInstanceId": "31d4e807-10ac-41bc-b9e8-510e5fba3845",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "31d4e807-10ac-41bc-b9e8-510e5fba3845": {
+      "componentId": "hf-reddit-post",
+      "values": {
+        "copy1": "r/",
+        "copy2": "r/hyperframes",
+        "copy3": "u/placeholder_user · 3h",
+        "copy4": "Prompt to change this title to whatever you want",
+        "copy5": "Prompt to change this body text, the subreddit, username, and vote count to match your\n          content.",
+        "copy6": "4.2k",
+        "copy7": "Share"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

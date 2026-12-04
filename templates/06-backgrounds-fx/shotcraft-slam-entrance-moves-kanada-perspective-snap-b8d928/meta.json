@@ -1,0 +1,42 @@
+{
+  "index": 110,
+  "slug": "shotcraft-slam-entrance-moves-kanada-perspective-snap-b8d928",
+  "id": "shotcraft:slam-entrance-moves:kanada-perspective-snap",
+  "title_zh": "砸入式登场 · kanada-perspective-snap",
+  "category_zh": "06-背景与特效",
+  "category_slug": "06-backgrounds-fx",
+  "description": "perspective 300→1500px + rotate3d 58°→0 + scale 1.7→1 甩入 18f，末 4f 过冲 +5° 弹平，长斜影收正",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "0be337d92044290fd698078ceb939f200dfe5468c4312cec95a89d0a5516cbf6",
+  "vmgRelPath": "06-背景与特效/砸入式登场 · kanada-perspective-snap--b8d928c9/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · FRAME MOTION；文案 2 · CRAFT THE SHOT；文案 3 · FRAME MOTION；文案 4 · PREMIERE；文案 5 · Launch；文案 6 · Film；文案 7 · Your product, in motion.；文案 8 · 60 SEC · 16:9 · 1080P；文案 9 · Watch now；文案 10 · Premieres Friday",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\110_06_shotcraft-slam-entrance-moves-kanada-perspective-snap-b8d928.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-slam-entrance-moves-kanada-perspective-snap-b8d928\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-slam-entrance-moves-kanada-perspective-snap-b8d928\\hyperframes"
+}

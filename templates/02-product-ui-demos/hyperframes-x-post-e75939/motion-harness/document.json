@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "hf-x-post",
+  "revision": 0,
+  "rootInstanceId": "faad34e0-9325-400a-a7de-3099b7a62a95",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "faad34e0-9325-400a-a7de-3099b7a62a95": {
+      "componentId": "hf-x-post",
+      "values": {
+        "copy1": "Hyperframes",
+        "copy2": "@hyperframes",
+        "copy3": "#YourHashtag",
+        "copy4": "1:10 PM · Apr 7, 2026",
+        "copy5": "2.3K",
+        "copy6": "10.9K",
+        "copy7": "150K"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

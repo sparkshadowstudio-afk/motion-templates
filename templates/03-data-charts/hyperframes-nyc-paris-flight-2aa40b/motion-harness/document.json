@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "hf-nyc-paris-flight",
+  "revision": 0,
+  "rootInstanceId": "01d30589-c402-4937-a914-2fb096b72012",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6
+  },
+  "instances": {
+    "01d30589-c402-4937-a914-2fb096b72012": {
+      "componentId": "hf-nyc-paris-flight",
+      "values": {
+        "copy1": "JFK / NYC",
+        "copy2": "CDG / FR",
+        "copy3": "ARRIVED",
+        "copy4": "Six-second transatlantic hop",
+        "copy5": "TO",
+        "copy6": "5,837 km compressed",
+        "copy7": "© OpenStreetMap contributors © CARTO"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-scanline-annotate-focus--scanline-annotate-focus",
+  "title": "扫描取景标注",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Recipes",
+    "copy2": "文案 2 · Gallery",
+    "copy3": "文案 3 · Docs",
+    "copy4": "文案 4 · GitHub",
+    "copy5": "文案 5 · Your product,",
+    "copy6": "文案 6 · in",
+    "copy7": "文案 7 · motion.",
+    "copy8": "文案 8 · Cinematic product videos, ",
+    "copy9": "文案 9 · Render a launch film",
+    "copy10": "文案 10 · ▶ Tide Vase launch film"
+  },
+  "values": {
+    "copy1": "Recipes",
+    "copy2": "Gallery",
+    "copy3": "Docs",
+    "copy4": "GitHub",
+    "copy5": "Your product,",
+    "copy6": "in",
+    "copy7": "motion.",
+    "copy8": "Cinematic product videos, crafted by your agent. From screenshot to showreel.",
+    "copy9": "Render a launch film",
+    "copy10": "▶ Tide Vase launch film"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "index": 49,
+  "slug": "shotcraft-chart-live-moves-unit-dot-swarm-regroup-eb83b6",
+  "id": "shotcraft:chart-live-moves:unit-dot-swarm-regroup",
+  "title_zh": "活体图表 · unit-dot-swarm-regroup",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "description": "三幕 spring 错峰迁徙（stiffness 150、错峰 8f），终幕点阵拼数字",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 6.4,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "884d4266bcccc7d1363ed8f67c623b1629b12c094d942904092d6a2c458abdcc",
+  "vmgRelPath": "03-数据与图表/活体图表 · unit-dot-swarm-regroup--eb83b698/工程.vmg",
+  "paramCount": 6,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6"
+  ],
+  "editScope": "文案 1 · · Renders · Q3 2026；文案 2 · Every dot is 40 renders；文案 3 · Split by format；文案 4 · Stacked by format；文案 5 · Total renders；文案 6 · Each dot ≈ 40 renders",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\049_03_shotcraft-chart-live-moves-unit-dot-swarm-regroup-eb83b6.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\shotcraft-chart-live-moves-unit-dot-swarm-regroup-eb83b6\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\shotcraft-chart-live-moves-unit-dot-swarm-regroup-eb83b6\\hyperframes"
+}

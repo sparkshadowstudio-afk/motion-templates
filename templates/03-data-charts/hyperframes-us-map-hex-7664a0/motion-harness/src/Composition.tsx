@@ -1,0 +1,13 @@
+import React from 'react';
+import {defineComposition,defineComponent,field,ControlPanel,ControlGroup,defineFont,useFont} from '@motionharness/sdk';
+import chinese from '../assets/NotoSansSC.ttf';
+import {Scene} from './Scene';
+import f0 from '../assets/f0.woff2';
+import f1 from '../assets/f1.woff2';
+import f2 from '../assets/f2.woff2';
+import f3 from '../assets/f3.woff2';
+import f4 from '../assets/f4.woff2';
+const font0=defineFont({family:"Inter",faces:[{asset:f0,weight:300,style:"normal"},{asset:f1,weight:400,style:"normal"},{asset:f2,weight:500,style:"normal"},{asset:f3,weight:600,style:"normal"},{asset:f4,weight:700,style:"normal"}]});
+const KEYS=["copy1", "copy2", "copy3", "copy4", "copy5"] as const;
+const component=defineComponent({id:"hf-us-map-hex",parameters:{copy1:field.text({"label": "文案 1 · Median Household Income b", "default": "Median Household Income by State"}),copy2:field.text({"label": "文案 2 · American Community Survey", "default": "American Community Survey, 2024"}),copy3:field.text({"label": "文案 3 · $52k", "default": "$52k"}),copy4:field.text({"label": "文案 4 · $107k", "default": "$107k"}),copy5:field.text({"label": "文案 5 · Source: U.S. Census Burea", "default": "Source: U.S. Census Bureau, American Community Survey 2024"})},controls:{main:{label:'模板快捷参数',placement:'standard',parameters:KEYS,component({instanceId,renderField}){return <ControlPanel><ControlGroup label="画面内容（主要拍点固定）" defaultOpen>{KEYS.map(name=><div key={name}>{renderField({$instance:instanceId},name)}</div>)}</ControlGroup></ControlPanel>}}},component(p){const cjk=useFont(chinese);const fonts={"Inter":useFont(font0)};return <Scene values={{...p,cjk,fonts}}/>;}});
+export default defineComposition({id:"hf-us-map-hex",component,fonts:[font0],width:1920,height:1080,fps:30,duration:10.0});

@@ -1,0 +1,20 @@
+{
+  "compositionId": "hf-yt-lower-third",
+  "title": "YouTube订阅提示条",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "copy1": "文案 1 · HeyGen",
+    "copy2": "文案 2 · 82.2K subscribers",
+    "copy3": "文案 3 · Subscribe"
+  },
+  "values": {
+    "copy1": "HeyGen",
+    "copy2": "82.2K subscribers",
+    "copy3": "Subscribe"
+  }
+}

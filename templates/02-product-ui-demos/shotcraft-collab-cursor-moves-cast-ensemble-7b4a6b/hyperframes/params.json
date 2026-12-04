@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-collab-cursor-moves--cast-ensemble",
+  "title": "协作光标演出",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.2,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Open on a crash zoom",
+    "copy2": "文案 2 · Logo sting outro",
+    "copy3": "文案 3 · Beat map at 120 BPM",
+    "copy4": "文案 4 · Real page captures",
+    "copy5": "文案 5 · Renders: 214",
+    "copy6": "文案 6 · SFX pass",
+    "copy7": "文案 7 · Project brief",
+    "copy8": "文案 8 · Due Thu, Oct 16",
+    "copy9": "文案 9 · 3 owners · 12 shots",
+    "copy10": "文案 10 · Launch Film Kickoff"
+  },
+  "values": {
+    "copy1": "Open on a crash zoom",
+    "copy2": "Logo sting outro",
+    "copy3": "Beat map at 120 BPM",
+    "copy4": "Real page captures",
+    "copy5": "Renders: 214",
+    "copy6": "SFX pass",
+    "copy7": "Project brief",
+    "copy8": "Due Thu, Oct 16",
+    "copy9": "3 owners · 12 shots",
+    "copy10": "Launch Film Kickoff"
+  }
+}

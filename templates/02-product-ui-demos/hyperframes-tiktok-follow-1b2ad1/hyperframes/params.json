@@ -1,0 +1,24 @@
+{
+  "compositionId": "hf-tiktok-follow",
+  "title": "TikTok关注卡",
+  "category": "02-产品界面与演示",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30.0,
+  "duration": 4.5,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "copy1": "文案 1 · HeyGen",
+    "copy2": "文案 2 · @heygen.com",
+    "copy3": "文案 3 · 1,999 followers",
+    "copy4": "文案 4 · Follow",
+    "copy5": "文案 5 · Following"
+  },
+  "values": {
+    "copy1": "HeyGen",
+    "copy2": "@heygen.com",
+    "copy3": "1,999 followers",
+    "copy4": "Follow",
+    "copy5": "Following"
+  }
+}

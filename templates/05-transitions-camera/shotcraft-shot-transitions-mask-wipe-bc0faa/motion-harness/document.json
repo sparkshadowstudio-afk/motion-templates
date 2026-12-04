@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-shot-transitions--mask-wipe",
+  "revision": 0,
+  "rootInstanceId": "c85e395e-4925-4cda-a064-383b323bd73b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "c85e395e-4925-4cda-a064-383b323bd73b": {
+      "componentId": "sc-shot-transitions--mask-wipe",
+      "values": {
+        "copy1": "PROJECT · ANALYTICS",
+        "copy2": "Premiere Forecast",
+        "copy3": "Views",
+        "copy4": "Next 90 days",
+        "copy5": "TODAY",
+        "copy6": "MAY",
+        "copy7": "JUN",
+        "copy8": "JUL",
+        "copy9": "AUG",
+        "copy10": "SEP"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

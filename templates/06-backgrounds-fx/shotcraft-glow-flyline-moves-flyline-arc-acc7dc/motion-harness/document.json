@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-glow-flyline-moves--flyline-arc",
+  "revision": 0,
+  "rootInstanceId": "16eac81f-4ea9-498d-910c-3a187fb8b8ac",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.666666666666667
+  },
+  "instances": {
+    "16eac81f-4ea9-498d-910c-3a187fb8b8ac": {
+      "componentId": "sc-glow-flyline-moves--flyline-arc",
+      "values": {
+        "accent": "#f6f6ff"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

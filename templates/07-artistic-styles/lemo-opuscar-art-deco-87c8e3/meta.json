@@ -1,0 +1,38 @@
+{
+  "index": 4,
+  "slug": "lemo-opuscar-art-deco-87c8e3",
+  "id": "lemo-opuscar:art-deco",
+  "title_zh": "装饰艺术片头（原片0–5秒）",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "description": "1930 年的大饭店，门童赶在午夜前把一封信送上顶楼。",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24.0,
+  "duration": 5.0,
+  "lineage": "custom-pro-tsx",
+  "license": "OFL-1.1(fonts-only/code-review)",
+  "commercialPolicy": "review_required",
+  "licenseFiles": [
+    "OFL-josefinsans.txt",
+    "OFL-limelight.txt",
+    "OFL-poiretone.txt"
+  ],
+  "dedupedFont": false,
+  "mhFilesCount": 21,
+  "vmgSha256": "688155f04d76c5d64839c4cc0c6fa66ae7b81b8486e7996f648792f14aadec69",
+  "vmgRelPath": "07-艺术风格/装饰艺术片头（原片0–5秒）--87c8e371/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "title",
+    "subtitle",
+    "year",
+    "event",
+    "unfold"
+  ],
+  "editScope": "主标题、副标题、徽章年份、活动名与标题展开时长；仅原片 0–5 秒片头。",
+  "boundary": "# 装饰艺术片头 · MotionHarness Pro  原稿为 Lemo 动画库 Art Deco 示例 `MIDNIGHT AT THE STARLIGHT HOTEL`。工程取故事开场的 0–5 秒金色拱门和标题镜头，1920×1080、24 fps、无声。长片的街景转场、剧情和配乐在此模板范围之外。  从“片头文字和时长”修改主标题、副标题、徽章年份、活动名和标题展开时长。内置字形按原英文字体设计。金色放射线、拱门、年份徽章与活动名保留原出场拍点。  字体来自固定 Google Fonts 修订 `24ddc1f324cac5d9f5aedca126d298f56e3f1640`，许可见 `licenses/`。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\004_07_lemo-opuscar-art-deco-87c8e3.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\07-artistic-styles\\lemo-opuscar-art-deco-87c8e3\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\07-artistic-styles\\lemo-opuscar-art-deco-87c8e3\\hyperframes"
+}

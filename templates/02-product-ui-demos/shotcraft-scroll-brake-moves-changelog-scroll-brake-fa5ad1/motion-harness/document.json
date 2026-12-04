@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-scroll-brake-moves--changelog-scroll-brake",
+  "revision": 0,
+  "rootInstanceId": "3521e548-e161-49ff-aba9-1a2a444a092a",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "3521e548-e161-49ff-aba9-1a2a444a092a": {
+      "componentId": "sc-scroll-brake-moves--changelog-scroll-brake",
+      "values": {
+        "copy1": "Crash zoom shot card",
+        "copy2": "Faster Remotion renders",
+        "copy3": "Fix: audio drift on long renders",
+        "copy4": "Beat grid from any BGM",
+        "copy5": "Dolly zoom shot card",
+        "copy6": "Real page captures",
+        "copy7": "Fix: caption timing at 60 fps",
+        "copy8": "Gallery style filters",
+        "copy9": "Whip pans",
+        "copy10": "Ink Press template"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

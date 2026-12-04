@@ -1,0 +1,24 @@
+{
+  "compositionId": "shotcraft-assemble",
+  "title": "骨架装配落字",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.6,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "标题第一行",
+    "secondLine": "标题第二行",
+    "accent": "金色强调词",
+    "detail": "一句说明",
+    "cta": "主按钮"
+  },
+  "values": {
+    "title": "Frame motion.",
+    "secondLine": "Craft the ",
+    "accent": "shot.",
+    "detail": "Cinematic product videos, crafted by your agent.",
+    "cta": "Make a promo"
+  }
+}

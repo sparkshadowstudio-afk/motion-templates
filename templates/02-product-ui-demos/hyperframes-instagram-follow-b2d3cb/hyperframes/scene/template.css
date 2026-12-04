@@ -1,0 +1,132 @@
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+      }
+      .template-scene {
+        background: transparent;
+        overflow: hidden;
+      }
+      .template-scene {
+        width: 1080px;
+        height: 1920px;
+        font-family: "DM Sans", var(--cjk-font), sans-serif;
+      }
+
+      [data-composition-id="instagram-follow"] .lower-third {
+        position: absolute;
+        bottom: 160px;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        background: #1a1a1a;
+        border-radius: 75px;
+        padding: 25px 40px 25px 25px;
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+      }
+
+      [data-composition-id="instagram-follow"] .avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        border: 3px solid #333;
+      }
+
+      [data-composition-id="instagram-follow"] .profile-info {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-right: 20px;
+      }
+
+      [data-composition-id="instagram-follow"] .name-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      [data-composition-id="instagram-follow"] .display-name {
+        font-size: 42px;
+        font-weight: 700;
+        color: #ffffff;
+        line-height: 1.3;
+        letter-spacing: -0.01em;
+      }
+
+      [data-composition-id="instagram-follow"] .verified-badge {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+      }
+
+      [data-composition-id="instagram-follow"] .verified-badge svg {
+        width: 34px;
+        height: 34px;
+        display: block;
+      }
+
+      [data-composition-id="instagram-follow"] .handle {
+        font-size: 28px;
+        font-weight: 400;
+        color: #a0a0a0;
+        line-height: 1.3;
+      }
+
+      [data-composition-id="instagram-follow"] .follower-count {
+        font-size: 25px;
+        font-weight: 400;
+        color: #737373;
+        line-height: 1.3;
+      }
+
+      [data-composition-id="instagram-follow"] .follow-btn {
+        position: relative;
+        width: 250px;
+        height: 80px;
+        border-radius: 40px;
+        background: #0095f6;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      [data-composition-id="instagram-follow"] .btn-text {
+        position: absolute;
+        font-family: "DM Sans", var(--cjk-font), sans-serif;
+        font-size: 30px;
+        font-weight: 700;
+        color: #ffffff;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      [data-composition-id="instagram-follow"] .btn-text-follow {
+        opacity: 1;
+      }
+
+      [data-composition-id="instagram-follow"] .btn-text-following {
+        opacity: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      [data-composition-id="instagram-follow"] .chevron-icon {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+      }
+
+      [data-composition-id="instagram-follow"] .chevron-icon svg {
+        width: 18px;
+        height: 18px;
+        display: block;
+      }
+    
+.template-scene{background:#18182b;}

@@ -1,0 +1,42 @@
+{
+  "index": 113,
+  "slug": "shotcraft-space-camera-moves-exploded-view-0f1c0d",
+  "id": "shotcraft:space-camera-moves:exploded-view",
+  "title_zh": "空间运镜 · exploded-view",
+  "category_zh": "05-转场与镜头",
+  "category_slug": "05-transitions-camera",
+  "description": "整页 3D 倾斜后构件沿 Z 轴错峰炸开悬停，一拍后逆序合体震屏收口",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "160caf59d4a2ad2f39dca935579656fa50f55fcf0392d786a075f840811f682a",
+  "vmgRelPath": "05-转场与镜头/空间运镜 · exploded-view--0f1c0de9/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Add a shot or search recip；文案 2 · ⌘K；文案 3 · Render volume；文案 4 · Last 14 days；文案 5 · Assistant；文案 6 · Hero shot lands 6f late. S；文案 7 · “Moved the crash zoom to f；文案 8 · Approve；文案 9 · Edit；文案 10 · Built in layers.",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\113_05_shotcraft-space-camera-moves-exploded-view-0f1c0d.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-space-camera-moves-exploded-view-0f1c0d\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\05-transitions-camera\\shotcraft-space-camera-moves-exploded-view-0f1c0d\\hyperframes"
+}

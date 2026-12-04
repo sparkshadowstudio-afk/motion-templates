@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-dataviz-landscape-open--dataviz-landscape-open",
+  "revision": 0,
+  "rootInstanceId": "c4ff1878-9d60-4713-b0e4-2213a8954c70",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6
+  },
+  "instances": {
+    "c4ff1878-9d60-4713-b0e4-2213a8954c70": {
+      "componentId": "sc-dataviz-landscape-open--dataviz-landscape-open",
+      "values": {
+        "copy1": "· shot recipes",
+        "copy2": "Every shot,",
+        "copy3": "one film."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

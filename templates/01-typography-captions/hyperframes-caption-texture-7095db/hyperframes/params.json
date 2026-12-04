@@ -1,0 +1,22 @@
+{
+  "compositionId": "caption-texture-pro",
+  "title": "流动材质字幕",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 8.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "line1": "第1组文字（空格分词；原组拍点固定）",
+    "line2": "第2组文字（空格分词；原组拍点固定）",
+    "line3": "第3组文字（空格分词；原组拍点固定）",
+    "line4": "第4组文字（空格分词；原组拍点固定）"
+  },
+  "values": {
+    "line1": "Every great video starts with a single frame.",
+    "line2": "HyperFrames lets you write HTML and render professional video.",
+    "line3": "No timeline. No drag and drop.",
+    "line4": "Just code that becomes cinema."
+  }
+}

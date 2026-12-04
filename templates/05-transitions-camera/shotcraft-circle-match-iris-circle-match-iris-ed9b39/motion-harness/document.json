@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "compositionId": "sc-circle-match-iris--circle-match-iris",
+  "revision": 0,
+  "rootInstanceId": "2107261e-2f1b-4c8f-87f9-88d3b330e73e",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "2107261e-2f1b-4c8f-87f9-88d3b330e73e": {
+      "componentId": "sc-circle-match-iris--circle-match-iris",
+      "values": {
+        "copy1": "· Berlin Studio",
+        "copy2": "Week 41",
+        "copy3": "Shots rendered",
+        "copy4": "MK",
+        "copy5": "of 54-shot goal",
+        "copy6": "Your week · Mara K.",
+        "copy7": "Almost there.",
+        "copy8": "7 shots left — one more render.",
+        "copy9": "6 shots to pass Aiko for"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

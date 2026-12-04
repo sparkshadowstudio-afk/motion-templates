@@ -1,0 +1,38 @@
+{
+  "compositionId": "code-snippet-apple-terminal-solid-colors-pro",
+  "title": "终端打字·深紫纯色",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 12.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "窗口标题",
+    "command": "演示命令（仅显示文字）",
+    "prompt": "命令提示符",
+    "typeDuration": "打字时长（秒；输出拍点固定）",
+    "output1": "输出第1行",
+    "output2": "输出第2行",
+    "output3": "输出第3行",
+    "output4": "输出第4行",
+    "output5": "输出第5行",
+    "output6": "输出第6行",
+    "output7": "输出第7行",
+    "output8": "输出第8行"
+  },
+  "values": {
+    "title": "bash — 80×24",
+    "command": "npx hyperframes init my-video",
+    "prompt": "user@Mac ~ % ",
+    "typeDuration": 1.5,
+    "output1": "Last login: Mon Jun 2 09:14:22 on ttys011",
+    "output2": "Initializing HyperFrames project...",
+    "output3": " Creating project structure",
+    "output4": " Copying template files",
+    "output5": " Installing dependencies",
+    "output6": " added 142 packages in 3.4s",
+    "output7": " ✓ Project ready at ./my-video",
+    "output8": " Run: cd my-video && npx hyperframes preview"
+  }
+}

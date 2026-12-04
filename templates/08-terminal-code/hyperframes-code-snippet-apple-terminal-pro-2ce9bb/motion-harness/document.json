@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-pro-pro",
+  "revision": 1,
+  "rootInstanceId": "9d4ec482-ef64-4b56-b49a-97dcd7249e28",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "9d4ec482-ef64-4b56-b49a-97dcd7249e28": {
+      "componentId": "code-snippet-apple-terminal-pro",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "npm run build",
+        "prompt": "user@Mac myapp % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys008",
+        "output2": "Building production bundle...",
+        "output3": " vite v5.3.1 building for production...",
+        "output4": " ✓ 142 modules transformed.",
+        "output5": " dist/index.html 0.48 kB",
+        "output6": " dist/assets/index-Cv3rN.js 284.12 kB",
+        "output7": " dist/assets/index-Du4mP.css 42.08 kB",
+        "output8": " ✓ built in 2.31s"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

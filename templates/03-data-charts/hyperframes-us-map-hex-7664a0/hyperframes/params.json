@@ -1,0 +1,24 @@
+{
+  "compositionId": "hf-us-map-hex",
+  "title": "美国六边形数据地图",
+  "category": "03-数据与图表",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 10.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "copy1": "文案 1 · Median Household Income b",
+    "copy2": "文案 2 · American Community Survey",
+    "copy3": "文案 3 · $52k",
+    "copy4": "文案 4 · $107k",
+    "copy5": "文案 5 · Source: U.S. Census Burea"
+  },
+  "values": {
+    "copy1": "Median Household Income by State",
+    "copy2": "American Community Survey, 2024",
+    "copy3": "$52k",
+    "copy4": "$107k",
+    "copy5": "Source: U.S. Census Bureau, American Community Survey 2024"
+  }
+}

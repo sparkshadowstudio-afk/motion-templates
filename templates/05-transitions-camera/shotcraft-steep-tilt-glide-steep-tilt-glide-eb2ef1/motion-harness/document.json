@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "compositionId": "sc-steep-tilt-glide--steep-tilt-glide",
+  "revision": 0,
+  "rootInstanceId": "b01a4826-ef98-46b9-9044-279b3de7b339",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4
+  },
+  "instances": {
+    "b01a4826-ef98-46b9-9044-279b3de7b339": {
+      "componentId": "sc-steep-tilt-glide--steep-tilt-glide",
+      "values": {
+        "copy1": "Shot recipes",
+        "copy2": "Home",
+        "copy3": "Inbox",
+        "copy4": "W",
+        "copy5": "Launch film shots",
+        "copy6": "List",
+        "copy7": "Board",
+        "copy8": "IN PROGRESS",
+        "copy9": "SHOT NAME"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

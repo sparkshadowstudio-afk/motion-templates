@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "compositionId": "hf-notification-cascade",
+  "revision": 0,
+  "rootInstanceId": "8b52a13d-2ef0-4cdf-b528-b77bcd73f59d",
+  "settings": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 14
+  },
+  "instances": {
+    "8b52a13d-2ef0-4cdf-b528-b77bcd73f59d": {
+      "componentId": "hf-notification-cascade",
+      "values": {
+        "copy1": "Show less",
+        "copy2": "New render",
+        "copy3": "Launch video is ready.",
+        "copy4": "NOW",
+        "copy5": "HyperFrames",
+        "copy6": "New render",
+        "copy7": "All checks passed.",
+        "copy8": "NOW",
+        "copy9": "HyperFrames",
+        "copy10": "New render",
+        "copy11": "4K render done in 92s.",
+        "copy12": "NOW",
+        "copy13": "HyperFrames",
+        "copy14": "New render",
+        "copy15": "Published to the catalog.",
+        "copy16": "NOW"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

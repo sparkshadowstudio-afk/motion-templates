@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "sc-voice-waveform-live--voice-waveform-live",
+  "revision": 0,
+  "rootInstanceId": "4798ec2f-51e5-4062-b85e-fef90f13d2de",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.733333333333333
+  },
+  "instances": {
+    "4798ec2f-51e5-4062-b85e-fef90f13d2de": {
+      "componentId": "sc-voice-waveform-live--voice-waveform-live",
+      "values": {
+        "copy1": "Describe your next shot…",
+        "copy2": "&nbsp; Sent to",
+        "copy3": "is listening"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

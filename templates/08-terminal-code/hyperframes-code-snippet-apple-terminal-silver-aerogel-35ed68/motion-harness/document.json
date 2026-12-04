@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-silver-aerogel-pro",
+  "revision": 0,
+  "rootInstanceId": "86b969d2-364f-457d-9579-ef8f6542ce52",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "86b969d2-364f-457d-9579-ef8f6542ce52": {
+      "componentId": "code-snippet-apple-terminal-silver-aerogel",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "df -h && vm_stat",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys010",
+        "output2": "Checking system resources...",
+        "output3": "Filesystem Size Used Avail Use%",
+        "output4": "/dev/disk3s1s1 460G 142G 302G 32%",
+        "output5": "/dev/disk3s6 460G 5.0G 302G 2%",
+        "output6": "/dev/disk3s2 460G 11G 302G 4%",
+        "output7": "Memory: 14.2 GB / 16.0 GB used (89%)",
+        "output8": "CPU: 8-core, 12% load average"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

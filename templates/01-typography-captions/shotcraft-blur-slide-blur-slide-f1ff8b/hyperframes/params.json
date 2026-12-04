@@ -1,0 +1,24 @@
+{
+  "compositionId": "sc-blur-slide--blur-slide",
+  "title": "逐词模糊入场",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · feel",
+    "copy2": "文案 2 · cinematic.",
+    "copy3": "文案 3 · N° 07 — OCTOBER 2026",
+    "copy4": "文案 4 · PAGE 07",
+    "copy5": "文案 5 · RELEASE NOTES"
+  },
+  "values": {
+    "copy1": "feel",
+    "copy2": "cinematic.",
+    "copy3": "N° 07 — OCTOBER 2026",
+    "copy4": "PAGE 07",
+    "copy5": "RELEASE NOTES"
+  }
+}

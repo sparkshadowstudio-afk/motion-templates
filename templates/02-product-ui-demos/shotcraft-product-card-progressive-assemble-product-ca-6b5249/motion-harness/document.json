@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-product-card-progressive-assemble--product-card-progressive-assemble",
+  "revision": 0,
+  "rootInstanceId": "46fc68c8-c53c-4e96-85bd-6010702d78fa",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.733333333333333
+  },
+  "instances": {
+    "46fc68c8-c53c-4e96-85bd-6010702d78fa": {
+      "componentId": "sc-product-card-progressive-assemble--product-card-progressive-assemble",
+      "values": {
+        "copy1": "Shot recipes that ",
+        "copy2": "direct every move",
+        "copy3": "Built on ",
+        "copy4": "real page captures",
+        "copy5": " and 2.5D,",
+        "copy6": "cut to the beat, rendered in Remotion.",
+        "copy7": "VIDEO-SHOTCRAFT · AGENT SKILL",
+        "copy8": "Shotcraft",
+        "copy9": "Free",
+        "copy10": "OPEN SOURCE"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

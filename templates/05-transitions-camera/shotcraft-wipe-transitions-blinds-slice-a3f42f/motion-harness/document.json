@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-wipe-transitions--blinds-slice",
+  "revision": 0,
+  "rootInstanceId": "2315430e-ad30-4ab6-a4ba-bfccd89f77a2",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.4
+  },
+  "instances": {
+    "2315430e-ad30-4ab6-a4ba-bfccd89f77a2": {
+      "componentId": "sc-wipe-transitions--blinds-slice",
+      "values": {
+        "copy1": "Shot Recipe Journal",
+        "copy2": "Nº 07 — 2026",
+        "copy3": "Frame",
+        "copy4": "Craft"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

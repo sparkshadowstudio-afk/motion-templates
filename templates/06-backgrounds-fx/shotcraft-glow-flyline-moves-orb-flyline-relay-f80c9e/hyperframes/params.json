@@ -1,0 +1,20 @@
+{
+  "compositionId": "sc-glow-flyline-moves--orb-flyline-relay",
+  "title": "光斑与飞线 · orb-flyline-relay",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Brief",
+    "copy2": "文案 2 · Storyboard",
+    "copy3": "文案 3 · Ship"
+  },
+  "values": {
+    "copy1": "Brief",
+    "copy2": "Storyboard",
+    "copy3": "Ship"
+  }
+}

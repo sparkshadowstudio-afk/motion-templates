@@ -1,0 +1,28 @@
+{
+  "compositionId": "hf-reddit-post",
+  "title": "Reddit帖子卡",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "hyperframes-native-gsap",
+  "labels": {
+    "copy1": "文案 1 · r/",
+    "copy2": "文案 2 · r/hyperframes",
+    "copy3": "文案 3 · u/placeholder_user · 3h",
+    "copy4": "文案 4 · Prompt to change this tit",
+    "copy5": "文案 5 · Prompt to change this bod",
+    "copy6": "文案 6 · 4.2k",
+    "copy7": "文案 7 · Share"
+  },
+  "values": {
+    "copy1": "r/",
+    "copy2": "r/hyperframes",
+    "copy3": "u/placeholder_user · 3h",
+    "copy4": "Prompt to change this title to whatever you want",
+    "copy5": "Prompt to change this body text, the subreddit, username, and vote count to match your\n          content.",
+    "copy6": "4.2k",
+    "copy7": "Share"
+  }
+}

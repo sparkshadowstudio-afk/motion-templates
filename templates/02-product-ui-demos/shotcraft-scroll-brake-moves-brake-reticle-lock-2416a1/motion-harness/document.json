@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-scroll-brake-moves--brake-reticle-lock",
+  "revision": 0,
+  "rootInstanceId": "32dbe6f2-346b-4d3e-becb-a5b850cf503b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "32dbe6f2-346b-4d3e-becb-a5b850cf503b": {
+      "componentId": "sc-scroll-brake-moves--brake-reticle-lock",
+      "values": {
+        "copy1": "Crash zoom shot card",
+        "copy2": "Faster Remotion renders",
+        "copy3": "Audio drift on long renders",
+        "copy4": "Beat grid from any BGM",
+        "copy5": "Dolly zoom shot card",
+        "copy6": "Real page captures",
+        "copy7": "Caption timing at 60 fps",
+        "copy8": "Gallery style filters",
+        "copy9": "Whip pans",
+        "copy10": "Ink Press template"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

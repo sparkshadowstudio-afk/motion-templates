@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-canvas-materialize-moves--panel-to-canvas",
+  "revision": 0,
+  "rootInstanceId": "835bfb1d-cf0d-4ede-b4d8-d3cb8680728b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "835bfb1d-cf0d-4ede-b4d8-d3cb8680728b": {
+      "componentId": "sc-canvas-materialize-moves--panel-to-canvas",
+      "values": {
+        "copy1": "Crash zoom punch-in",
+        "copy2": "Text as mask opener",
+        "copy3": "Cursor flyover tour",
+        "copy4": "Chart axis rescale shock",
+        "copy5": "Grain dissolve outro",
+        "copy6": "· Storyboard",
+        "copy7": "Launch film",
+        "copy8": "shot",
+        "copy9": "pinned",
+        "copy10": "Shot recipes"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

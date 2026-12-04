@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "compositionId": "sc-segmented-thumb-hero--segmented-thumb-hero",
+  "revision": 0,
+  "rootInstanceId": "21de8b6c-14c9-4c8a-aba0-14b308698859",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3.6666666666666665
+  },
+  "instances": {
+    "21de8b6c-14c9-4c8a-aba0-14b308698859": {
+      "componentId": "sc-segmented-thumb-hero--segmented-thumb-hero",
+      "values": {
+        "copy1": "Prompt",
+        "copy2": "Film"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

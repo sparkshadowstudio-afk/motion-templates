@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-typewriter-moves--error-retype",
+  "revision": 0,
+  "rootInstanceId": "dbda4648-2d41-47b3-9105-766f130af0fa",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.333333333333333
+  },
+  "instances": {
+    "dbda4648-2d41-47b3-9105-766f130af0fa": {
+      "componentId": "sc-typewriter-moves--error-retype",
+      "values": {
+        "copy1": "Introducing"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

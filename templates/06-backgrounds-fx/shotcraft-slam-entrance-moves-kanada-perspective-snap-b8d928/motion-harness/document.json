@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-slam-entrance-moves--kanada-perspective-snap",
+  "revision": 0,
+  "rootInstanceId": "0c2cf3d8-98e3-4d8a-90f4-7eb676aa5cc2",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4
+  },
+  "instances": {
+    "0c2cf3d8-98e3-4d8a-90f4-7eb676aa5cc2": {
+      "componentId": "sc-slam-entrance-moves--kanada-perspective-snap",
+      "values": {
+        "copy1": "FRAME MOTION",
+        "copy2": "CRAFT THE SHOT",
+        "copy3": "FRAME MOTION",
+        "copy4": "PREMIERE",
+        "copy5": "Launch",
+        "copy6": "Film",
+        "copy7": "Your product, in motion.",
+        "copy8": "60 SEC · 16:9 · 1080P",
+        "copy9": "Watch now",
+        "copy10": "Premieres Friday"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

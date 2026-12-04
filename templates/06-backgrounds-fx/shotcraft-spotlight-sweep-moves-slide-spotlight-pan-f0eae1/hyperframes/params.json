@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-spotlight-sweep-moves--slide-spotlight-pan",
+  "title": "暗场聚光显影 · slide-spotlight-pan",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.4,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "accent": "主画面配色"
+  },
+  "values": {
+    "accent": "#3c3c3a"
+  }
+}

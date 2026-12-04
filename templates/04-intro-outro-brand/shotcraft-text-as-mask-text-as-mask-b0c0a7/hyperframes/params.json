@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-text-as-mask--text-as-mask",
+  "title": "文字蒙版",
+  "category": "04-片头片尾与品牌",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.5,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Render throughput",
+    "copy2": "文案 2 · Live",
+    "copy3": "文案 3 · Last 24 hours",
+    "copy4": "文案 4 · Frames rendered",
+    "copy5": "文案 5 · M",
+    "copy6": "文案 6 · Avg shot render",
+    "copy7": "文案 7 · s",
+    "copy8": "文案 8 · Render queue",
+    "copy9": "文案 9 · Frames / sec",
+    "copy10": "文案 10 · fps · 1s buckets"
+  },
+  "values": {
+    "copy1": "Render throughput",
+    "copy2": "Live",
+    "copy3": "Last 24 hours",
+    "copy4": "Frames rendered",
+    "copy5": "M",
+    "copy6": "Avg shot render",
+    "copy7": "s",
+    "copy8": "Render queue",
+    "copy9": "Frames / sec",
+    "copy10": "fps · 1s buckets"
+  }
+}

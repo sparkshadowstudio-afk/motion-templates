@@ -1,0 +1,33 @@
+{
+  "index": 135,
+  "slug": "shotcraft-typewriter-moves-error-retype-c064b6",
+  "id": "shotcraft:typewriter-moves:error-retype",
+  "title_zh": "打字机动效",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "打字机 error-retype——误删重打的\"改口\"三幕剧：打出平庸词 → 犹豫 → 退格删掉 → 更快打出卖点词",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.333,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "debab5c201b1001cd279305e09ee9bf05539948dffa55ec9bd1ecceb08f7a23d",
+  "vmgRelPath": "01-文字与字幕/打字机动效--c064b6a5/工程.vmg",
+  "paramCount": 1,
+  "paramKeys": [
+    "copy1"
+  ],
+  "editScope": "文案 1 · Introducing",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\135_01_shotcraft-typewriter-moves-error-retype-c064b6.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-typewriter-moves-error-retype-c064b6\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-typewriter-moves-error-retype-c064b6\\hyperframes"
+}

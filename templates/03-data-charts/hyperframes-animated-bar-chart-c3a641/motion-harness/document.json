@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "compositionId": "bar-chart-pro",
+  "revision": 0,
+  "rootInstanceId": "f288885b-48a2-439f-9ae6-d85a5ab38485",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "f288885b-48a2-439f-9ae6-d85a5ab38485": {
+      "componentId": "bar-chart",
+      "values": {
+        "title": "Animated Bar Chart",
+        "subtitle": "A compact data card with deterministic bar growth and value callouts.",
+        "badge": "+42%",
+        "value1": 42,
+        "value2": 72,
+        "value3": 56,
+        "value4": 88,
+        "value5": 64,
+        "value6": 95,
+        "value7": 78,
+        "growDuration": 1.2
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "compositionId": "code-snippet-apple-terminal-red-sands-pro",
+  "title": "终端打字·红沙配色",
+  "category": "08-终端与代码",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 12.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {
+    "title": "窗口标题",
+    "command": "演示命令（仅显示文字）",
+    "prompt": "命令提示符",
+    "typeDuration": "打字时长（秒；输出拍点固定）",
+    "output1": "输出第1行",
+    "output2": "输出第2行",
+    "output3": "输出第3行",
+    "output4": "输出第4行",
+    "output5": "输出第5行",
+    "output6": "输出第6行",
+    "output7": "输出第7行",
+    "output8": "输出第8行",
+    "output9": "输出第9行",
+    "output10": "输出第10行"
+  },
+  "values": {
+    "title": "bash — 80×24",
+    "command": "curl -s api.example.com/status | jq",
+    "prompt": "user@Mac ~ % ",
+    "typeDuration": 1.5,
+    "output1": "Last login: Mon Jun 2 09:14:22 on ttys009",
+    "output2": "Fetching https://api.example.com/status",
+    "output3": " HTTP/2 200",
+    "output4": " content-type: application/json",
+    "output5": " x-request-id: a3f9c21e-04b2-4d78",
+    "output6": "{",
+    "output7": " \"status\": \"healthy\",",
+    "output8": " \"version\": \"2.4.1\",",
+    "output9": " \"uptime\": \"14d 6h 32m\"",
+    "output10": "}"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "compositionId": "sc-paper-title-card--paper-title-card",
+  "title": "纸张标题卡",
+  "category": "01-文字与字幕",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 1.8333333333333333,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Direct",
+    "copy2": "文案 2 · the",
+    "copy3": "文案 3 · film.",
+    "copy4": "文案 4 · Let",
+    "copy5": "文案 5 · the",
+    "copy6": "文案 6 · agent",
+    "copy7": "文案 7 · shoot",
+    "copy8": "文案 8 · it."
+  },
+  "values": {
+    "copy1": "Direct",
+    "copy2": "the",
+    "copy3": "film.",
+    "copy4": "Let",
+    "copy5": "the",
+    "copy6": "agent",
+    "copy7": "shoot",
+    "copy8": "it."
+  }
+}

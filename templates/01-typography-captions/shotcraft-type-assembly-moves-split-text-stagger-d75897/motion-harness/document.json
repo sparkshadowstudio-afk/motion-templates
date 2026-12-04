@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "compositionId": "sc-type-assembly-moves--split-text-stagger",
+  "revision": 0,
+  "rootInstanceId": "5c5c9a81-9ad0-417b-945b-937cf011883e",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.333333333333333
+  },
+  "instances": {
+    "5c5c9a81-9ad0-417b-945b-937cf011883e": {
+      "componentId": "sc-type-assembly-moves--split-text-stagger",
+      "values": {
+        "accent": "#5b63d3"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

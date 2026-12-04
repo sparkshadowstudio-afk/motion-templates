@@ -1,0 +1,36 @@
+{
+  "index": 134,
+  "slug": "shotcraft-type-rhythm-sync-karaoke-fill-sync-a5faf6",
+  "id": "shotcraft:type-rhythm-sync:karaoke-fill-sync",
+  "title_zh": "文字节奏同步 · karaoke-fill-sync 填色随读",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "description": "每词深色从左到右填亮，进度跟语速，读完保持；活跃词下带读指下划线",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.0,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "3a353dac45269e6513d0bcae1cea236228c66033f2f9c47c6ad11e64c9f6b1d1",
+  "vmgRelPath": "01-文字与字幕/文字节奏同步 · karaoke-fill-sync 填色随读--a5faf6a5/工程.vmg",
+  "paramCount": 4,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4"
+  ],
+  "editScope": "文案 1 · FRAME；文案 2 · MOTION；文案 3 · CRAFT；文案 4 · SHOTS",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图和动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\134_01_shotcraft-type-rhythm-sync-karaoke-fill-sync-a5faf6.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-type-rhythm-sync-karaoke-fill-sync-a5faf6\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\01-typography-captions\\shotcraft-type-rhythm-sync-karaoke-fill-sync-a5faf6\\hyperframes"
+}

@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "compositionId": "sc-marker-underline-title--marker-underline-title",
+  "revision": 0,
+  "rootInstanceId": "a65f3934-cd3c-49a3-a076-2ff2b488a857",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 2.5
+  },
+  "instances": {
+    "a65f3934-cd3c-49a3-a076-2ff2b488a857": {
+      "componentId": "sc-marker-underline-title--marker-underline-title",
+      "values": {
+        "copy1": "Meet the",
+        "copy2": "new"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

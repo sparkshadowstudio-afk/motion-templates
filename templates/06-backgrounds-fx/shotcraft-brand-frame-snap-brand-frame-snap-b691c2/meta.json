@@ -1,0 +1,42 @@
+{
+  "index": 40,
+  "slug": "shotcraft-brand-frame-snap-brand-frame-snap-b691c2",
+  "id": "shotcraft:brand-frame-snap:brand-frame-snap",
+  "title_zh": "品牌画框硬切",
+  "category_zh": "06-背景与特效",
+  "category_slug": "06-backgrounds-fx",
+  "description": "品牌色画框语法——一圈粗纯色画框先于内容长出包住全屏，录屏窗口落进框内；模式切换时整圈画框同帧硬翻色+窗内布局同帧换，一个 borderColor 干完章节导航/状态提示/品牌露出三件事",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "2cf1acf83f9c66f29598737154fec36b59f3edf6ce2c8134f3160a3a3fb7be9f",
+  "vmgRelPath": "06-背景与特效/品牌画框硬切--b691c231/工程.vmg",
+  "paramCount": 10,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7",
+    "copy8",
+    "copy9",
+    "copy10"
+  ],
+  "editScope": "文案 1 · Landing；文案 2 · Promo card；文案 3 · Layers；文案 4 · Tokens；文案 5 · Assets；文案 6 · Export；文案 7 · Frame；文案 8 · Fill；文案 9 · 14161F；文案 10 · Auto layout",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\040_06_shotcraft-brand-frame-snap-brand-frame-snap-b691c2.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-brand-frame-snap-brand-frame-snap-b691c2\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\06-backgrounds-fx\\shotcraft-brand-frame-snap-brand-frame-snap-b691c2\\hyperframes"
+}

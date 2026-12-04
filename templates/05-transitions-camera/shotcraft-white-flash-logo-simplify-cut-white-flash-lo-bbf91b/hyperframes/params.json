@@ -1,0 +1,16 @@
+{
+  "compositionId": "sc-white-flash-logo-simplify-cut--white-flash-logo-simplify-cut",
+  "title": "冲白降维切换",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.0,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · f"
+  },
+  "values": {
+    "copy1": "f"
+  }
+}

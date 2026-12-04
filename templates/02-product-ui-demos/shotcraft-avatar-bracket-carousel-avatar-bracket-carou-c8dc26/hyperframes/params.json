@@ -1,0 +1,18 @@
+{
+  "compositionId": "sc-avatar-bracket-carousel--avatar-bracket-carousel",
+  "title": "对焦框轮换",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.2,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Your",
+    "copy2": "文案 2 · agent"
+  },
+  "values": {
+    "copy1": "Your",
+    "copy2": "agent"
+  }
+}

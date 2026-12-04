@@ -1,0 +1,170 @@
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background-color: #ffffff;
+      }
+    
+
+        [data-composition-id="flowchart"] {
+          width: 1920px;
+          height: 1080px;
+          background-color: #ffffff;
+          background-image: radial-gradient(#e5e5e5 1px, transparent 1px);
+          background-size: 20px 20px;
+          position: absolute;
+          overflow: hidden;
+          font-family: "Inter", var(--cjk-font), sans-serif;
+        }
+
+        [data-composition-id="flowchart"] .canvas {
+          width: 100%;
+          height: 100%;
+          position: absolute;
+          transform: scale(1.2);
+          transform-origin: 960px 300px;
+        }
+
+        [data-composition-id="flowchart"] .node {
+          position: absolute;
+          transform: translate(-50%, -50%) scale(0);
+          padding: 16px 24px;
+          border-radius: 12px;
+          font-size: 18px;
+          font-weight: 500;
+          color: #333;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+          white-space: nowrap;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          z-index: 10;
+        }
+
+        [data-composition-id="flowchart"] .node.yellow {
+          background-color: #e8d44d;
+        }
+        [data-composition-id="flowchart"] .node.green {
+          background-color: #c2e8a0;
+        }
+        [data-composition-id="flowchart"] .node.peach {
+          background-color: #f5c5a3;
+        }
+        [data-composition-id="flowchart"] .node.lavender {
+          background-color: #d4c5f9;
+        }
+        [data-composition-id="flowchart"] .node.blue {
+          background-color: #a8d8f0;
+        }
+        [data-composition-id="flowchart"] .node.pink {
+          background-color: #f8b4c8;
+        }
+
+        [data-composition-id="flowchart"] .connectors {
+          position: absolute;
+          top: 0;
+          left: 0;
+          z-index: 5;
+          pointer-events: none;
+        }
+
+        [data-composition-id="flowchart"] .connector {
+          stroke-dasharray: 1000;
+          stroke-dashoffset: 1000;
+        }
+
+        [data-composition-id="flowchart"] .connector-label {
+          position: absolute;
+          font-size: 14px;
+          font-weight: 600;
+          color: #333;
+          background: white;
+          padding: 2px 6px;
+          border-radius: 4px;
+          opacity: 0;
+          z-index: 6;
+          transform: translate(-50%, -50%);
+        }
+
+        [data-composition-id="flowchart"] #label-yes {
+          left: 780px;
+          top: 230px;
+        }
+        [data-composition-id="flowchart"] #label-not-sure {
+          left: 1140px;
+          top: 230px;
+        }
+
+        [data-composition-id="flowchart"] .cursor-container {
+          position: absolute;
+          left: 1920px;
+          top: 1080px;
+          z-index: 100;
+          pointer-events: none;
+          display: flex;
+          align-items: flex-start;
+        }
+
+        [data-composition-id="flowchart"] .cursor-tag {
+          background-color: #9747ff;
+          color: white;
+          padding: 2px 8px;
+          border-radius: 4px;
+          font-size: 12px;
+          font-weight: 600;
+          margin-left: 4px;
+          margin-top: 12px;
+        }
+
+        [data-composition-id="flowchart"] .squiggle-container {
+          position: absolute;
+          right: 0;
+          bottom: -4px;
+          opacity: 0;
+        }
+
+        [data-composition-id="flowchart"] .emoji {
+          position: absolute;
+          font-size: 32px;
+          left: 510px;
+          top: 500px;
+          transform: translate(-50%, -50%) scale(0);
+          z-index: 20;
+        }
+
+        [data-composition-id="flowchart"] #fade-overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-color: white;
+          opacity: 0;
+          z-index: 1000;
+          pointer-events: none;
+        }
+
+        [data-composition-id="flowchart"] .selection-border {
+          position: absolute;
+          top: -4px;
+          left: -4px;
+          right: -4px;
+          bottom: -4px;
+          border: 2px solid #0b84f3;
+          border-radius: 16px;
+          pointer-events: none;
+          opacity: 0;
+        }
+
+        [data-composition-id="flowchart"] .text-highlight {
+          background-color: #d0e4ff;
+        }
+      

@@ -1,0 +1,34 @@
+{
+  "compositionId": "sc-research-card-stack-scroll--research-card-stack-scroll",
+  "title": "论文卡叠压",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.8,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Sparse Attention Mechanism",
+    "copy2": "文案 2 · Retrieval Drift in Multi-H",
+    "copy3": "文案 3 · Latent Caching Reduces Too",
+    "copy4": "文案 4 · On the Calibration of Pref",
+    "copy5": "文案 5 · Grid-Aligned Motion Priors",
+    "copy6": "文案 6 · Cheap Verifiers Beat Expen",
+    "copy7": "文案 7 · Structured Decoding Withou",
+    "copy8": "文案 8 · Depth-Ordered Compositing ",
+    "copy9": "文案 9 · Token-Budget Routing in Ag",
+    "copy10": "文案 10 · Contrastive Layouts for Do"
+  },
+  "values": {
+    "copy1": "Sparse Attention Mechanisms for Long-Context Reasoning",
+    "copy2": "Retrieval Drift in Multi-Hop Agent Pipelines",
+    "copy3": "Latent Caching Reduces Tool-Call Latency by 41%",
+    "copy4": "On the Calibration of Preference Reward Models",
+    "copy5": "Grid-Aligned Motion Priors for UI Animation",
+    "copy6": "Cheap Verifiers Beat Expensive Samplers",
+    "copy7": "Structured Decoding Without Grammar Loss",
+    "copy8": "Depth-Ordered Compositing for Live Interfaces",
+    "copy9": "Token-Budget Routing in Agent Fleets",
+    "copy10": "Contrastive Layouts for Document Understanding"
+  }
+}

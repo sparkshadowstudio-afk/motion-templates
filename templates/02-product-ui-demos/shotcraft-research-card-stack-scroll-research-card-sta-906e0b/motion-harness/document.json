@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-research-card-stack-scroll--research-card-stack-scroll",
+  "revision": 0,
+  "rootInstanceId": "4cf1d55e-594d-4d31-98f9-6384c937a342",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.8
+  },
+  "instances": {
+    "4cf1d55e-594d-4d31-98f9-6384c937a342": {
+      "componentId": "sc-research-card-stack-scroll--research-card-stack-scroll",
+      "values": {
+        "copy1": "Sparse Attention Mechanisms for Long-Context Reasoning",
+        "copy2": "Retrieval Drift in Multi-Hop Agent Pipelines",
+        "copy3": "Latent Caching Reduces Tool-Call Latency by 41%",
+        "copy4": "On the Calibration of Preference Reward Models",
+        "copy5": "Grid-Aligned Motion Priors for UI Animation",
+        "copy6": "Cheap Verifiers Beat Expensive Samplers",
+        "copy7": "Structured Decoding Without Grammar Loss",
+        "copy8": "Depth-Ordered Compositing for Live Interfaces",
+        "copy9": "Token-Budget Routing in Agent Fleets",
+        "copy10": "Contrastive Layouts for Document Understanding"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

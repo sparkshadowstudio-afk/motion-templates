@@ -1,0 +1,22 @@
+{
+  "compositionId": "sc-glow-flyline-moves--glow-orb-ambient",
+  "title": "光斑与飞线 · glow-orb-ambient",
+  "category": "06-背景与特效",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.666666666666667,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · Now playing",
+    "copy2": "文案 2 · Launch film",
+    "copy3": "文案 3 · Beat-synced cuts · film-gr",
+    "copy4": "文案 4 · Remaining"
+  },
+  "values": {
+    "copy1": "Now playing",
+    "copy2": "Launch film",
+    "copy3": "Beat-synced cuts · film-grade SFX",
+    "copy4": "Remaining"
+  }
+}

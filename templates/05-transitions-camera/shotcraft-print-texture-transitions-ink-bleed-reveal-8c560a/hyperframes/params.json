@@ -1,0 +1,22 @@
+{
+  "compositionId": "sc-print-texture-transitions--ink-bleed-reveal",
+  "title": "印刷质感转场",
+  "category": "05-转场与镜头",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.333333333333333,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · CHAPTER 02",
+    "copy2": "文案 2 · Frame motion.",
+    "copy3": "文案 3 · Craft the shot.",
+    "copy4": "文案 4 · Every shot, tuned in one p"
+  },
+  "values": {
+    "copy1": "CHAPTER 02",
+    "copy2": "Frame motion.",
+    "copy3": "Craft the shot.",
+    "copy4": "Every shot, tuned in one place."
+  }
+}

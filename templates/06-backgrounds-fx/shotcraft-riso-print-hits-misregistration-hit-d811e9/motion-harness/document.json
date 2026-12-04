@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "compositionId": "sc-riso-print-hits--misregistration-hit",
+  "revision": 0,
+  "rootInstanceId": "c04362c7-53cc-4845-873f-65157f2e5662",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4
+  },
+  "instances": {
+    "c04362c7-53cc-4845-873f-65157f2e5662": {
+      "componentId": "sc-riso-print-hits--misregistration-hit",
+      "values": {
+        "copy1": "CRA",
+        "copy2": "F",
+        "copy3": "T IT",
+        "copy4": "LOUD.",
+        "copy5": "ON REGISTER ✶ SHOTCRAFT ✶",
+        "copy6": "VIDEO-SHOTCRAFT — Nº 07",
+        "copy7": "TWO-COLOUR RISO · 1 OF 300"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "index": 50,
+  "slug": "shotcraft-chart-live-moves-axis-rescale-shock-e29d76",
+  "id": "shotcraft:chart-live-moves:axis-rescale-shock",
+  "title_zh": "活体图表 · axis-rescale-shock",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "description": "冲出框 220px + 重标三联动（刻度换/网格密/旧线压扁）+ 震 8px",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 5.6,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "685fe4ef29a7738835314a1a89338a6f1fe3e28e3aebd1f8f6a177c1e02cb9de",
+  "vmgRelPath": "03-数据与图表/活体图表 · axis-rescale-shock--e29d7612/工程.vmg",
+  "paramCount": 7,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5",
+    "copy6",
+    "copy7"
+  ],
+  "editScope": "文案 1 · Renders；文案 2 · · FY2026；文案 3 · Monthly renders；文案 4 · FY total；文案 5 · k；文案 6 · 340k；文案 7 · ▲ 372% vs Nov",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\050_03_shotcraft-chart-live-moves-axis-rescale-shock-e29d76.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\shotcraft-chart-live-moves-axis-rescale-shock-e29d76\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\03-data-charts\\shotcraft-chart-live-moves-axis-rescale-shock-e29d76\\hyperframes"
+}

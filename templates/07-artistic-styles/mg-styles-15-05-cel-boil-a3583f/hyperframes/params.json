@@ -1,0 +1,21 @@
+{
+  "compositionId": "mg-cel-boil",
+  "title": "逐帧手绘",
+  "category": "07-艺术风格",
+  "width": 1920,
+  "height": 1080,
+  "fps": 24.0,
+  "duration": 10.0,
+  "lineage": "custom-pro-tsx",
+  "labels": {},
+  "values": {
+    "boxBrand": "星火牌",
+    "boxDetail": "安全火柴",
+    "taglineLeft": "一帧一帧",
+    "taglineRight": "亲手点亮",
+    "taglineDuration": "8",
+    "soundtrack": {
+      "$instance": "546e1ff4-5168-4a14-bc44-61d76885c510"
+    }
+  }
+}

@@ -1,0 +1,110 @@
+
+      .template-scene * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      .template-scene {
+        margin: 0;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+      }
+    
+
+        #us-map-hex {
+          width: 1920px;
+          height: 1080px;
+          background: linear-gradient(145deg, #0f172a 0%, #1e293b 100%);
+          font-family: "Inter", var(--cjk-font), sans-serif;
+          color: #f8fafc;
+          position: relative;
+          overflow: hidden;
+        }
+
+        #us-map-hex .map-header {
+          position: absolute;
+          top: 48px;
+          left: 80px;
+          z-index: 2;
+        }
+
+        #us-map-hex .map-headline {
+          font-size: 48px;
+          font-weight: 700;
+          letter-spacing: -0.02em;
+          color: #f8fafc;
+          clip-path: inset(0 100% 0 0);
+          white-space: nowrap;
+        }
+
+        #us-map-hex .map-subtitle {
+          font-size: 20px;
+          font-weight: 400;
+          color: #94a3b8;
+          margin-top: 8px;
+          opacity: 0;
+        }
+
+        #us-map-hex .hex-svg {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 1920px;
+          height: 1080px;
+        }
+
+        #us-map-hex .hex-poly {
+          stroke: #0f172a;
+          stroke-width: 2;
+          opacity: 0;
+        }
+
+        #us-map-hex .hex-text {
+          font-family: "Inter", var(--cjk-font), sans-serif;
+          font-size: 14px;
+          font-weight: 600;
+          fill: #0f172a;
+          text-anchor: middle;
+          dominant-baseline: central;
+          pointer-events: none;
+          opacity: 0;
+        }
+
+        #us-map-hex .hex-text.light-text {
+          fill: #fef3c7;
+        }
+
+        #us-map-hex .map-legend {
+          position: absolute;
+          bottom: 80px;
+          left: 80px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          opacity: 0;
+        }
+
+        #us-map-hex .legend-bar {
+          width: 240px;
+          height: 16px;
+          border-radius: 4px;
+          background: linear-gradient(90deg, #451a03 0%, #f59e0b 50%, #fef3c7 100%);
+        }
+
+        #us-map-hex .legend-label {
+          font-size: 14px;
+          font-weight: 500;
+          color: #94a3b8;
+        }
+
+        #us-map-hex .map-source {
+          position: absolute;
+          bottom: 48px;
+          left: 80px;
+          font-size: 12px;
+          color: #475569;
+          opacity: 0;
+        }
+      

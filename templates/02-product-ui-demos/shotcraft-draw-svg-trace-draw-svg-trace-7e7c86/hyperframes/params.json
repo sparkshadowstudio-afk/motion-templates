@@ -1,0 +1,26 @@
+{
+  "compositionId": "sc-draw-svg-trace--draw-svg-trace",
+  "title": "SVG 描线追踪",
+  "category": "02-产品界面与演示",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.4,
+  "lineage": "shotcraft-react-math",
+  "labels": {
+    "copy1": "文案 1 · LAUNCH FILM · RENDER",
+    "copy2": "文案 2 · v3 · 1080p30",
+    "copy3": "文案 3 · Cuts on the beat",
+    "copy4": "文案 4 · Every cut snaps to the dow",
+    "copy5": "文案 5 · ENERGY · PER SHOT",
+    "copy6": "文案 6 · agent · rendered 2m ago"
+  },
+  "values": {
+    "copy1": "LAUNCH FILM · RENDER",
+    "copy2": "v3 · 1080p30",
+    "copy3": "Cuts on the beat",
+    "copy4": "Every cut snaps to the downbeat. Rendered by video-shotcraft.",
+    "copy5": "ENERGY · PER SHOT",
+    "copy6": "agent · rendered 2m ago"
+  }
+}

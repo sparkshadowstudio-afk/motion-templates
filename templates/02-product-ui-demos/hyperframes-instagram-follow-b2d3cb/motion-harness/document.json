@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "compositionId": "hf-instagram-follow",
+  "revision": 0,
+  "rootInstanceId": "3584f025-6e9f-408e-811f-f73fb1bb8793",
+  "settings": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "duration": 4.5
+  },
+  "instances": {
+    "3584f025-6e9f-408e-811f-f73fb1bb8793": {
+      "componentId": "hf-instagram-follow",
+      "values": {
+        "copy1": "HeyGen",
+        "copy2": "@heygen_official",
+        "copy3": "47.5K followers",
+        "copy4": "Follow",
+        "copy5": "Following"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "index": 86,
+  "slug": "shotcraft-neon-frame-orbit-drop-neon-frame-orbit-drop-e69c59",
+  "id": "shotcraft:neon-frame-orbit-drop:neon-frame-orbit-drop",
+  "title_zh": "霓虹框环绕齐落",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "description": "霓虹框先行描框后，镜头绕页面左→右弧线旋转，页面全部组件/文字**同帧**从空中往下贴合（同形软影同步收敛）——整体登场式的框内安放",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30.0,
+  "duration": 4.667,
+  "lineage": "shotcraft-react-math",
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "licenseFiles": [
+    "OFL-NotoSansSC.txt",
+    "Shotcraft-LICENSE.txt"
+  ],
+  "dedupedFont": true,
+  "mhFilesCount": 23,
+  "vmgSha256": "48a65ad93064e0c09c837a80013189292b18dca71a353cda3b27e9961062cbf5",
+  "vmgRelPath": "02-产品界面与演示/霓虹框环绕齐落--e69c5924/工程.vmg",
+  "paramCount": 5,
+  "paramKeys": [
+    "copy1",
+    "copy2",
+    "copy3",
+    "copy4",
+    "copy5"
+  ],
+  "editScope": "文案 1 · SPACES；文案 2 · Good morning, Dana；文案 3 · Tuesday, Oct 14；文案 4 · Search shots, recipes and ；文案 5 · ⌘K",
+  "boundary": "快捷参数只开放所列文案或配色；主要拍点、示意 UI 和图形固定。 已观察三个时刻的原稿与 Pro 并列；主要构图及动作接近，字体、采样与局部间距有差异。",
+  "thumbPath": "D:\\Codex_Work\\overnight-motion-templates-20261205\\00_catalog_audit\\thumbs\\086_02_shotcraft-neon-frame-orbit-drop-neon-frame-orbit-drop-e69c59.jpg",
+  "mhDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-neon-frame-orbit-drop-neon-frame-orbit-drop-e69c59\\motion-harness",
+  "hfDir": "D:\\Codex_Work\\overnight-motion-templates-20261205\\01_dual_format_repo\\templates\\02-product-ui-demos\\shotcraft-neon-frame-orbit-drop-neon-frame-orbit-drop-e69c59\\hyperframes"
+}

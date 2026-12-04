@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "compositionId": "logo-outro-pro",
+  "revision": 0,
+  "rootInstanceId": "3374603b-d60b-4fc8-86a3-6559a65cd1c3",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 6
+  },
+  "instances": {
+    "3374603b-d60b-4fc8-86a3-6559a65cd1c3": {
+      "componentId": "logo-outro",
+      "values": {
+        "tagline": "Nothing great is made alone.",
+        "url": "figma.com",
+        "revealDuration": 1
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

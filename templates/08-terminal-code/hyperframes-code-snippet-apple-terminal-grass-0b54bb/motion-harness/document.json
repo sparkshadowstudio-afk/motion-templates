@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "compositionId": "code-snippet-apple-terminal-grass-pro",
+  "revision": 2,
+  "rootInstanceId": "22d1855b-f789-4770-a358-787da4e355dc",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 12
+  },
+  "instances": {
+    "22d1855b-f789-4770-a358-787da4e355dc": {
+      "componentId": "code-snippet-apple-terminal-grass",
+      "values": {
+        "title": "bash — 80×24",
+        "command": "npm test",
+        "prompt": "user@Mac ~ % ",
+        "typeDuration": 1.5,
+        "output1": "Last login: Mon Jun 2 09:14:22 on ttys004",
+        "output2": "Running test suite...",
+        "output3": " ✓ should initialize with defaults (2ms)",
+        "output4": " ✓ should parse config correctly (4ms)",
+        "output5": " ✓ should handle empty input (1ms)",
+        "output6": " ✓ should reject invalid tokens (3ms)",
+        "output7": " ✓ should emit events on change (5ms)",
+        "output8": " ✓ should clean up on destroy (2ms)",
+        "output9": " 6 passing (18ms)"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

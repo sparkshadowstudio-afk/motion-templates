@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "compositionId": "sc-light-play-moves--sheen-sweep",
+  "revision": 0,
+  "rootInstanceId": "590c7b09-b50c-49c3-ac40-6520e41ea838",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "590c7b09-b50c-49c3-ac40-6520e41ea838": {
+      "componentId": "sc-light-play-moves--sheen-sweep",
+      "values": {
+        "copy1": "Director",
+        "copy2": "A. MORENO",
+        "copy3": "Studio",
+        "copy4": "Shot recipe cards for your agent.",
+        "copy5": "From screenshot to showreel.",
+        "copy6": "Make your first film"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

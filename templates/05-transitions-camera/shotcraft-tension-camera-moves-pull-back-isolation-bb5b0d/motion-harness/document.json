@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "compositionId": "sc-tension-camera-moves--pull-back-isolation",
+  "revision": 0,
+  "rootInstanceId": "8325857a-fd78-431e-8ee8-0d65040655b7",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5
+  },
+  "instances": {
+    "8325857a-fd78-431e-8ee8-0d65040655b7": {
+      "componentId": "sc-tension-camera-moves--pull-back-isolation",
+      "values": {
+        "copy1": "Render success",
+        "copy2": "90 days",
+        "copy3": "90 days ago",
+        "copy4": "Today"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

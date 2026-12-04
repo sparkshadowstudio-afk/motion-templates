@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "compositionId": "sc-doc-park-left-pill-deal--doc-park-left-pill-deal",
+  "revision": 0,
+  "rootInstanceId": "53545530-d1f6-42e1-8be5-fc27debfe6b7",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.8
+  },
+  "instances": {
+    "53545530-d1f6-42e1-8be5-fc27debfe6b7": {
+      "componentId": "sc-doc-park-left-pill-deal--doc-park-left-pill-deal",
+      "values": {
+        "copy1": "Launch film brief · video-shotcraft",
+        "copy2": "Prepared by the Shotcraft agent  ·  Oct 2  ·  12 captures",
+        "copy3": "PRODUCT",
+        "copy4": "Agent skill for Claude Code and Codex, rendered with Remotion.",
+        "copy5": "Takes a frontend repo, real page captures and a one-line prompt.",
+        "copy6": "Ships a 1080p promo with beat-synced cuts and film-grade SFX.",
+        "copy7": "OPENER",
+        "copy8": "Wants a bold opener that hits the hero number on the first beat.",
+        "copy9": "Asked twice for camera moves instead of static slide transitions.",
+        "copy10": "The hook has to read in two seconds on a muted autoplay feed."
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}
