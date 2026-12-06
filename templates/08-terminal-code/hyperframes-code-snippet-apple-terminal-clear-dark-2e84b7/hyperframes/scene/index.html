@@ -39,6 +39,65 @@
   <main id="main" data-composition-id="main" data-width="1920" data-height="1080" data-duration="12.0000" data-fps="30">
     <div id="stage"></div>
   </main>
+  <script>
+    // Auto-load ../params.json before bundle.js mounts so editing params.json works with zero rebuild
+    (function () {
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "../params.json", false);
+        xhr.send(null);
+        if ((xhr.status >= 200 && xhr.status < 300) || (xhr.status === 0 && xhr.responseText)) {
+          var parsed = JSON.parse(xhr.responseText);
+          if (parsed && parsed.values && typeof parsed.values === "object") {
+            window.__PARAMS_OVERRIDE__ = Object.assign({}, parsed.values, window.__PARAMS_OVERRIDE__ || {});
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
   <script src="./bundle.js"></script>
+  <script>
+    // Official HyperFrames CLI deterministic timeline adapter (window.__timelines["main"])
+    (function () {
+      var mainEl = document.getElementById("main");
+      var dur = Number(mainEl && mainEl.getAttribute("data-duration")) || (window.__hfMeta && window.__hfMeta.duration) || 5;
+      var curTime = 0;
+      var adapter = {
+        duration: function () { return dur; },
+        totalDuration: function () { return dur; },
+        paused: function () { return true; },
+        pause: function () { return adapter; },
+        seek: function (t) {
+          curTime = Math.max(0, Math.min(dur, Number(t) || 0));
+          if (typeof window.__hfSeek === "function") window.__hfSeek(curTime);
+          return adapter;
+        },
+        time: function (t) {
+          if (arguments.length > 0) return adapter.seek(t);
+          return curTime;
+        },
+        totalTime: function (t) {
+          if (arguments.length > 0) return adapter.seek(t);
+          return curTime;
+        },
+        progress: function (p) {
+          if (arguments.length > 0) return adapter.seek((Number(p) || 0) * dur);
+          return dur > 0 ? curTime / dur : 0;
+        },
+        totalProgress: function (p) {
+          if (arguments.length > 0) return adapter.seek((Number(p) || 0) * dur);
+          return dur > 0 ? curTime / dur : 0;
+        }
+      };
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = adapter;
+      // Async fallback if synchronous XHR was blocked
+      if (!window.__PARAMS_OVERRIDE__ && typeof fetch === "function") {
+        fetch("../params.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (p) {
+          if (p && p.values && typeof window.__hfSetParams === "function") window.__hfSetParams(p.values);
+        }).catch(function () {});
+      }
+    })();
+  </script>
 </body>
 </html>
