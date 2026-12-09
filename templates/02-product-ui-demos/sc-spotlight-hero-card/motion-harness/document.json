@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "sc-spotlight-hero-card",
+  "revision": 0,
+  "rootInstanceId": "55c42af0-20cb-5e1e-b4d0-013d615191e2",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.8
+  },
+  "instances": {
+    "55c42af0-20cb-5e1e-b4d0-013d615191e2": {
+      "componentId": "sc-spotlight-hero-card-scene",
+      "values": {
+        "title": "暖金聚光双层3D磨砂亚克力卡",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

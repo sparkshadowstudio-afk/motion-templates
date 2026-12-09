@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-07-liquid",
+  "revision": 0,
+  "rootInstanceId": "15a13892-ed63-5f81-9e68-a45bd7a8b901",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "15a13892-ed63-5f81-9e68-a45bd7a8b901": {
+      "componentId": "mg-07-liquid-scene",
+      "values": {
+        "title": "暗紫果冻液态融化滴落流体字效",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

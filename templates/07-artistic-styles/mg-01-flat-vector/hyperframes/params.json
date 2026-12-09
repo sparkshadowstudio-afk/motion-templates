@@ -1,0 +1,10 @@
+{
+  "title": "撞色人物四宫格扁平矢量故事MG",
+  "brand": "焕影工坊 SPARK SHADOW",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 10.0,
+  "aspectRatio": "16:9",
+  "editableHint": "直接编辑 scene/index.html 中的标题、副标、数据数组或配色常量，即可一键渲染定制 1080p 成片。"
+}

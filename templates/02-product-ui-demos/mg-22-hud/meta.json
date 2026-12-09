@@ -1,0 +1,16 @@
+{
+  "rank": 103,
+  "slug": "mg-22-hud",
+  "title_zh": "赛博朋克双色战术雷达HUD锁定",
+  "subtitleTag": "科幻战术HUD",
+  "category_zh": "02-产品界面与演示",
+  "category_slug": "02-product-ui-demos",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 10.0,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "mg-styles-15 焕影定制版 (MIT)",
+  "hasStyleBible": true
+}

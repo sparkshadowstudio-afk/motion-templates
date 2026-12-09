@@ -1,0 +1,16 @@
+{
+  "rank": 106,
+  "slug": "sc-neon-triple-marquee",
+  "title_zh": "三轨3D透视双管霓虹跑马灯",
+  "subtitleTag": "三轨霓虹灯",
+  "category_zh": "04-片头片尾与品牌",
+  "category_slug": "04-intro-outro-brand",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 4.45,
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "Video-Shotcraft 焕影适配版 (Apache-2.0)",
+  "hasStyleBible": false
+}

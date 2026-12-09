@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-02-line-art",
+  "revision": 0,
+  "rootInstanceId": "c6cafd7e-6a1c-55bd-b12a-c14913eece91",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "c6cafd7e-6a1c-55bd-b12a-c14913eece91": {
+      "componentId": "mg-02-line-art-scene",
+      "values": {
+        "title": "暗夜鎏金一笔画建筑线条艺术",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

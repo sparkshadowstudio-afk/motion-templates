@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-03-isometric",
+  "revision": 0,
+  "rootInstanceId": "8d3b1cd1-290b-59aa-a279-bff55b1197c2",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "8d3b1cd1-290b-59aa-a279-bff55b1197c2": {
+      "componentId": "mg-03-isometric-scene",
+      "values": {
+        "title": "2.5D等轴微缩未来城市生长大片",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

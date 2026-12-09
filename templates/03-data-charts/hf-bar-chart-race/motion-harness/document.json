@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "hf-bar-chart-race",
+  "revision": 0,
+  "rootInstanceId": "859ee566-4a36-597b-a018-4b1333424e50",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.8
+  },
+  "instances": {
+    "859ee566-4a36-597b-a018-4b1333424e50": {
+      "componentId": "hf-bar-chart-race-scene",
+      "values": {
+        "title": "全球动态条形图排名竞赛",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

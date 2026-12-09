@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>焕影工坊 · C4D Volume-Mesher 充气软胶材质 + 物理 Q 弹动效</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #ede3f4; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+  #c { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  /* Photoreal shallow-DOF optical bokeh overlay (soft foreground capsule blur + dreamy cyclorama horizon) */
+  #dof-fg {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 340px; pointer-events: none;
+    backdrop-filter: blur(5.5px); -webkit-backdrop-filter: blur(5.5px);
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0) 100%);
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.45) 45%, rgba(0,0,0,0) 100%);
+  }
+  #dof-bg {
+    position: absolute; left: 0; right: 0; top: 0; height: 220px; pointer-events: none;
+    backdrop-filter: blur(2.5px); -webkit-backdrop-filter: blur(2.5px);
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0) 100%);
+  }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 76% 68% at 50% 47%, rgba(255,255,255,0) 56%, rgba(162,138,186,0.22) 100%);
+  }
+  #footer {
+    position: absolute; left: 0; right: 0; bottom: 56px; text-align: center;
+    pointer-events: none; opacity: 0; transform: translateY(14px);
+    font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+  #footer .en {
+    font-family: "Plus Jakarta Sans", "Montserrat", sans-serif;
+    font-size: 20px; font-weight: 500; letter-spacing: 0.42em;
+    color: rgba(88, 62, 108, 0.78);
+    text-shadow: 0 2px 14px rgba(255,255,255,0.9);
+  }
+  #footer .bar {
+    width: 44px; height: 1.5px; margin: 12px auto 11px;
+    background: linear-gradient(90deg, transparent, rgba(214, 96, 148, 0.7), transparent);
+  }
+  #footer .cn {
+    font-size: 26px; font-weight: 400; letter-spacing: 0.36em;
+    color: rgba(74, 52, 92, 0.88);
+    text-shadow: 0 2px 16px rgba(255,255,255,0.92);
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/node_modules/three/build/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" width="1920" height="1080"></canvas>
+  <div id="dof-bg"></div>
+  <div id="dof-fg"></div>
+  <div id="vignette"></div>
+  <div id="footer">
+    <div class="en">SPARK SHADOW · SOFTNESS CARRIES WEIGHT</div>
+    <div class="bar"></div>
+    <div class="cn">焕影工坊 · 柔软自有分量</div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { MarchingCubes } from '/node_modules/three/examples/jsm/objects/MarchingCubes.js';
+
+window.DEMO = { width: 1920, height: 1080, fps: 30, duration: 10, motionBlur: { samples: 1, shutter: 0.5 } };
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, u) => a + (b - a) * u;
+const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const hash = (a, b = 0) => { const n = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return n - Math.floor(n); };
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
+renderer.setSize(1920, 1080, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#eae0f3');
+scene.fog = new THREE.Fog('#e8dcf2', 17.5, 36);
+
+// Low, intimate macro studio lens (matching Blender Cycles 55mm f/2.0 feel!)
+const camera = new THREE.PerspectiveCamera(31, 1920 / 1080, 0.1, 80);
+
+// === LUXURY SPHERICAL STUDIO CYCLORAMA HDRI (ZERO harsh dark bars on chrome!) ===
+function buildLuxuryStudioEnv() {
+  const w = 1024, h = 512;
+  const ec = document.createElement('canvas');
+  ec.width = w; ec.height = h;
+  const g = ec.getContext('2d');
+
+  // Smooth pastel studio dome + realistic curved metallic horizon band (pure liquid-mercury reflection on chrome!)
+  const bg = g.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0.00, '#ffffff');
+  bg.addColorStop(0.24, '#f3eaf8');
+  bg.addColorStop(0.45, '#d8c4e8');
+  bg.addColorStop(0.51, '#6f5c8a'); // realistic curved studio horizon bounce for high-contrast chrome!
+  bg.addColorStop(0.57, '#8d75a8');
+  bg.addColorStop(0.72, '#d8bede');
+  bg.addColorStop(1.00, '#f3e1ec');
+  g.fillStyle = bg;
+  g.fillRect(0, 0, w, h);
+
+  // Soft curved architectural studio softboxes (gives glossy liquid-silver reflections with ZERO dark rectangles!)
+  const softbox = (cx, cy, rx, ry, col, alpha) => {
+    g.save();
+    g.translate(cx, cy);
+    g.scale(1, ry / rx);
+    const rg = g.createRadialGradient(0, 0, 0, 0, 0, rx);
+    rg.addColorStop(0.0, col);
+    rg.addColorStop(0.55, col);
+    rg.addColorStop(1.0, 'rgba(255,255,255,0)');
+    g.globalAlpha = alpha;
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill();
+    g.restore();
+  };
+  // Overhead master softbox
+  softbox(w * 0.50, h * 0.14, 340, 105, '#ffffff', 0.98);
+  // Front-left warm key softbox
+  softbox(w * 0.24, h * 0.32, 170, 95, '#fff6f0', 0.96);
+  // Right cool-lavender rim light strip
+  softbox(w * 0.78, h * 0.30, 165, 100, '#f4ecff', 0.90);
+  // Warm rose-pink reflection from the gummy letters (visible in the left side of the chrome sphere!)
+  softbox(w * 0.34, h * 0.56, 200, 75, '#ff78ab', 0.55);
+
+  const tex = new THREE.CanvasTexture(ec);
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const rt = pmrem.fromEquirectangular(tex);
+  tex.dispose();
+  pmrem.dispose();
+  return rt.texture;
+}
+scene.environment = buildLuxuryStudioEnv();
+scene.environmentIntensity = 1.08;
+
+// Soft seamless curved cyclorama backdrop behind capsule bed
+{
+  const bgCanvas = document.createElement('canvas');
+  bgCanvas.width = 16; bgCanvas.height = 512;
+  const g = bgCanvas.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 512);
+  gr.addColorStop(0.0, '#d8c8e8');
+  gr.addColorStop(0.42, '#ebdcf2');
+  gr.addColorStop(0.76, '#f6ebf5');
+  gr.addColorStop(1.0, '#eee2f3');
+  g.fillStyle = gr; g.fillRect(0, 0, 16, 512);
+  const bgTex = new THREE.CanvasTexture(bgCanvas);
+  bgTex.colorSpace = THREE.SRGBColorSpace;
+  const wall = new THREE.Mesh(
+    new THREE.PlaneGeometry(54, 24),
+    new THREE.MeshBasicMaterial({ map: bgTex, depthWrite: false })
+  );
+  wall.position.set(0, 7.2, -13.5);
+  scene.add(wall);
+}
+
+// === 4-POINT STUDIO SOFTBOX LIGHTING (rich sculpting + soft contact shadows) ===
+scene.add(new THREE.HemisphereLight('#fff8fc', '#ceb8de', 0.82));
+
+const keyLight = new THREE.DirectionalLight('#fff6f2', 1.62);
+keyLight.position.set(-5.8, 12.5, 7.2);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.camera.left = -8.5; keyLight.shadow.camera.right = 8.5;
+keyLight.shadow.camera.top = 6.5; keyLight.shadow.camera.bottom = -6.5;
+keyLight.shadow.camera.near = 2; keyLight.shadow.camera.far = 28;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.radius = 4.2;
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight('#ffb8db', 1.05);
+rimLight.position.set(7.5, 6.2, -6.0);
+scene.add(rimLight);
+
+const fillLight = new THREE.DirectionalLight('#dcd2ff', 0.68);
+fillLight.position.set(6.0, 4.5, 8.5);
+scene.add(fillLight);
+
+// Soft warm under-bounce (simulates light bouncing off the pearl bed into the underside of the pink gummy!)
+const bounceLight = new THREE.PointLight('#ffd6e4', 0.72, 16);
+bounceLight.position.set(0, 0.8, 3.6);
+scene.add(bounceLight);
+
+// === CINEMA 4D VOLUME BUILDER (`smin` SDF + MARCHING CUBES + EXACT ANALYTICAL ∇SDF NORMALS!) ===
+function smin(a, b, k) {
+  const h = Math.max(k - Math.abs(a - b), 0.0) / k;
+  return Math.min(a, b) - h * h * k * 0.25;
+}
+function sdSeg2D(px, py, ax, ay, bx, by) {
+  const pax = px - ax, pay = py - ay;
+  const bax = bx - ax, bay = by - ay;
+  const h = clamp((pax * bax + pay * bay) / (bax * bax + bay * bay + 1e-8), 0, 1);
+  return Math.hypot(pax - bax * h, pay - bay * h);
+}
+function sdPoly2D(px, py, pts, closed = false) {
+  let d = 1e9;
+  const n = closed ? pts.length : pts.length - 1;
+  for (let i = 0; i < n; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const s = sdSeg2D(px, py, a[0], a[1], b[0], b[1]);
+    if (s < d) d = s;
+  }
+  return d;
+}
+function makeOvalPts(cx, cy, rx, ry, segs = 24) {
+  const out = [];
+  for (let i = 0; i < segs; i++) {
+    const a = (i / segs) * Math.PI * 2;
+    out.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
+  }
+  return out;
+}
+
+// Geometrically crisp, plump, seamless Cinema-4D lowercase display SDFs for 's', 'p', 'a', 'r', 'k'
+const S_PTS = [
+  [0.29, 0.34], [0.22, 0.43], [0.10, 0.48], [-0.04, 0.49], [-0.18, 0.45],
+  [-0.29, 0.36], [-0.33, 0.25], [-0.29, 0.14], [-0.17, 0.06], [0.00, 0.01],
+  [0.18, -0.05], [0.30, -0.14], [0.34, -0.26], [0.30, -0.38], [0.18, -0.46],
+  [0.02, -0.49], [-0.14, -0.47], [-0.27, -0.40], [-0.33, -0.31],
+];
+const P_BOWL = makeOvalPts(0.06, 0.06, 0.34, 0.35, 24);
+const A_BOWL = makeOvalPts(-0.07, -0.02, 0.34, 0.36, 24);
+const R_ARCH = [
+  [-0.24, 0.04], [-0.20, 0.20], [-0.08, 0.32], [0.08, 0.37], [0.24, 0.34], [0.34, 0.23],
+];
+
+const LETTER_SDFS = {
+  s: (x, y, z) => {
+    const d2 = sdPoly2D(x, y, S_PTS, false);
+    return Math.hypot(d2, z * 0.90) - 0.146;
+  },
+  p: (x, y, z) => {
+    const dStem = sdSeg2D(x, y, -0.32, -0.50, -0.32, 0.40);
+    const dBowl = sdPoly2D(x, y, P_BOWL, true);
+    const d2 = smin(dStem, dBowl, 0.12);
+    return Math.hypot(Math.max(d2, 0), z * 0.90) + Math.min(d2, 0) * 0.35 - 0.158;
+  },
+  a: (x, y, z) => {
+    const dBowl = sdPoly2D(x, y, A_BOWL, true);
+    const dStem = sdSeg2D(x, y, 0.28, -0.38, 0.28, 0.35);
+    const d2 = smin(dBowl, dStem, 0.12);
+    return Math.hypot(Math.max(d2, 0), z * 0.90) + Math.min(d2, 0) * 0.35 - 0.158;
+  },
+  r: (x, y, z) => {
+    const dStem = sdSeg2D(x, y, -0.24, -0.38, -0.24, 0.36);
+    const dArch = sdPoly2D(x, y, R_ARCH, false);
+    const d2 = smin(dStem, dArch, 0.12);
+    return Math.hypot(Math.max(d2, 0), z * 0.90) + Math.min(d2, 0) * 0.35 - 0.162;
+  },
+  k: (x, y, z) => {
+    const dStem = sdSeg2D(x, y, -0.30, -0.38, -0.30, 0.56);
+    const dUp = sdSeg2D(x, y, -0.24, -0.02, 0.28, 0.34);
+    const dLo = sdSeg2D(x, y, -0.04, 0.10, 0.32, -0.38);
+    const d2 = smin(smin(dStem, dUp, 0.12), dLo, 0.12);
+    return Math.hypot(Math.max(d2, 0), z * 0.90) + Math.min(d2, 0) * 0.35 - 0.156;
+  },
+};
+
+// Reusable MarchingCubes Volume Mesher (54^3 grid -> Newton surface snap -> exact analytical ∇SDF normals!)
+const MC_RES = 54;
+const mcMesher = new MarchingCubes(MC_RES, new THREE.MeshBasicMaterial(), false, false, 70000);
+mcMesher.isolation = 0.0;
+
+function buildSeamlessGummyGeometry(ch, worldScale = 1.98) {
+  const sdf = LETTER_SDFS[ch];
+  const sz = mcMesher.size, sz2 = mcMesher.size2, hs = mcMesher.halfsize;
+  const field = mcMesher.field;
+  // Evaluate smooth SDF inside [-1, 1]^3 (z outside [-0.45, 0.45] is guaranteed outside -> fast skip!)
+  for (let z = 0; z < sz; z++) {
+    const fz = (z - hs) / hs;
+    const zOff = z * sz2;
+    if (Math.abs(fz) > 0.42) {
+      field.fill(-1.0, zOff, zOff + sz2);
+      continue;
+    }
+    for (let y = 0; y < sz; y++) {
+      const fy = (y - hs) / hs;
+      const yOff = zOff + y * sz;
+      for (let x = 0; x < sz; x++) {
+        const fx = (x - hs) / hs;
+        field[yOff + x] = -sdf(fx, fy, fz);
+      }
+    }
+  }
+  mcMesher.update();
+
+  const vCount = mcMesher.count;
+  const rawPos = mcMesher.positionArray;
+  const pos = new Float32Array(vCount * 3);
+  const norm = new Float32Array(vCount * 3);
+  const eps = 0.004;
+
+  let minY = Infinity, maxY = -Infinity;
+  // 1 Newton projection step onto exact sdf=0 surface + exact analytical ∇SDF normal!
+  // Zero voxel staircase — 100% NURBS-smooth Cinema-4D Volume Mesher finish!
+  for (let i = 0; i < vCount; i++) {
+    let x = rawPos[i * 3], y = rawPos[i * 3 + 1], z = rawPos[i * 3 + 2];
+    const d0 = sdf(x, y, z);
+    let nx = sdf(x + eps, y, z) - sdf(x - eps, y, z);
+    let ny = sdf(x, y + eps, z) - sdf(x, y - eps, z);
+    let nz = sdf(x, y, z + eps) - sdf(x, y, z - eps);
+    let nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+    // Newton snap
+    x -= d0 * nx; y -= d0 * ny; z -= d0 * nz;
+    // Recompute exact normal on snapped surface
+    nx = sdf(x + eps, y, z) - sdf(x - eps, y, z);
+    ny = sdf(x, y + eps, z) - sdf(x, y - eps, z);
+    nz = sdf(x, y, z + eps) - sdf(x, y, z - eps);
+    nl = Math.hypot(nx, ny, nz) || 1;
+    nx /= nl; ny /= nl; nz /= nl;
+
+    const wx = x * worldScale;
+    const wy = y * worldScale;
+    const wz = z * worldScale;
+    pos[i * 3] = wx; pos[i * 3 + 1] = wy; pos[i * 3 + 2] = wz;
+    norm[i * 3] = nx; norm[i * 3 + 1] = ny; norm[i * 3 + 2] = nz;
+    if (wy < minY) minY = wy;
+    if (wy > maxY) maxY = wy;
+  }
+
+  // Shift so letter rests flush at local y = 0!
+  for (let i = 0; i < vCount; i++) pos[i * 3 + 1] -= minY;
+  const h = maxY - minY;
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(norm, 3));
+  return {
+    geo,
+    restPos: new Float32Array(pos),
+    restNorm: new Float32Array(norm),
+    height: h,
+  };
+}
+
+// === CYCLES / OCTANE TRANSLUCENT ROSE-GUMMY SILICONE MATERIAL WITH SSS FRESNEL & BASE AO ===
+function makeGummyMaterial() {
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#ff5e96'),
+    emissive: new THREE.Color('#6b183a'),
+    emissiveIntensity: 0.16,
+    roughness: 0.13,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.07,
+    sheen: 0.72,
+    sheenRoughness: 0.38,
+    sheenColor: new THREE.Color('#ffdbe9'),
+    reflectivity: 0.92,
+    envMapIntensity: 1.12,
+  });
+  // Inject physically inspired subsurface warm peach-coral rim glow + subtle base contact AO!
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <common>',
+      '#include <common>\nvarying vec3 vLocalPos;\nvarying vec3 vWorldN;\nvarying vec3 vWorldP;'
+    ).replace(
+      '#include <begin_vertex>',
+      '#include <begin_vertex>\nvLocalPos = position;\nvWorldP = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWorldN = normalize(mat3(modelMatrix) * objectNormal);'
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <common>',
+      '#include <common>\nvarying vec3 vLocalPos;\nvarying vec3 vWorldN;\nvarying vec3 vWorldP;'
+    ).replace(
+      '#include <dithering_fragment>',
+      `
+      vec3 viewDirW = normalize(cameraPosition - vWorldP);
+      float ndv = clamp(abs(dot(normalize(vWorldN), viewDirW)), 0.0, 1.0);
+      float fres = pow(1.0 - ndv, 2.35);
+      // Warm peach-strawberry subsurface scattering glow around edges & backlit crest
+      float topLight = clamp(vWorldN.y * 0.5 + 0.5, 0.0, 1.0);
+      vec3 sssTint = mix(vec3(1.0, 0.48, 0.68), vec3(1.0, 0.80, 0.86), topLight);
+      gl_FragColor.rgb += sssTint * (fres * 0.24 + (1.0 - ndv) * 0.06);
+      // Soft ambient occlusion where the gummy base sinks into the pearl capsule bed
+      float baseAO = smoothstep(-0.1, 0.55, vLocalPos.y);
+      gl_FragColor.rgb *= mix(0.84, 1.0, baseAO);
+      #include <dithering_fragment>
+      `
+    );
+  };
+  return mat;
+}
+const gummyMat = makeGummyMaterial();
+
+// === 5 SEAMLESS MOLDED GUMMY LETTERS: 's', 'p', 'a', 'r', 'k' (clean gallery kerning!) ===
+const LETTER_SPECS = [
+  { ch: 's', x: -4.24, yBase: 0.34, tDrop: 0.32, rx: -0.05, ry: 0.06, rz: -0.04 },
+  { ch: 'p', x: -2.26, yBase: 0.14, tDrop: 0.86, rx: 0.04,  ry: 0.03, rz: 0.03 },
+  { ch: 'a', x: -0.26, yBase: 0.34, tDrop: 1.40, rx: -0.03, ry: -0.02, rz: -0.03 },
+  { ch: 'r', x: 1.62,  yBase: 0.34, tDrop: 1.94, rx: 0.05,  ry: -0.04, rz: 0.04 },
+  { ch: 'k', x: 3.38,  yBase: 0.34, tDrop: 2.48, rx: -0.04, ry: -0.06, rz: -0.04 },
+];
+
+const letters = LETTER_SPECS.map((s) => {
+  const built = buildSeamlessGummyGeometry(s.ch, 1.92);
+  const mesh = new THREE.Mesh(built.geo, gummyMat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return { ...s, ...built, mesh };
+});
+
+// === PER-VERTEX GELATINOUS Q-弹 SOFT-BODY PHYSICS DEFORMER ===
+// True volume-preserving gelatinous squash/bulge + delayed top-whip + belly ripple!
+function deformGummyLetter(L, squashAmt, whipX, wavePhase, waveAmp) {
+  const posAttr = L.geo.attributes.position;
+  const normAttr = L.geo.attributes.normal;
+  const rp = L.restPos, rn = L.restNorm;
+  const pa = posAttr.array, na = normAttr.array;
+  const H = L.height || 2.0;
+
+  // squashAmt > 0: compressed down & bulged plumply outward; < 0: stretched tall & thin
+  const sy = 1.0 - squashAmt;
+  const sxz = 1.0 / Math.sqrt(Math.max(0.45, sy)); // exact volume conservation!
+
+  for (let i = 0; i < pa.length; i += 3) {
+    const x = rp[i], y = rp[i + 1], z = rp[i + 2];
+    const ny = clamp(y / H, 0, 1);
+
+    // Belly bulge peaks near lower-middle (sin(ny * π)^0.85) like real thick silicone pudding!
+    const belly = Math.pow(Math.sin(ny * Math.PI), 0.85);
+    const localXZ = lerp(1.0 + (sxz - 1.0) * 0.55, sxz * 1.08, belly)
+                  + Math.sin(ny * Math.PI * 2.4 - wavePhase) * waveAmp * 0.11;
+
+    // Delayed gelatinous top-whip lean (bottom sticks in capsules while upper jelly wobbles!)
+    const shearX = whipX * (ny * ny) * 0.36;
+    const shearZ = Math.sin(wavePhase * 1.3 + ny * 2.2) * waveAmp * ny * 0.14;
+
+    pa[i]     = x * localXZ + shearX;
+    pa[i + 1] = y * sy;
+    pa[i + 2] = z * localXZ + shearZ;
+
+    // Approximate inverse-transpose normal adjustment for silky moving speculars!
+    const nx = rn[i] / localXZ;
+    const nny = rn[i + 1] / sy;
+    const nz = rn[i + 2] / localXZ;
+    const nl = Math.hypot(nx, nny, nz) || 1;
+    na[i] = nx / nl; na[i + 1] = nny / nl; na[i + 2] = nz / nl;
+  }
+  posAttr.needsUpdate = true;
+  normAttr.needsUpdate = true;
+}
+
+// === LIQUID-SILVER MIRROR CHROME PERIOD SPHERE ('.') ===
+const CHROME_X = 5.18;
+const chromeBall = new THREE.Mesh(
+  new THREE.SphereGeometry(0.68, 72, 72),
+  new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color('#eef0f8'),
+    metalness: 1.0,
+    roughness: 0.022,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.015,
+    envMapIntensity: 1.35,
+  })
+);
+chromeBall.castShadow = true;
+chromeBall.receiveShadow = true;
+scene.add(chromeBall);
+
+// === 2,052 PEARLESCENT MICRO-CAPSULE SEA (PEACH-CREAM -> LAVENDER WAVE + SPLASH) ===
+const COLS = 54, ROWS = 38, COUNT = COLS * ROWS;
+const capGeo = new THREE.CapsuleGeometry(0.145, 0.28, 8, 16);
+const capMat = new THREE.MeshPhysicalMaterial({
+  color: 0xffffff,
+  roughness: 0.24,
+  metalness: 0.0,
+  clearcoat: 0.58,
+  clearcoatRoughness: 0.16,
+  sheen: 0.32,
+  sheenColor: new THREE.Color('#fff5fa'),
+  envMapIntensity: 0.92,
+});
+const caps = new THREE.InstancedMesh(capGeo, capMat, COUNT);
+caps.receiveShadow = true;
+caps.castShadow = true;
+scene.add(caps);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(46, 36),
+  new THREE.MeshStandardMaterial({ color: '#e4d6ee', roughness: 0.85 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.position.y = -0.18;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const capData = [];
+for (let r = 0; r < ROWS; r++) {
+  for (let c = 0; c < COLS; c++) {
+    const idx = r * COLS + c;
+    const x = (c - (COLS - 1) / 2) * 0.305 + (r % 2 ? 0.15 : 0);
+    const z = (r - (ROWS - 1) / 2) * 0.305 - 0.5;
+    capData.push({
+      x, z,
+      j1: hash(idx, 1), j2: hash(idx, 2), j3: hash(idx, 3), j4: hash(idx, 4),
+      distChrome: Math.hypot(x - CHROME_X, z),
+      splashAng: Math.atan2(z, x - CHROME_X) + (hash(idx, 5) - 0.5) * 0.8,
+    });
+  }
+}
+
+const dummy = new THREE.Object3D();
+const tmpCol = new THREE.Color();
+const C_PEACH = new THREE.Color('#fff4ef');
+const C_CREAM = new THREE.Color('#fbf0f6');
+const C_LAV   = new THREE.Color('#d7c2f5');
+const C_PERI  = new THREE.Color('#bda2ed');
+const T_CHROME_HIT = 5.45;
+const footerEl = document.getElementById('footer');
+
+function updateScene(t) {
+  // Smooth cinematic macro camera sweep: glides across 'spark.' then settles into golden composition!
+  const camX = lerp(-2.75, 0.42, smooth(t / 6.3));
+  const camY = lerp(2.90, 3.16, smooth((t - 1.4) / 5.4)) + Math.sin(t * 0.65) * 0.05;
+  const camZ = lerp(9.25, 12.65, smooth((t - 2.0) / 5.2));
+  const lookX = lerp(-2.35, 0.46, smooth(t / 6.1));
+  const lookY = lerp(1.08, 1.12, smooth(t / 5.5));
+  camera.position.set(camX, camY, camZ);
+  camera.lookAt(lookX, lookY, 0);
+
+  // 1. Update each seamless gummy letter with deep, unmistakable Q-弹 soft-body physics!
+  const impactPositions = [];
+  for (let i = 0; i < letters.length; i++) {
+    const L = letters[i];
+    const dt = t - L.tDrop;
+    if (dt < 0) {
+      L.mesh.visible = false;
+      continue;
+    }
+    L.mesh.visible = true;
+    const tFall = 0.40;
+    let y = L.yBase;
+    let squash = 0, whipX = 0, wavePhase = 0, waveAmp = 0;
+    let rx = L.rx, rz = L.rz;
+
+    if (dt < tFall) {
+      // Falling stretch: elongates vertically as it accelerates downward!
+      const u = dt / tFall;
+      y = L.yBase + 6.8 * (1 - u * u);
+      squash = -0.22 * u * u;
+      whipX = Math.sin(u * Math.PI) * (i % 2 ? 0.32 : -0.32);
+      rx = L.rx * (1 - u) + 0.14 * (1 - u);
+      rz = L.rz * 2.2 * (1 - u);
+    } else {
+      // JUICY C4D Q-弹 IMPACT & DAMPED GELATINOUS JIGGLE!
+      const ti = dt - tFall;
+      const env = Math.exp(-ti * 2.55);
+      // Heavy initial pancake squash (0.40!), rebounds tall (-0.22), then 3 gelatinous ripples!
+      squash = Math.cos(ti * 13.5) * env * 0.40;
+      const sink = Math.exp(-ti * 5.2) * Math.sin(clamp(ti / 0.14) * Math.PI) * 0.28;
+      const hop = Math.max(0, -Math.sin(ti * 13.5)) * Math.exp(-ti * 4.0) * 0.14;
+      y = L.yBase - sink + hop;
+      whipX = Math.sin(ti * 10.5) * Math.exp(-ti * 2.15) * (i % 2 ? 0.72 : -0.72);
+      wavePhase = ti * 16.0;
+      waveAmp = env * 1.15;
+      rx = L.rx + Math.sin(ti * 9.5) * env * 0.10;
+      rz = L.rz + Math.cos(ti * 11.0) * env * 0.08;
+      impactPositions.push({ x: L.x, ti });
+    }
+
+    // SYMPATHETIC Q-弹 JIGGLE when the heavy chrome ball slams down at t = 5.45s!
+    const tShock = t - T_CHROME_HIT;
+    const distFromBall = Math.abs(CHROME_X - L.x);
+    const shockDelay = distFromBall * 0.055;
+    if (tShock > shockDelay) {
+      const ts = tShock - shockDelay;
+      const sEnv = Math.exp(-ts * 3.1) * (1.0 / (1.0 + distFromBall * 0.28));
+      squash += Math.sin(ts * 15.0) * sEnv * 0.24;
+      whipX += -Math.cos(ts * 12.0) * sEnv * 0.85; // leans away from the chrome impact shockwave!
+      waveAmp += sEnv * 0.85;
+      wavePhase = ts * 18.0;
+    }
+
+    // Subtle organic breathing idle
+    const breath = Math.sin(t * 2.1 + i * 0.9) * 0.016;
+    deformGummyLetter(L, squash + breath, whipX, wavePhase, waveAmp);
+    L.mesh.position.set(L.x, y, 0);
+    L.mesh.rotation.set(rx, L.ry, rz);
+  }
+
+  // 2. Heavy Liquid-Silver Chrome Ball drop + crisp damped bounce
+  const tBallStart = T_CHROME_HIT - 0.36;
+  if (t < tBallStart) {
+    chromeBall.visible = false;
+  } else {
+    chromeBall.visible = true;
+    if (t < T_CHROME_HIT) {
+      const u = (t - tBallStart) / 0.36;
+      chromeBall.position.set(CHROME_X, lerp(7.8, 0.72, u * u), 0);
+    } else {
+      const tb = t - T_CHROME_HIT;
+      const bounce = Math.abs(Math.sin(tb * 7.8)) * Math.exp(-tb * 4.2) * 0.34;
+      const sink = Math.exp(-tb * 7.5) * 0.20;
+      chromeBall.position.set(CHROME_X, 0.74 - sink + bounce, 0);
+      chromeBall.rotation.set(tb * 0.25, tb * 0.5, 0);
+    }
+  }
+
+  // 3. 2,052 Pearlescent Capsules: ripples under each letter drop + dramatic chrome splash + lavender wave!
+  const tWave = t - T_CHROME_HIT;
+  for (let i = 0; i < COUNT; i++) {
+    const p = capData[i];
+    let cy = 0.08 + p.j1 * 0.04;
+    let cx = p.x, cz = p.z;
+    let rx = (p.j2 - 0.5) * 0.16;
+    let rz = (p.j3 - 0.5) * 0.16;
+    let lavMix = 0;
+
+    // Depression & ripple ring around each landed gummy letter
+    for (let k = 0; k < impactPositions.length; k++) {
+      const imp = impactPositions[k];
+      const d = Math.hypot(p.x - imp.x, p.z * 1.25);
+      if (d < 1.05) {
+        cy -= (1 - d / 1.05) * 0.18 * smooth(imp.ti / 0.14);
+      }
+      const rRing = imp.ti * 3.8;
+      const ringD = Math.abs(d - rRing);
+      if (ringD < 0.72 && imp.ti < 1.65) {
+        const wv = Math.cos((ringD / 0.72) * Math.PI * 0.5) * Math.exp(-imp.ti * 2.1) * 0.22;
+        cy += wv;
+        rx += wv * (p.z / (d + 0.2)) * 1.4;
+        rz -= wv * ((p.x - imp.x) / (d + 0.2)) * 1.4;
+      }
+    }
+
+    // Chrome ball splash fountain + sweeping pearl-peach -> pastel lavender wave!
+    if (tWave > 0) {
+      const waveR = tWave * 5.6;
+      const dC = p.distChrome;
+      lavMix = smooth((waveR - dC + 1.1) / 2.2);
+
+      // Dramatic capsule splash crater around the chrome ball
+      if (dC < 2.25) {
+        const flyDur = 0.78 + p.j4 * 0.62;
+        if (tWave < flyDur) {
+          const u = tWave / flyDur;
+          const power = (1 - dC / 2.25) * (0.95 + p.j2 * 0.95);
+          const arc = Math.sin(u * Math.PI) * 3.6 * power;
+          const spread = u * (0.85 + p.j3 * 1.45) * power;
+          cx += Math.cos(p.splashAng) * spread;
+          cz += Math.sin(p.splashAng) * spread;
+          cy += arc;
+          rx += u * 7.8 * (p.j1 - 0.5);
+          rz += u * 7.8 * (p.j2 - 0.5);
+        } else if (dC < 1.15) {
+          cy -= (1 - dC / 1.15) * 0.26;
+        }
+      }
+
+      // Travelling shockwave crest
+      const crestD = Math.abs(dC - waveR);
+      if (crestD < 1.25 && dC > 0.95) {
+        const lift = Math.cos((crestD / 1.25) * Math.PI * 0.5) * Math.exp(-tWave * 0.68) * 0.44;
+        cy += lift;
+        rx += lift * (p.z / (dC + 0.1)) * 1.65;
+        rz -= lift * ((p.x - CHROME_X) / (dC + 0.1)) * 1.65;
+      }
+    }
+
+    dummy.position.set(cx, cy, cz);
+    dummy.rotation.set(rx, p.j4 * Math.PI, rz);
+    dummy.updateMatrix();
+    caps.setMatrixAt(i, dummy.matrix);
+
+    const baseCol = (i % 3 === 0) ? C_CREAM : C_PEACH;
+    const endCol = (i % 4 === 0) ? C_PERI : C_LAV;
+    tmpCol.copy(baseCol).lerp(endCol, lavMix);
+    caps.setColorAt(i, tmpCol);
+  }
+  caps.instanceMatrix.needsUpdate = true;
+  if (caps.instanceColor) caps.instanceColor.needsUpdate = true;
+
+  // 4. Clean editorial footer reveal (7.2s -> 10.0s)
+  const fU = smooth((t - 7.15) / 0.72);
+  footerEl.style.opacity = String(fU);
+  footerEl.style.transform = `translateY(${lerp(16, 0, fU).toFixed(2)}px)`;
+
+  renderer.render(scene, camera);
+}
+
+window.renderAt = async (t) => { updateScene(t); };
+updateScene(0);
+window.__ready = true;
+</script>
+</body>
+</html>

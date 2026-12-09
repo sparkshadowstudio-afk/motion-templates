@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "sc-neon-triple-marquee",
+  "revision": 0,
+  "rootInstanceId": "450b2ce6-cd1c-5922-9009-07944e837292",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.45
+  },
+  "instances": {
+    "450b2ce6-cd1c-5922-9009-07944e837292": {
+      "componentId": "sc-neon-triple-marquee-scene",
+      "values": {
+        "title": "三轨3D透视双管霓虹跑马灯",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

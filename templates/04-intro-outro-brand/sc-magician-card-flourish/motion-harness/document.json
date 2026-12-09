@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "sc-magician-card-flourish",
+  "revision": 0,
+  "rootInstanceId": "c58aeb8f-1f25-5cec-9195-2055346d1a48",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.95
+  },
+  "instances": {
+    "c58aeb8f-1f25-5cec-9195-2055346d1a48": {
+      "componentId": "sc-magician-card-flourish-scene",
+      "values": {
+        "title": "午夜蓝星芒魔术甩牌首映函",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

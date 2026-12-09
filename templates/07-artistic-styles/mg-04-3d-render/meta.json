@@ -1,0 +1,16 @@
+{
+  "rank": 96,
+  "slug": "mg-04-3d-render",
+  "title_zh": "3D充气软胶立体字Q弹物理动效",
+  "subtitleTag": "软胶Q弹3D",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 10.0,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "mg-styles-15 焕影定制版 (MIT)",
+  "hasStyleBible": true
+}

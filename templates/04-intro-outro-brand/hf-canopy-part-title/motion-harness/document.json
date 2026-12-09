@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "hf-canopy-part-title",
+  "revision": 0,
+  "rootInstanceId": "ed0f3a1b-1a14-596e-801b-77d03b01d34c",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.2
+  },
+  "instances": {
+    "ed0f3a1b-1a14-596e-801b-77d03b01d34c": {
+      "componentId": "hf-canopy-part-title-scene",
+      "values": {
+        "title": "3D深林绿叶拨开电影片头",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

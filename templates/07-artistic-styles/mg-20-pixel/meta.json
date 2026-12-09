@@ -1,0 +1,16 @@
+{
+  "rank": 97,
+  "slug": "mg-20-pixel",
+  "title_zh": "16-bit复古都市屋顶像素跑酷",
+  "subtitleTag": "复古像素跑酷",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 10.0,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "mg-styles-15 焕影定制版 (MIT)",
+  "hasStyleBible": true
+}

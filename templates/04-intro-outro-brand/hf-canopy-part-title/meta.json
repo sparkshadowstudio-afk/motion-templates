@@ -1,0 +1,16 @@
+{
+  "rank": 100,
+  "slug": "hf-canopy-part-title",
+  "title_zh": "3D深林绿叶拨开电影片头",
+  "subtitleTag": "绿叶拨开片",
+  "category_zh": "04-片头片尾与品牌",
+  "category_slug": "04-intro-outro-brand",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 4.2,
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "HyperFrames Official 焕影适配版 (Apache-2.0)",
+  "hasStyleBible": false
+}

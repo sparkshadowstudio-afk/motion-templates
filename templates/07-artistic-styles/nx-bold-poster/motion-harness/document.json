@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "nx-bold-poster",
+  "revision": 0,
+  "rootInstanceId": "f0b03cce-25f1-548e-85e8-11a52aafafeb",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3.5
+  },
+  "instances": {
+    "f0b03cce-25f1-548e-85e8-11a52aafafeb": {
+      "componentId": "nx-bold-poster-scene",
+      "values": {
+        "title": "70年代欧式红黑斜体宣言海报",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

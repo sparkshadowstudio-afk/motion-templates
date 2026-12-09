@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-06-collage",
+  "revision": 0,
+  "rootInstanceId": "3204df9c-d7a8-54a2-a446-d6f6c9f02505",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "3204df9c-d7a8-54a2-a446-d6f6c9f02505": {
+      "componentId": "mg-06-collage-scene",
+      "values": {
+        "title": "阿波罗雕像报刊剪贴拼贴纪录片",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

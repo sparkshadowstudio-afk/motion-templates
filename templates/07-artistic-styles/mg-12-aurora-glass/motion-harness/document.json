@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-12-aurora-glass",
+  "revision": 0,
+  "rootInstanceId": "fc76cdba-a6e1-50c7-af4d-dfe0c42e288e",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "fc76cdba-a6e1-50c7-af4d-dfe0c42e288e": {
+      "componentId": "mg-12-aurora-glass-scene",
+      "values": {
+        "title": "弥散极光蓝紫玻璃拟态空间美学",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

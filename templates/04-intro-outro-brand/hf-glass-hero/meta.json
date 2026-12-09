@@ -1,0 +1,16 @@
+{
+  "rank": 108,
+  "slug": "hf-glass-hero",
+  "title_zh": "3D光学玻璃透镜折射主标题",
+  "subtitleTag": "光学折射字效",
+  "category_zh": "04-片头片尾与品牌",
+  "category_slug": "04-intro-outro-brand",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 4.3,
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "HyperFrames Official 焕影适配版 (Apache-2.0)",
+  "hasStyleBible": false
+}

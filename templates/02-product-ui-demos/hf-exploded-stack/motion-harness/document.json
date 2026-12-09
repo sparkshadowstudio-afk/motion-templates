@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "hf-exploded-stack",
+  "revision": 0,
+  "rootInstanceId": "8efd22a8-b4ba-535f-bcef-d02bbf41ca65",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.6
+  },
+  "instances": {
+    "8efd22a8-b4ba-535f-bcef-d02bbf41ca65": {
+      "componentId": "hf-exploded-stack-scene",
+      "values": {
+        "title": "3D磨砂玻璃系统架构爆炸分层",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

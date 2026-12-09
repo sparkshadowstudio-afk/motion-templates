@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "sc-word-relay-filmstrip",
+  "revision": 0,
+  "rootInstanceId": "77e5bf33-2928-55fa-b25b-a41d35a7248d",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.7
+  },
+  "instances": {
+    "77e5bf33-2928-55fa-b25b-a41d35a7248d": {
+      "componentId": "sc-word-relay-filmstrip-scene",
+      "values": {
+        "title": "暗场胶片分镜带同步金句接力",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

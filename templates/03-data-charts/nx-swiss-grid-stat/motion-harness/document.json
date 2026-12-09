@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "nx-swiss-grid-stat",
+  "revision": 0,
+  "rootInstanceId": "99ebe97d-0f58-5771-8423-04e185e0a91b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3.5
+  },
+  "instances": {
+    "99ebe97d-0f58-5771-8423-04e185e0a91b": {
+      "componentId": "nx-swiss-grid-stat-scene",
+      "values": {
+        "title": "瑞士国际网格巨幅统计海报",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

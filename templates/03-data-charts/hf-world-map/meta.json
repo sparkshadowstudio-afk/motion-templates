@@ -1,0 +1,16 @@
+{
+  "rank": 114,
+  "slug": "hf-world-map",
+  "title_zh": "全球区域热力数据世界地图",
+  "subtitleTag": "世界热力图",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.6,
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "HyperFrames Official 焕影适配版 (Apache-2.0)",
+  "hasStyleBible": false
+}

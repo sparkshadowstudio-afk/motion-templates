@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-04-3d-render",
+  "revision": 0,
+  "rootInstanceId": "dcdb53db-0971-5ccc-9111-117ddb8b054d",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "dcdb53db-0971-5ccc-9111-117ddb8b054d": {
+      "componentId": "mg-04-3d-render-scene",
+      "values": {
+        "title": "3D充气软胶立体字Q弹物理动效",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

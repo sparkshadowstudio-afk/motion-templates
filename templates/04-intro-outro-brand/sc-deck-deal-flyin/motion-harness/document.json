@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "sc-deck-deal-flyin",
+  "revision": 0,
+  "rootInstanceId": "ef02f412-2040-531d-899b-bcfea1c153df",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.8
+  },
+  "instances": {
+    "ef02f412-2040-531d-899b-bcfea1c153df": {
+      "componentId": "sc-deck-deal-flyin-scene",
+      "values": {
+        "title": "暗黑石板桌面发牌金属巨幕秀",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

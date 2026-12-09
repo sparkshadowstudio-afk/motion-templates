@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-01-flat-vector",
+  "revision": 0,
+  "rootInstanceId": "93d7f105-6ec3-585d-a1b9-2420a69ade68",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "93d7f105-6ec3-585d-a1b9-2420a69ade68": {
+      "componentId": "mg-01-flat-vector-scene",
+      "values": {
+        "title": "撞色人物四宫格扁平矢量故事MG",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "hf-split-flap-board",
+  "revision": 0,
+  "rootInstanceId": "655e5b0d-5da7-533f-be6b-91f554271cd5",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 3.35
+  },
+  "instances": {
+    "655e5b0d-5da7-533f-be6b-91f554271cd5": {
+      "componentId": "hf-split-flap-board-scene",
+      "values": {
+        "title": "复古机场机械翻牌大屏",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>16-bit 复古都市屋顶像素跑酷 · SPARK CITY</title>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #090814; }
+  #c { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+
+<script type="module">
+// 16-bit Handcrafted Indexed-Palette City Rooftop Parkour — SPARK CITY / 像素跑酷
+// Strict 32-color master palette + 6-stage Day->Golden->Sunset->Dusk->Night LUT + Bayer crystal light-pool + subtle k=0.03 retro display pass.
+window.DEMO = { width: 1920, height: 1080, fps: 30, duration: 10, motionBlur: { samples: 1, shutter: 0.5 } };
+const W = 320, H = 180, FPS = 30;
+
+await document.fonts.load('8px "Press Start 2P"', 'SCORE0123456789PRESSSTARTx+');
+await document.fonts.load('12px "Fusion Pixel 12"', '像素跑酷开启神秘宝箱欢迎来到焕影之城');
+await document.fonts.ready;
+
+// === 1. STRICT 32-COLOR HARMONIZED 16-BIT MASTER PALETTE ===
+const HEX = [
+  '0d0b1a','1b1a33','2a2f5a','3d4a8a','4f6fc0','5b9bea','8cc8f5','c8ecff', // 0-7: deep indigo -> clear sky blue
+  'ffffff','3b1f47','6b2d5c','b0415f','e8665a','f59a4a','ffd166','fff3b0', // 8: white, 9-15: plum -> coral -> gold -> cream
+  '0f2a2a','1d4a3a','2e7a45','4fae4a','93d65a','2b1a1f','5a3326','8a5236', // 16-20: foliage greens, 21-23: dark terracotta
+  'c07a45','e8b27c','7a1f2e','d23c3c','ffc9a0','4a5270','7d88a8','b8c2d9', // 24-25: warm brick/sand, 26-27: crimson, 28: skin, 29-31: architectural slate/steel
+];
+const MP = HEX.map(h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]);
+const NSLOT = 128;
+const SM = Array.from({ length: NSLOT }, () => [0, 0, 0, 0, 0, 0]);
+const M = i => 64 + i; // direct sprite palette slots (invariant under sky lighting)
+for (let i = 0; i < 32; i++) SM[64 + i] = [i, i, i, i, i, i];
+
+// Semantic environment material slots: [DAY, AFTERNOON, GOLDEN, SUNSET, DUSK, NIGHT]
+const E = {}; let nS = 1;
+const env = (n, a) => { E[n] = nS; SM[nS] = a; nS++; };
+env('s0',    [ 4,  4,  3,  3,  2,  1]); // zenith sky
+env('s1',    [ 5,  5,  4, 10,  3,  2]); // upper sky
+env('s2',    [ 6,  6, 25, 11, 10,  3]); // mid sky
+env('s3',    [ 7, 15, 14, 12, 11,  9]); // horizon sky
+env('s4',    [ 7, 14, 13, 13, 12, 10]); // low horizon glow
+env('sun',   [15, 15, 15, 14, 13, 13]);
+env('sunG',  [ 8, 15, 14, 13, 12, 11]);
+env('clL',   [ 8,  8, 15, 13, 11,  3]); // cloud highlight
+env('clD',   [31, 25, 24, 11, 10,  2]); // cloud shadow
+env('farD',  [ 5, 29, 29, 10,  9,  1]); // far city body
+env('farL',  [ 6, 30, 24, 11, 10,  2]); // far city sunlit rim
+env('farW',  [ 7, 15, 15, 14, 14, 14]); // far city lit windows (sky refl by day -> warm gold at night!)
+env('midD',  [29, 29, 22,  9,  1,  1]); // mid skyline shadow wall
+env('midM',  [30, 30, 29, 10,  2,  2]); // mid skyline main masonry
+env('midL',  [31, 25, 25, 12, 10,  3]); // mid skyline sunlit edge
+env('winD',  [ 3,  3,  2,  1,  1,  0]); // unlit window
+env('winL',  [ 7,  7, 15, 14, 14, 14]); // lit window (cool glass by day -> golden glow at dusk/night!)
+env('winB',  [ 6,  6, 14, 13, 15, 15]); // bright accent window
+env('viad',  [22, 22, 21,  9,  1,  0]); // elevated train viaduct dark
+env('vial',  [23, 23, 22, 10,  2,  1]); // viaduct brick
+env('brD',   [22, 22, 22, 21, 21,  1]); // foreground rooftop dark mortar / shadow
+env('brM',   [23, 23, 23, 22, 22, 21]); // foreground rooftop brick mid
+env('brL',   [24, 24, 24, 23, 23, 22]); // foreground rooftop brick highlight
+env('conD',  [29, 29, 29,  9,  2,  1]); // concrete ledge shadow
+env('conM',  [30, 30, 25, 11, 29,  2]); // concrete ledge mid
+env('conL',  [31, 31, 15, 14, 30, 29]); // concrete ledge top bevel
+env('folD',  [17, 17, 17,  9, 16, 16]); // rooftop tree/bush shadow
+env('folM',  [18, 18, 18, 17, 17, 16]); // rooftop tree/bush mid
+env('folL',  [19, 20, 20, 24, 18, 17]); // rooftop tree/bush highlight
+env('sign',  [27, 27, 27, 12, 12, 12]); // warm coral billboard accent
+env('signG', [15, 15, 15, 15, 14, 14]); // warm illuminated signboard glow
+for (let k = 0; k < 4; k++) env('st' + k, [8, 8, 8, 8, 8, 8]);
+const STS = [E.st0, E.st1, E.st2, E.st3];
+const STAR_SEQ = [8, 31, 29, 31];
+
+function nearest(r, g, b) {
+  let bi = 0, bd = 1e18;
+  for (let i = 0; i < 32; i++) {
+    const p = MP[i];
+    const d = 0.3 * (p[0] - r) ** 2 + 0.59 * (p[1] - g) ** 2 + 0.11 * (p[2] - b) ** 2;
+    if (d < bd) { bd = d; bi = i; }
+  }
+  return bi;
+}
+const mixIdx = (a, b, t) => {
+  const A = MP[a], B = MP[b];
+  return nearest(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+};
+
+const T_OPEN = 6.35;
+const FLASH = Math.round(T_OPEN * FPS);
+const TRANS = [
+  [Math.round(2.1 * FPS), 0, 1], // Day -> Afternoon
+  [Math.round(3.6 * FPS), 1, 2], // Afternoon -> Golden Hour
+  [Math.round(5.0 * FPS), 2, 3], // Golden -> Sunset
+  [Math.round(5.9 * FPS), 3, 4], // Sunset -> Dusk
+];
+function stageOf(f) {
+  for (const [T, a, b] of TRANS) if (f >= T && f < T + 8) return [a, b, (f - T) / 8];
+  const s = f < TRANS[0][0] ? 0 : f < TRANS[1][0] ? 1 : f < TRANS[2][0] ? 2 : f < TRANS[3][0] ? 3 : f < FLASH ? 4 : 5;
+  return [s, s, 0];
+}
+function makeLUT(f, st = null, out = null) {
+  const lut = out || new Uint8Array(NSLOT);
+  const [a, b, t] = st === null ? stageOf(f) : st;
+  for (let s = 0; s < NSLOT; s++) lut[s] = t ? mixIdx(SM[s][a], SM[s][b], t) : SM[s][a];
+  const sp = Math.floor(f / 4);
+  for (let k = 0; k < 4; k++) lut[STS[k]] = STAR_SEQ[(k + sp) & 3];
+  if (f === FLASH || f === FLASH + 1) {
+    const k = f === FLASH ? 0.48 : 0.22;
+    for (let s = 0; s < 64; s++) lut[s] = mixIdx(lut[s], 15, k);
+  }
+  return lut;
+}
+
+// === 2. INDEXED PIXEL BUFFER + 4x4 BAYER DITHER HELPERS ===
+const IB = new Uint8Array(W * H);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+const px = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) IB[y * W + x] = c; };
+const rect = (x, y, w, h, c) => {
+  const x0 = Math.max(0, x | 0), y0 = Math.max(0, y | 0);
+  const x1 = Math.min(W, (x + w) | 0), y1 = Math.min(H, (y + h) | 0);
+  for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) IB[j * W + i] = c;
+};
+const BAY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const bay = (x, y) => (BAY[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
+function hash(x, y) {
+  let h = (x * 374761393 + y * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// === 3. HANDCRAFTED SPRITE COMPILER WITH AUTOMATIC 1PX #0d0b1a OUTLINE ===
+const LEG = {
+  k: M(0), w: M(8), r: M(27), R: M(26), o: M(12), s: M(28), S: M(25),
+  b: M(4), B: M(3), c: M(5), v: M(6), z: M(7), y: M(14), Y: M(13), u: M(15),
+  l: M(23), L: M(22), e: M(21), t: M(24), p: M(11), P: M(10),
+  g: M(19), G: M(18), q: M(20), n: M(2), x: M(1), i: M(29), I: M(30), h: M(31),
+};
+function spr(rows) {
+  const h = rows.length, w = Math.max(...rows.map(r => r.length));
+  const d = new Uint8Array(w * h);
+  rows.forEach((r, y) => { for (let x = 0; x < r.length; x++) { const c = LEG[r[x]]; if (c) d[y * w + x] = c; } });
+  return { w, h, d };
+}
+function outline(s, col = M(0)) {
+  const w = s.w + 2, h = s.h + 2, d = new Uint8Array(w * h);
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (s.d[y * s.w + x]) d[(y + 1) * w + x + 1] = s.d[y * s.w + x];
+  const o = d.slice();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!d[y * w + x]) {
+    if ((x > 0 && d[y * w + x - 1]) || (x < w - 1 && d[y * w + x + 1]) || (y > 0 && d[(y - 1) * w + x]) || (y < h - 1 && d[(y + 1) * w + x])) o[y * w + x] = col;
+  }
+  return { w, h, d: o };
+}
+function blit(s, x, y, flip = false) {
+  const ix = Math.round(x), iy = Math.round(y);
+  for (let j = 0; j < s.h; j++) {
+    const yy = iy + j; if (yy < 0 || yy >= H) continue;
+    for (let i = 0; i < s.w; i++) {
+      const c = s.d[j * s.w + (flip ? s.w - 1 - i : i)];
+      if (!c) continue;
+      const xx = ix + i; if (xx < 0 || xx >= W) continue;
+      IB[yy * W + xx] = c;
+    }
+  }
+}
+const O = rows => outline(spr(rows));
+
+// === ORIGINAL URBAN PARKOUR HERO ("SPARK RUNNER"): Teal Cap + Spiky Indigo Hair + Yellow Hoodie + Flowing Coral Scarf! ===
+const HEAD = spr([
+  '..ccccccc..',
+  '.cvvvccccb.',
+  'bccccbbbbbB',
+  '.nBBnssssn.',
+  '.nnNsssskss',
+  '.nNNsssskss',
+  '..nNSssssS.',
+  '...NSSSSS..',
+]);
+const HEAD_BLINK = { ...HEAD, d: HEAD.d.map(c => (c === M(0) ? M(25) : c)) };
+
+function makeHero(pose, blink = false) {
+  const W0 = 22, H0 = 24, d = new Uint8Array(W0 * H0);
+  const put = (x, y, c) => { if (x >= 0 && x < W0 && y >= 0 && y < H0) d[y * W0 + x] = c; };
+  const bx = 6, by = 5 + (pose.bob || 0);
+  // Flowing coral-red scarf tail behind neck
+  const scarf = pose.scarf || [[-5, 6], [-4, 6], [-3, 7], [-2, 7], [-1, 7]];
+  for (let i = 0; i < scarf.length; i++) {
+    const [sx, sy] = scarf[i];
+    put(bx + sx + 2, by + sy, i < 2 ? M(12) : M(27));
+    put(bx + sx + 2, by + sy + 1, M(26));
+  }
+  // Back arm
+  put(bx + 5 + pose.bh[0], by + 8 + pose.bh[1], M(13));
+  put(bx + 5 + pose.bh[0], by + 9 + pose.bh[1], M(28));
+  // Back leg + sneaker
+  put(bx + 4 + pose.bf[0], by + 12 + pose.bf[1], M(2));
+  put(bx + 5 + pose.bf[0], by + 12 + pose.bf[1], M(2));
+  put(bx + 4 + pose.bf[0], by + 13 + pose.bf[1], M(27));
+  put(bx + 5 + pose.bf[0], by + 13 + pose.bf[1], M(8));
+  // Yellow street hoodie torso with white stripe & coral collar
+  for (let y = 7; y <= 12; y++) {
+    for (let x = 2; x <= 7; x++) {
+      let col = M(14);
+      if (y === 7) col = M(27); // coral scarf wrap around neck
+      else if (y === 10) col = M(8); // crisp white hoodie chest stripe
+      else if (x === 2 || y === 12) col = M(13); // warm gold shading
+      put(bx + x, by + y, col);
+    }
+  }
+  // Front leg + sneaker
+  put(bx + 4 + pose.ff[0], by + 12 + pose.ff[1], M(3));
+  put(bx + 5 + pose.ff[0], by + 12 + pose.ff[1], M(4));
+  put(bx + 4 + pose.ff[0], by + 13 + pose.ff[1], M(27));
+  put(bx + 5 + pose.ff[0], by + 13 + pose.ff[1], M(8));
+  put(bx + 6 + pose.ff[0], by + 13 + pose.ff[1], M(8));
+  // Front arm (hoodie sleeve + hand)
+  put(bx + 4 + pose.fh[0], by + 8 + pose.fh[1], M(14));
+  put(bx + 4 + pose.fh[0], by + 9 + pose.fh[1], M(28));
+  // Head
+  const hd = blink ? HEAD_BLINK : HEAD;
+  for (let j = 0; j < hd.h; j++) for (let i = 0; i < hd.w; i++) {
+    const c = hd.d[j * hd.w + i];
+    if (c) put(bx + i - 1, by + j - 1, c);
+  }
+  return outline({ w: W0, h: H0, d });
+}
+
+const RUN_FRAMES = [
+  { bob: 0, bf: [-3, 2], ff: [2, 3], bh: [3, 0], fh: [-2, 1], scarf: [[-5, 6], [-4, 6], [-3, 7], [-2, 7], [-1, 7]] },
+  { bob: 1, bf: [-2, 2], ff: [1, 3], bh: [2, 1], fh: [-1, 2], scarf: [[-5, 7], [-4, 6], [-3, 6], [-2, 7], [-1, 7]] },
+  { bob: 0, bf: [0, 2],  ff: [-1, 3], bh: [0, 2], fh: [1, 2], scarf: [[-4, 7], [-3, 7], [-2, 7], [-1, 7]] },
+  { bob: 0, bf: [2, 3],  ff: [-3, 2], bh: [-2, 1], fh: [3, 0], scarf: [[-5, 6], [-4, 7], [-3, 7], [-2, 7], [-1, 7]] },
+  { bob: 1, bf: [1, 3],  ff: [-2, 2], bh: [-1, 2], fh: [2, 1], scarf: [[-5, 6], [-4, 6], [-3, 7], [-2, 7], [-1, 7]] },
+  { bob: 0, bf: [-1, 3], ff: [0, 2], bh: [1, 2], fh: [0, 2], scarf: [[-4, 6], [-3, 7], [-2, 7], [-1, 7]] },
+].map(p => makeHero(p));
+
+const HERO_JUMP_UP = makeHero({ bob: 0, bf: [-2, 1], ff: [2, 2], bh: [-2, -2], fh: [3, -3], scarf: [[-5, 8], [-4, 8], [-3, 7], [-2, 7], [-1, 7]] });
+const HERO_JUMP_DN = makeHero({ bob: 0, bf: [-2, 3], ff: [2, 2], bh: [-2, -3], fh: [2, -3], scarf: [[-4, 5], [-3, 5], [-2, 6], [-1, 7]] });
+const HERO_IDLE0   = makeHero({ bob: 0, bf: [-1, 3], ff: [1, 3], bh: [0, 2], fh: [0, 2], scarf: [[-2, 7], [-2, 8], [-1, 8]] });
+const HERO_IDLE1   = makeHero({ bob: 0, bf: [-1, 3], ff: [1, 3], bh: [0, 2], fh: [0, 2], scarf: [[-2, 7], [-2, 8], [-1, 8]] }, true);
+
+// Hero cheering pose holding the glowing Spark Crystal proudly overhead with outstretched arms!
+const HERO_WIN = (() => {
+  const W0 = 22, H0 = 24, d = new Uint8Array(W0 * H0);
+  const put = (x, y, c) => { if (x >= 0 && x < W0 && y >= 0 && y < H0) d[y * W0 + x] = c; };
+  const bx = 6, by = 5;
+  // Wide raised V-arms cradling the crystal orb overhead!
+  const L_ARM = [[1, 8], [0, 7], [-1, 6], [-1, 5], [0, 4], [0, 3], [1, 2], [2, 1]];
+  const R_ARM = [[8, 8], [9, 7], [10, 6], [10, 5], [9, 4], [9, 3], [8, 2], [7, 1]];
+  for (let i = 0; i < L_ARM.length; i++) {
+    const col = i >= 6 ? M(28) : M(14);
+    put(bx + L_ARM[i][0], by + L_ARM[i][1], col);
+    put(bx + L_ARM[i][0] + 1, by + L_ARM[i][1], col);
+    put(bx + R_ARM[i][0], by + R_ARM[i][1], col);
+    put(bx + R_ARM[i][0] - 1, by + R_ARM[i][1], col);
+  }
+  // Scarf hanging gently
+  put(bx + 1, by + 9, M(27)); put(bx + 0, by + 10, M(26));
+  // Hoodie
+  for (let y = 7; y <= 12; y++) for (let x = 2; x <= 7; x++) {
+    put(bx + x, by + y, y === 7 ? M(27) : (y === 10 ? M(8) : (x === 2 || y === 12 ? M(13) : M(14))));
+  }
+  // Legs & sneakers planted proudly
+  for (const lx of [3, 6]) {
+    put(bx + lx, by + 13, M(3)); put(bx + lx, by + 14, M(3));
+    put(bx + lx, by + 15, M(27)); put(bx + lx + 1, by + 15, M(8));
+  }
+  for (let j = 0; j < HEAD.h; j++) for (let i = 0; i < HEAD.w; i++) {
+    const c = HEAD.d[j * HEAD.w + i];
+    if (c) put(bx + i - 1, by + j - 1, c);
+  }
+  return outline({ w: W0, h: H0, d });
+})();
+
+// Spinning Golden Coin sprites (4-frame classic pixel glint)
+const COINS_SPR = [
+  O(['.uuuy.', 'uwuyyy', 'uwuYyy', 'uuyYyy', 'uyyYYy', '.yYYy.']),
+  O(['.uuy.', 'uwuyy', 'uuyYy', 'uuyYy', 'uyYYy', '.yYy.']),
+  O(['.uy.', 'uwy', 'uyY', 'uyY', 'yYY', '.Y.']),
+  O(['.uuy.', 'uwuyy', 'uuyYy', 'uuyYy', 'uyYYy', '.yYy.']),
+];
+
+// Hand-shaded 18x14 Iron-Bound Wooden Treasure Chest (Closed & Open)
+const CHEST_CLOSED = O([
+  '.hIIIIIIIIIIIIIIh.',
+  'hIttttttttttttttIh',
+  'IttllllllllllllttI',
+  'ItttttttyytttttttI',
+  'IIIIIIIIyyIIIIIIII',
+  'iillllliyyilllllii',
+  'iillllliiiilllllii',
+  'iilLLLLLLLLLLLLlii',
+  'iilLLLLLLLLLLLLlii',
+  'iieeeeeeeeeeeeeeii',
+  'iiiiiiiiiiiiiiiiii',
+]);
+const CHEST_OPEN = O([
+  '.hIIIIIIIIIIIIIIh.',
+  'hIeeeeeeeeeeeeeeIh',
+  'IeeeeeeeeeeeeeeeeI',
+  'hIIIIIIIIIIIIIIIIh',
+  'IuuuyyyuuuuuyyyuuI',
+  'IIIIIIIIyyIIIIIIII',
+  'iillllliyyilllllii',
+  'iillllliiiilllllii',
+  'iilLLLLLLLLLLLLlii',
+  'iilLLLLLLLLLLLLlii',
+  'iieeeeeeeeeeeeeeii',
+  'iiiiiiiiiiiiiiiiii',
+]);
+
+// Glowing Crystal Orb (9x9 + 1px dark outline)
+const ORB_SPR = O([
+  '..zwwz..',
+  '.zwwwwv.',
+  'zwwvvvvc',
+  'zwvvvccb',
+  'zvvccbbB',
+  '.vccbbB.',
+  '..cBBB..',
+]);
+
+// === 4. BITMAP TEXT + CHISELED BEVELED GOLD PIXEL TITLE ("SPARK CITY") ===
+const gCache = new Map();
+function drawBitmapText(str, x, y, fam, size, fillIdx, shadowIdx = M(0), spacing = 0, maxChars = Infinity) {
+  let cx = Math.round(x), cy = Math.round(y), cnt = 0;
+  for (const ch of str) {
+    if (cnt++ >= maxChars) break;
+    const key = `${fam}|${size}|${ch}`;
+    let g = gCache.get(key);
+    if (!g) {
+      const c = document.createElement('canvas');
+      c.width = size * 2 + 4; c.height = size * 2 + 4;
+      const g2 = c.getContext('2d');
+      g2.font = `bold ${size}px "${fam}", "SimSun", monospace`;
+      g2.fillStyle = '#fff'; g2.textBaseline = 'top';
+      g2.fillText(ch, 1, 2);
+      const d = g2.getImageData(0, 0, c.width, c.height).data;
+      const pts = [];
+      for (let py = 0; py < c.height; py++)
+        for (let px0 = 0; px0 < c.width; px0++)
+          if (d[(py * c.width + px0) * 4 + 3] > 118) pts.push([px0, py]);
+      g = { pts, adv: Math.max(5, Math.round(g2.measureText(ch).width)) };
+      gCache.set(key, g);
+    }
+    if (shadowIdx !== null) for (const [gx, gy] of g.pts) px(cx + gx + 1, cy + gy + 1, shadowIdx);
+    for (const [gx, gy] of g.pts) px(cx + gx, cy + gy, fillIdx);
+    cx += g.adv + spacing;
+  }
+  return cx - Math.round(x);
+}
+
+// Handcrafted chunky 16-bit SNES gold logo ('SPARK' / 'CITY') with Bayer-dithered metallic gold->amber->crimson gradient!
+const LOGO_GLYPHS = {
+  S: ['0111110','1110011','1100000','0111110','0000111','1100111','0111110'],
+  P: ['1111110','1100011','1100011','1111110','1100000','1100000','1100000'],
+  A: ['0011100','0110110','1100011','1111111','1100011','1100011','1100011'],
+  R: ['1111110','1100011','1100011','1111110','1101100','1100110','1100011'],
+  K: ['1100011','1100110','1101100','1111000','1101100','1100110','1100011'],
+  C: ['0111110','1100011','1100000','1100000','1100000','1100011','0111110'],
+  I: ['111111','001100','001100','001100','001100','001100','111111'],
+  T: ['1111111','0011100','0011100','0011100','0011100','0011100','0011100'],
+  Y: ['1100011','1100011','0110110','0011100','0011100','0011100','0011100'],
+};
+function buildLogoWord(word, cell = 3, gap = 3) {
+  let tw = 0;
+  for (let i = 0; i < word.length; i++) tw += LOGO_GLYPHS[word[i]][0].length * cell + (i ? gap : 0);
+  const th = 7 * cell + 4;
+  const grid = Array.from({ length: th }, () => new Uint8Array(tw));
+  let ox = 0;
+  for (const ch of word) {
+    const g = LOGO_GLYPHS[ch];
+    for (let r = 0; r < g.length; r++) {
+      for (let c = 0; c < g[r].length; c++) {
+        if (g[r][c] === '1') {
+          for (let dy = 0; dy < cell; dy++)
+            for (let dx = 0; dx < cell; dx++)
+              grid[r * cell + dy][ox + c * cell + dx] = 1;
+        }
+      }
+    }
+    ox += g[0].length * cell + gap;
+  }
+  return { grid, w: tw, h: 7 * cell };
+}
+const LOGO_TOP = buildLogoWord('SPARK', 4, 4);
+const LOGO_BOT = buildLogoWord('CITY', 4, 4);
+
+function drawGoldWord(L, cx, y0) {
+  const x0 = Math.round(cx - L.w / 2), iy = Math.round(y0);
+  const at = (x, y) => x >= 0 && y >= 0 && x < L.w && y < L.h && L.grid[y][x] === 1;
+  // Pass 1: 3px deep crimson block extrusion + crisp 1px #0d0b1a outline
+  for (let y = 0; y < L.h; y++) {
+    for (let x = 0; x < L.w; x++) {
+      if (!L.grid[y][x]) continue;
+      for (let ey = 1; ey <= 3; ey++) {
+        if (!at(x, y + ey)) px(x0 + x, iy + y + ey, ey === 3 ? M(26) : M(27));
+      }
+      for (let oy = -1; oy <= 4; oy++) for (let ox = -1; ox <= 1; ox++) {
+        if (ox === 0 && oy >= 0 && oy <= 3) continue;
+        if (!at(x + ox, y + oy) && !at(x + ox, y + oy - 1) && !at(x + ox, y + oy - 2)) {
+          px(x0 + x + ox, iy + y + oy, M(0));
+        }
+      }
+    }
+  }
+  // Pass 2: Bayer-dithered metallic gold -> amber -> coral vertical ramp + white top edge specular
+  const ramp = [M(8), M(15), M(14), M(13), M(12), M(27)];
+  for (let y = 0; y < L.h; y++) {
+    const u = y / Math.max(1, L.h - 1);
+    const pos = u * (ramp.length - 1.2);
+    const idx = Math.min(ramp.length - 2, Math.floor(pos));
+    const frac = pos - idx;
+    for (let x = 0; x < L.w; x++) {
+      if (!L.grid[y][x]) continue;
+      let col = frac > bay(x, y) ? ramp[idx + 1] : ramp[idx];
+      if (!at(x, y - 1)) col = M(8); // crisp 1px white bevel highlight along top!
+      else if (!at(x, y + 1)) col = M(26); // dark bevel along bottom!
+      px(x0 + x, iy + y, col);
+    }
+  }
+}
+
+// === 5. CITY ROOFTOP COURSE & PARALLAX ARCHITECTURE ===
+const ROOFS = [
+  { x0: -20, x1: 196, y: 140, style: 'brick' },
+  { x0: 234, x1: 392, y: 128, style: 'slate' },
+  { x0: 428, x1: 690, y: 136, style: 'brick' },
+];
+const COINS = [
+  { x: 96,  y: 112, at: 1.15 }, { x: 114, y: 108, at: 1.38 }, { x: 132, y: 112, at: 1.60 },
+  { x: 215, y: 94,  at: 2.82 }, { x: 336, y: 102, at: 4.10 },
+  { x: 364, y: 86,  at: 4.55 }, { x: 410, y: 78,  at: 4.95 }, { x: 478, y: 110, at: 5.58 },
+];
+const CHEST_X = 538, CHEST_Y = 136;
+
+const FAR_TOWERS = Array.from({ length: 28 }, (_, i) => ({
+  x: i * 24 - 16, w: 16 + Math.floor(hash(i, 1) * 14), h: 36 + Math.floor(hash(i, 2) * 58),
+  stepped: hash(i, 3) > 0.45, spire: hash(i, 4) > 0.55,
+}));
+const MID_BLDGS = Array.from({ length: 24 }, (_, i) => ({
+  x: i * 32 - 14, w: 22 + Math.floor(hash(i, 11) * 16), h: 48 + Math.floor(hash(i, 12) * 56),
+  waterTower: hash(i, 13) > 0.62, awning: hash(i, 14) > 0.5,
+}));
+
+function heroAt(t) {
+  if (t < 2.35) {
+    const x = lerp(34, 188, t / 2.35);
+    let y = 140, state = 'run';
+    if (t > 0.95 && t < 1.78) {
+      const u = (t - 0.95) / 0.83;
+      y = 140 - Math.sin(u * Math.PI) * 26;
+      state = u < 0.5 ? 'up' : 'dn';
+    }
+    return { x, y, state };
+  }
+  if (t < 3.22) {
+    const u = (t - 2.35) / 0.87;
+    return { x: lerp(188, 244, u), y: lerp(140, 128, u) - Math.sin(u * Math.PI) * 34, state: u < 0.5 ? 'up' : 'dn' };
+  }
+  if (t < 4.35) {
+    return { x: lerp(244, 362, (t - 3.22) / 1.13), y: 128, state: 'run' };
+  }
+  if (t < 5.32) {
+    const u = (t - 4.35) / 0.97;
+    return { x: lerp(362, 444, u), y: lerp(128, 136, u) - Math.sin(u * Math.PI) * 52, state: u < 0.5 ? 'up' : 'dn' };
+  }
+  if (t < 6.20) {
+    const u = smooth((t - 5.32) / 0.88);
+    return { x: lerp(444, 514, u), y: 136, state: u > 0.88 ? 'idle' : 'run' };
+  }
+  const dt = t - T_OPEN;
+  const hop = dt > 0 && dt < 0.45 ? Math.sin((dt / 0.45) * Math.PI) * 6 : 0;
+  return { x: 514, y: 136 - hop, state: dt >= 0.42 ? 'win' : 'idle' };
+}
+
+function drawSky(f, camX) {
+  // Classic 5-band 16-bit SNES sky with crisp horizontal 4x4 Bayer dithering seams!
+  const bands = [
+    [0,  26, E.s0, E.s1],
+    [26, 56, E.s1, E.s2],
+    [56, 86, E.s2, E.s3],
+    [86, 118, E.s3, E.s4],
+    [118, 180, E.s4, E.s4],
+  ];
+  for (const [y0, y1, cA, cB] of bands) {
+    for (let y = y0; y < y1; y++) {
+      const seam = y >= y1 - 8 ? (y - (y1 - 8)) / 8 : 0;
+      for (let x = 0; x < W; x++) {
+        IB[y * W + x] = (seam > 0 && seam > bay(x, y)) ? cB : cA;
+      }
+    }
+  }
+
+  // Twinkling pixel stars appear cleanly during Dusk & Night (f >= 150)!
+  if (f >= 150) {
+    const starVis = clamp((f - 150) / 36, 0, 1);
+    for (let i = 0; i < 44; i++) {
+      if (i / 44 > starVis) continue;
+      const sx = Math.floor(hash(i, 31) * W);
+      const sy = Math.floor(hash(i, 32) * 76) + 5;
+      px(sx, sy, STS[i & 3]);
+      if (i % 7 === 0 && ((f + i) & 7) < 3) {
+        px(sx - 1, sy, E.s2); px(sx + 1, sy, E.s2);
+      }
+    }
+  }
+
+  // Setting warm pixel sun (solid disc + 2-level circular Bayer-dithered halo sinking smoothly behind the skyline!)
+  const sx = Math.round(244 - camX * 0.03);
+  const sy = Math.round(44 + f * 0.34);
+  if (sy < 142) {
+    for (let dy = -22; dy <= 22; dy++) {
+      for (let dx = -22; dx <= 22; dx++) {
+        const d = Math.hypot(dx, dy);
+        if (d <= 10.5) px(sx + dx, sy + dy, E.sun);
+        else if (d <= 21) {
+          const u = 1 - (d - 10.5) / 10.5;
+          if (u * 0.72 > bay(sx + dx, sy + dy)) px(sx + dx, sy + dy, E.sunG);
+        }
+      }
+    }
+  }
+
+  // Handcrafted fluffy 2-tone SNES pixel clouds with flat warm bases
+  const clouds = [[28, 22, 34], [116, 14, 42], [204, 28, 32], [292, 18, 38], [364, 25, 36]];
+  for (const [cx0, cy, cw] of clouds) {
+    const cx = Math.round(((cx0 - camX * 0.08 - f * 0.12) % (W + 70) + (W + 70)) % (W + 70) - 35);
+    rect(cx + 3, cy + 5, cw - 6, 4, E.clD);
+    rect(cx + 1, cy + 3, cw - 2, 4, E.clL);
+    rect(cx + 5, cy, cw - 10, 4, E.clL);
+    rect(cx + 9, cy - 2, cw - 18, 3, E.clL);
+    // Crisp flat cloud under-shadow
+    rect(cx + 2, cy + 7, cw - 4, 2, E.clD);
+  }
+}
+
+function drawCityLayers(f, camX) {
+  // Layer 1: Far architectural skyline with sunlit bevel rims & stepped crowns
+  for (const b of FAR_TOWERS) {
+    const sx = Math.round(b.x - camX * 0.18);
+    if (sx + b.w < -4 || sx > W + 4) continue;
+    const sy = 152 - b.h;
+    rect(sx, sy, b.w, b.h + 30, E.farD);
+    rect(sx, sy, 2, b.h, E.farL); // sunlit left edge
+    rect(sx, sy, b.w, 1, E.farL); // sunlit roof edge
+    if (b.stepped && b.w >= 18) {
+      rect(sx + 3, sy - 6, b.w - 6, 6, E.farD);
+      rect(sx + 3, sy - 6, 2, 6, E.farL);
+    }
+    if (b.spire) rect(sx + (b.w >> 1), sy - 14, 1, 14, E.farL);
+    for (let wy = sy + 5; wy < 146; wy += 5)
+      for (let wx = sx + 4; wx < sx + b.w - 3; wx += 4)
+        if (hash(wx + b.x, wy) > 0.62) rect(wx, wy, 2, 2, E.farW);
+  }
+
+  // Layer 2: Mid-ground detailed city buildings + brick viaduct & commuter train!
+  for (const b of MID_BLDGS) {
+    const sx = Math.round(b.x - camX * 0.42);
+    if (sx + b.w < -16 || sx > W + 16) continue;
+    const sy = 166 - b.h;
+    rect(sx, sy, b.w, b.h + 20, E.midM);
+    rect(sx, sy, 2, b.h, E.midL);         // left sunlit face
+    rect(sx + b.w - 3, sy, 3, b.h, E.midD); // right shadow edge
+    rect(sx, sy, b.w, 2, E.midL);         // cornice highlight
+    rect(sx, sy + 2, b.w, 1, E.midD);     // cornice shadow
+    // Structured 16-bit apartment window grids with sills!
+    for (let wy = sy + 6; wy < 162; wy += 7) {
+      for (let wx = sx + 4; wx < sx + b.w - 5; wx += 6) {
+        const hv = hash(wx + b.x, wy);
+        const wCol = hv > 0.72 ? E.winB : (hv > 0.46 ? E.winL : E.winD);
+        rect(wx, wy, 4, 4, wCol);
+        rect(wx, wy + 4, 4, 1, E.midD); // window sill shadow
+      }
+    }
+    // Hand-pixelated wooden water tower on rooftop
+    if (b.waterTower) {
+      rect(sx + 5, sy - 4, 1, 4, E.midD); rect(sx + 11, sy - 4, 1, 4, E.midD);
+      rect(sx + 4, sy - 10, 9, 6, E.brM);
+      rect(sx + 4, sy - 10, 3, 6, E.brL);
+      rect(sx + 3, sy - 11, 11, 1, E.conL);
+      rect(sx + 5, sy - 13, 7, 2, E.conM);
+    }
+  }
+
+  // Elevated brick railway viaduct + retro cream-coral pixel commuter train!
+  const vy = 132;
+  rect(0, vy, W, 3, E.conM);
+  rect(0, vy, W, 1, E.conL);
+  rect(0, vy + 3, W, 3, E.viad);
+  const tx = Math.round(((f * 1.9 - camX * 0.32) % (W + 140) + (W + 140)) % (W + 140) - 70);
+  rect(tx, vy - 7, 56, 7, M(8));
+  rect(tx, vy - 4, 56, 2, E.sign);
+  rect(tx, vy - 1, 56, 1, M(29));
+  for (let wx = 3; wx < 52; wx += 7) rect(tx + wx, vy - 6, 5, 2, E.winL);
+}
+
+function drawBrickTile(x, y, w, h, style) {
+  const cD = style === 'brick' ? E.brD : E.conD;
+  const cM = style === 'brick' ? E.brM : E.conM;
+  const cL = style === 'brick' ? E.brL : E.conL;
+  rect(x, y, w, h, cM);
+  // Crisp staggered 16x8 handcrafted masonry courses (matching ref_20_a.png brick richness!)
+  for (let row = 0; row * 8 < h; row++) {
+    const ry = y + row * 8;
+    const off = (row & 1) ? 8 : 0;
+    rect(x, ry, w, 1, cL); // top highlight edge
+    rect(x, ry + 7, w, 1, cD); // horizontal mortar seam
+    for (let bx = x - off; bx < x + w; bx += 16) {
+      if (bx >= x && bx < x + w) {
+        rect(bx, ry, 1, Math.min(8, y + h - ry), cD); // vertical mortar seam
+        if (bx + 1 < x + w) rect(bx + 1, ry + 1, 1, Math.min(6, y + h - ry - 1), cL); // left stone highlight
+      }
+      // Subtle pixel weathering speckles
+      if (bx + 6 >= x && bx + 6 < x + w && ry + 3 < y + h) px(bx + 6, ry + 3, cD);
+      if (bx + 11 >= x && bx + 11 < x + w && ry + 5 < y + h) px(bx + 11, ry + 5, cL);
+    }
+  }
+}
+
+function drawRooftopsAndProps(f, t, camX) {
+  // Wooden/steel suspension skybridge spanning gap 1 (x=196..234)
+  const bx0 = Math.round(196 - camX), bx1 = Math.round(234 - camX);
+  for (let x = bx0; x <= bx1; x += 2) {
+    const sag = Math.round(Math.sin(((x - bx0) / Math.max(1, bx1 - bx0)) * Math.PI) * 3);
+    px(x, 134 + sag, E.conL);
+    px(x, 135 + sag, E.conD);
+  }
+  rect(bx0, 128, 2, 12, E.brD); rect(bx1 - 1, 122, 2, 10, E.brD);
+
+  // Foreground Rooftops with beveled concrete coping, masonry bricks & framed apartment windows!
+  for (const r of ROOFS) {
+    const x0 = Math.round(r.x0 - camX), x1 = Math.round(r.x1 - camX), w = x1 - x0;
+    if (x1 < -16 || x0 > W + 16) continue;
+    // Masonry body
+    drawBrickTile(x0, r.y + 6, w, H - r.y, r.style);
+    // Crisp concrete parapet coping on top of roof
+    rect(x0, r.y, w, 2, E.conL);
+    rect(x0, r.y + 2, w, 2, E.conM);
+    rect(x0, r.y + 4, w, 2, E.conD);
+    // Framed recessed windows along foreground building facade
+    for (let wx = x0 + 10; wx < x1 - 14; wx += 20) {
+      const lit = hash(wx, r.y) > 0.34;
+      rect(wx - 1, r.y + 11, 12, 13, E.conD);
+      rect(wx, r.y + 12, 10, 11, lit ? E.winL : E.winD);
+      rect(wx + 4, r.y + 12, 2, 11, E.conD); // vertical mullion
+      rect(wx, r.y + 17, 10, 1, E.conD);     // horizontal mullion
+      if (lit) rect(wx + 1, r.y + 13, 2, 2, M(8)); // window glint
+      rect(wx - 1, r.y + 24, 12, 2, E.conL); // stone sill
+    }
+    // Lush rooftop pixel planter bushes (adds classic 16-bit organic warmth!)
+    for (let px0 = x0 + 18; px0 < x1 - 24; px0 += 68) {
+      rect(px0, r.y - 4, 14, 4, E.brM);
+      rect(px0, r.y - 4, 14, 1, E.brL);
+      rect(px0 + 1, r.y - 8, 12, 4, E.folD);
+      rect(px0 + 2, r.y - 9, 10, 3, E.folM);
+      rect(px0 + 3, r.y - 10, 6, 2, E.folL);
+    }
+  }
+
+  // Rooftop 1: Spinning AC Unit (x=108)
+  const acX = Math.round(108 - camX), acY = 140 - 13;
+  rect(acX - 1, acY - 1, 20, 14, M(0));
+  rect(acX, acY, 18, 13, E.conM);
+  rect(acX, acY, 18, 2, E.conL);
+  rect(acX + 2, acY + 3, 8, 8, E.conD);
+  if (Math.floor(f / 3) % 2 === 0) { rect(acX + 5, acY + 4, 2, 6, E.conL); rect(acX + 3, acY + 6, 6, 2, E.conL); }
+  else { rect(acX + 4, acY + 5, 4, 4, E.conL); }
+  for (let vy = acY + 4; vy < acY + 11; vy += 2) rect(acX + 12, vy, 4, 1, E.conD);
+
+  // Rooftop 2: Classic Hand-Framed '焕影' Rooftop Signboard + Spring Jump Pad (x=352)
+  const bbX = Math.round(284 - camX), bbY = 128 - 42;
+  rect(bbX + 5, bbY + 26, 2, 16, E.conD); rect(bbX + 39, bbY + 26, 2, 16, E.conD);
+  rect(bbX - 1, bbY - 1, 48, 28, M(0));
+  rect(bbX, bbY, 46, 26, E.sign);
+  rect(bbX + 2, bbY + 2, 42, 22, M(1));
+  drawBitmapText('焕影', bbX + 9, bbY + 5, 'Fusion Pixel 12', 12, E.signG, M(26), 2);
+
+  // Rooftop Spring Bounce Pad (x=354)
+  const padX = Math.round(354 - camX), padY = 128 - 5;
+  const spUp = (t > 4.28 && t < 4.55) ? 4 : 0;
+  rect(padX, padY + 2, 16, 3, M(0));
+  rect(padX + 4, padY - spUp + 2, 8, spUp + 1, M(14));
+  rect(padX + 1, padY - spUp, 14, 3, M(27));
+  rect(padX + 2, padY - spUp, 12, 1, M(15));
+
+  // Rooftop 3: Ornate Hand-Shaded Treasure Chest (x=CHEST_X)
+  const cx = Math.round(CHEST_X - camX), cy = CHEST_Y - 13;
+  const open = f >= FLASH;
+  blit(open ? CHEST_OPEN : CHEST_CLOSED, cx, open ? cy - 1 : cy);
+}
+
+// Crystal Orb trajectory + Bayer light-pool calculation (re-lights the nighttime cityscape around the chest!)
+function orbPos(f) {
+  if (f < FLASH) return null;
+  const df = f - FLASH;
+  const bx = CHEST_X + 6, by = CHEST_Y - 16;
+  const hx = 514 + 2, hy = 136 - 20;
+  if (df < 12) {
+    const u = smooth(df / 12);
+    return [bx, lerp(by, by - 16, u)];
+  }
+  if (df < 24) {
+    const u = (df - 12) / 12;
+    return [lerp(bx, hx, u), lerp(by - 16, hy, u) - Math.sin(u * Math.PI) * 14];
+  }
+  return [hx, hy + Math.round(Math.sin((df - 24) * 0.25) * 0.8)];
+}
+
+function drawCoinsAndSparkles(f, t, camX) {
+  let score = 0, coins = 0;
+  for (const c of COINS) {
+    if (t >= c.at) {
+      coins++; score += 100;
+      const dt = t - c.at;
+      if (dt < 0.72) {
+        drawBitmapText('+100', Math.round(c.x - camX) - 10, Math.round(c.y - dt * 20), 'Press Start 2P', 8, M(15), M(0));
+      }
+      continue;
+    }
+    const sx = Math.round(c.x - camX);
+    const sy = Math.round(c.y + Math.sin(t * 7 + c.x * 0.1) * 2);
+    blit(COINS_SPR[(Math.floor(f / 4) + (c.x & 3)) & 3], sx, sy);
+  }
+  if (f >= FLASH) {
+    score += 1000;
+    // Sparkling fireflies & crystal burst stars (matching ref_20_b.png warmth!)
+    const df = f - FLASH;
+    const ox = CHEST_X + 10 - camX, oy = CHEST_Y - 14;
+    for (let i = 0; i < 18; i++) {
+      const a = -Math.PI * 0.9 + hash(i, 71) * Math.PI * 0.8;
+      const sp = 0.9 + hash(i, 72) * 1.9;
+      const pt = df - hash(i, 73) * 6;
+      if (pt <= 0 || pt > 38) continue;
+      const x = Math.round(ox + Math.cos(a) * sp * pt);
+      const y = Math.round(oy + Math.sin(a) * sp * pt + 0.03 * pt * pt);
+      px(x, y, i % 3 === 0 ? M(8) : (i % 3 === 1 ? M(7) : M(14)));
+    }
+    // Gentle warm fireflies floating in the night city air
+    for (let i = 0; i < 6; i++) {
+      const fx = Math.round(40 + i * 48 + Math.sin(t * 2 + i * 1.7) * 6);
+      const fy = Math.round(108 + (i % 3) * 10 + Math.cos(t * 2.6 + i) * 4);
+      px(fx, fy, M(14));
+      if (((f + i * 3) & 7) < 4) { px(fx - 1, fy, M(13)); px(fx + 1, fy, M(13)); }
+    }
+  }
+  return { score, coins };
+}
+
+function drawHudAndTitle(f, t, score, coins) {
+  // Clean 16-bit HUD (only during gameplay before title drops, or subtle top row)
+  if (t < 7.25) {
+    drawBitmapText(`SCORE`, 14, 9, 'Press Start 2P', 8, M(8), M(0));
+    drawBitmapText(String(score).padStart(6, '0'), 14, 19, 'Press Start 2P', 8, M(14), M(0));
+    blit(COINS_SPR[0], 254, 10);
+    drawBitmapText(`x${String(coins).padStart(2, '0')}`, 265, 11, 'Press Start 2P', 8, M(8), M(0));
+  }
+
+  // Classic 16-bit RPG Dialogue Box in upper night sky so chest + crystal glow remain 100% visible below!
+  if (t >= 6.50 && t < 7.42) {
+    const u = clamp((t - 6.50) / 0.14, 0, 1);
+    const bx = 46, bw = 228, bh = Math.round(28 * u), by = 52 - (bh >> 1);
+    rect(bx - 1, by - 1, bw + 2, bh + 2, M(0));
+    rect(bx, by, bw, bh, M(1));
+    rect(bx + 1, by + 1, bw - 2, 1, M(8)); rect(bx + 1, by + bh - 2, bw - 2, 1, M(8));
+    rect(bx + 1, by + 1, 1, bh - 2, M(8)); rect(bx + bw - 2, by + 1, 1, bh - 2, M(8));
+    if (u >= 0.95) {
+      const msg = '开启神秘宝箱！欢迎来到焕影之城';
+      const n = Math.min(msg.length, Math.floor((t - 6.60) * 28));
+      drawBitmapText(msg, bx + 12, by + 8, 'Fusion Pixel 12', 12, M(15), M(0), 0, n);
+    }
+  }
+
+  // Iconic Beveled Gold Title Lockup ('SPARK' / 'CITY' + Red Folded Swallowtail Ribbon '像素跑酷' + 'PRESS START')
+  if (t >= 7.35) {
+    const dt = t - 7.35;
+    const bounceY = dt < 0.30 ? lerp(-66, 14, smooth(dt / 0.30)) : (14 - Math.abs(Math.sin((dt - 0.30) * 14)) * Math.exp(-(dt - 0.30) * 9) * 5);
+    drawGoldWord(LOGO_TOP, W / 2, bounceY);
+    drawGoldWord(LOGO_BOT, W / 2, bounceY + 34);
+
+    if (dt >= 0.22) {
+      const ru = smooth((dt - 0.22) / 0.20);
+      const rw = Math.round(108 * ru);
+      const rx = Math.round(W / 2 - rw / 2), ry = 85;
+      // Swallowtail ribbon tails
+      if (ru > 0.7) {
+        rect(rx - 10, ry + 3, 11, 16, M(0));
+        rect(rx - 9, ry + 4, 9, 14, M(26));
+        rect(rx + rw - 1, ry + 3, 11, 16, M(0));
+        rect(rx + rw, ry + 4, 9, 14, M(26));
+      }
+      // Main crimson ribbon bar
+      rect(rx - 1, ry - 1, rw + 2, 19, M(0));
+      rect(rx, ry, rw, 17, M(27));
+      rect(rx, ry, rw, 2, M(12));
+      rect(rx, ry + 15, rw, 2, M(26));
+      if (rw > 90) drawBitmapText('像素跑酷', W / 2 - 30, ry + 2, 'Fusion Pixel 12', 12, M(8), M(26), 4);
+    }
+
+    if (dt >= 0.50 && Math.floor(t * 3.0) % 2 === 0) {
+      rect(W / 2 - 58, 154, 116, 15, M(0));
+      rect(W / 2 - 57, 155, 114, 13, M(1));
+      drawBitmapText('PRESS START', W / 2 - 48, 158, 'Press Start 2P', 8, M(8), M(0), 1);
+    }
+  }
+}
+
+// === 6. REAL PALETTE RE-LIGHTING TABLES FOR CRYSTAL LIGHT POOL (MATCHING ref_20_b.png!) ===
+const lumOf = c => 0.3 * MP[c][0] + 0.59 * MP[c][1] + 0.11 * MP[c][2];
+const BLUE_RAMP = [0, 1, 2, 3, 4, 5, 6, 7];
+const bRank = c => {
+  let bi = 0;
+  for (let k = 0; k < 8; k++) if (Math.abs(lumOf(BLUE_RAMP[k]) - lumOf(c)) < Math.abs(lumOf(BLUE_RAMP[bi]) - lumOf(c))) bi = k;
+  return bi;
+};
+const PL1 = new Int16Array(NSLOT).fill(-1);
+const PL2 = new Int16Array(NSLOT).fill(-1);
+for (let s = 1; s < 64; s++) {
+  const r = bRank(SM[s][5]);
+  PL1[s] = BLUE_RAMP[Math.min(7, r + 3)];
+  PL2[s] = BLUE_RAMP[Math.min(6, r + 2)];
+}
+const LUT_L1 = new Uint8Array(NSLOT), LUT_L2 = new Uint8Array(NSLOT);
+
+// === 7. RESTRAINED, AUTHENTIC WEBGL2 RETRO DISPLAY SHADER (SUBTLE k=0.03, ZERO EXAGGERATED FISHEYE!) ===
+const glCanvas = document.getElementById('c');
+const gl = glCanvas.getContext('webgl2', { preserveDrawingBuffer: true, antialias: false, alpha: false });
+const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+const FS = `#version 300 es
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uSrc, uOut, uShake;
+uniform float uGain;
+out vec4 o;
+
+vec3 sharp(vec2 uv) {
+  vec2 t = uv * uSrc;
+  vec2 fl = floor(t);
+  vec2 s = t - fl;
+  float sc = uOut.y / uSrc.y;
+  float reg = 0.5 - 0.5 / sc;
+  vec2 cd = s - 0.5;
+  vec2 f = (cd - clamp(cd, -reg, reg)) * sc + 0.5;
+  return texture(uTex, (fl + f) / uSrc).rgb;
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / uOut;
+  uv.y = 1.0 - uv.y;
+  vec2 c = uv * 2.0 - 1.0;
+
+  // Subtle, authentic k = 0.03 glass warmth (matching original 20-pixel — NOT an exaggerated fishbowl!)
+  float k = 0.03;
+  vec2 d2 = c * (1.0 + k * dot(c, c)) / (1.0 + k);
+  vec2 b = abs(d2) - vec2(0.985, 0.978);
+  float bd = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0);
+  float bez = 1.0 - smoothstep(0.0, 0.012, bd);
+
+  vec2 u = d2 * 0.5 + 0.5 + uShake / uSrc;
+  vec2 uc = clamp(u, 0.0, 1.0);
+  vec3 col = sharp(uc);
+
+  // Delicate luminance-adaptive retro scanline texture (gentle, preserves crystal-clear pixel art!)
+  float lum = dot(col, vec3(0.3, 0.59, 0.11));
+  float sy = fract(uc.y * uSrc.y) - 0.5;
+  float bw = mix(0.34, 0.48, lum);
+  float scan = mix(0.78, 1.0, smoothstep(bw + 0.12, bw - 0.05, abs(sy)));
+
+  // Soft 8-tap phosphor glow on bright highlights & crystal light pool
+  vec3 g = vec3(0.0);
+  vec2 ts = 1.0 / uSrc;
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) * 0.785398;
+    vec2 dir = vec2(cos(a), sin(a));
+    g += texture(uTex, uc + dir * ts * 1.4).rgb + texture(uTex, uc + dir * ts * 2.8).rgb * 0.55;
+  }
+  g /= 12.4;
+  vec3 glow = max(g - 0.36, 0.0) * 0.38;
+
+  col = col * scan * 1.05 + glow;
+  float r = length(c) / 1.4142;
+  col *= 1.0 - 0.16 * pow(r, 2.5);
+  o = vec4(col * uGain * bez, 1.0);
+}`;
+
+function mkSh(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, mkSh(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, mkSh(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog); gl.useProgram(prog);
+const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+const U = n => gl.getUniformLocation(prog, n);
+gl.uniform2f(U('uSrc'), W, H);
+gl.uniform2f(U('uOut'), glCanvas.width, glCanvas.height);
+gl.uniform1i(U('uTex'), 0);
+
+const RGBA = new Uint8Array(W * H * 4);
+
+window.renderAt = async (t) => {
+  const f = Math.min(299, Math.max(0, Math.round(t * FPS)));
+  const hero = heroAt(t);
+  const camX = clamp(hero.x - 108, 0, 356);
+
+  // 1. Draw indexed 320x180 pixel art frame
+  drawSky(f, camX);
+  drawCityLayers(f, camX);
+  drawRooftopsAndProps(f, t, camX);
+  const { score, coins } = drawCoinsAndSparkles(f, t, camX);
+
+  // Draw Hero
+  let hSpr = HERO_IDLE0;
+  if (hero.state === 'run') hSpr = RUN_FRAMES[Math.floor(f / 3) % RUN_FRAMES.length];
+  else if (hero.state === 'up') hSpr = HERO_JUMP_UP;
+  else if (hero.state === 'dn') hSpr = HERO_JUMP_DN;
+  else if (hero.state === 'win') hSpr = HERO_WIN;
+  else if ((f % 48) < 3) hSpr = HERO_IDLE1;
+  blit(hSpr, hero.x - camX - 10, hero.y - 20);
+
+  // Draw Glowing Crystal Orb + 4-point pixel star glint when open!
+  const orb = orbPos(f);
+  let lightPool = null;
+  if (orb) {
+    const ox = Math.round(orb[0] - camX), oy = Math.round(orb[1]);
+    blit(ORB_SPR, ox - 5, oy - 5);
+    if (f >= FLASH + 22) {
+      const pulse = 5 + Math.round(Math.sin(f * 0.4) * 2);
+      for (let d = 1; d <= pulse; d++) {
+        px(ox - d, oy, M(8)); px(ox + d, oy, M(8));
+        px(ox, oy - d, M(8)); px(ox, oy + d, M(8));
+      }
+    }
+    const rGrow = smooth((f - FLASH) / 20);
+    lightPool = [ox, oy, 22 + rGrow * 34, 12 + rGrow * 16];
+  }
+
+  drawHudAndTitle(f, t, score, coins);
+
+  // 2. Resolve 32-color LUT + 2-level Bayer-dithered crystal light-pool re-lighting!
+  const lut = makeLUT(f);
+  if (lightPool) {
+    for (let s = 0; s < NSLOT; s++) {
+      if (s >= 64) { LUT_L1[s] = LUT_L2[s] = lut[s]; continue; }
+      LUT_L1[s] = PL1[s] >= 0 ? PL1[s] : lut[s];
+      LUT_L2[s] = PL2[s] >= 0 ? PL2[s] : lut[s];
+    }
+  }
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const idx = y * W + x;
+      const slot = IB[idx];
+      let L = lut;
+      if (lightPool && slot < 64) {
+        const d = Math.hypot(x - lightPool[0], y - lightPool[1]);
+        const rIn = lightPool[3], rOut = lightPool[2];
+        if (d < rIn) L = LUT_L1;
+        else if (d < rOut) {
+          const u = (d - rIn) / (rOut - rIn);
+          L = bay(x, y) > u ? (u < 0.5 ? LUT_L1 : LUT_L2) : (bay(x + 2, y + 1) > u ? LUT_L2 : lut);
+        }
+      }
+      const rgb = MP[L[slot]];
+      const o = idx * 4;
+      RGBA[o] = rgb[0]; RGBA[o + 1] = rgb[1]; RGBA[o + 2] = rgb[2]; RGBA[o + 3] = 255;
+    }
+  }
+
+  // 3. Upload & render through restrained k=0.03 WebGL2 retro display pass!
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, RGBA);
+  gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+
+  let shakeY = 0;
+  if (f >= FLASH && f < FLASH + 10) shakeY = Math.sin((f - FLASH) * 2.5) * (1 - (f - FLASH) / 10) * 1.8;
+  gl.uniform2f(U('uShake'), 0, shakeY);
+  gl.uniform1f(U('uGain'), f < 3 ? 0.6 + f * 0.2 : 1.0);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.finish();
+};
+
+await window.renderAt(0);
+window.__ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "rank": 98,
+  "slug": "hf-split-flap-board",
+  "title_zh": "复古机场机械翻牌大屏",
+  "subtitleTag": "三排机械翻牌",
+  "category_zh": "04-片头片尾与品牌",
+  "category_slug": "04-intro-outro-brand",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 3.35,
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "HyperFrames Official 焕影适配版 (Apache-2.0)",
+  "hasStyleBible": false
+}

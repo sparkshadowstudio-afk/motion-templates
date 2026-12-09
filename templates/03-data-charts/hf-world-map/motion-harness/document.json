@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "hf-world-map",
+  "revision": 0,
+  "rootInstanceId": "1a470642-2df5-5123-9308-7640f2791822",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.6
+  },
+  "instances": {
+    "1a470642-2df5-5123-9308-7640f2791822": {
+      "componentId": "hf-world-map-scene",
+      "values": {
+        "title": "全球区域热力数据世界地图",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

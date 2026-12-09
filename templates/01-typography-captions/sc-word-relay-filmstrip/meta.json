@@ -1,0 +1,16 @@
+{
+  "rank": 113,
+  "slug": "sc-word-relay-filmstrip",
+  "title_zh": "暗场胶片分镜带同步金句接力",
+  "subtitleTag": "胶片分镜带",
+  "category_zh": "01-文字与字幕",
+  "category_slug": "01-typography-captions",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.7,
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "Video-Shotcraft 焕影适配版 (Apache-2.0)",
+  "hasStyleBible": false
+}

@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-08-morph",
+  "revision": 0,
+  "rootInstanceId": "1606236d-2bac-520d-969e-c8f7630f8ec1",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "1606236d-2bac-520d-969e-c8f7630f8ec1": {
+      "componentId": "mg-08-morph-scene",
+      "values": {
+        "title": "暖宣纸颗粒极简一形万象形变动画",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

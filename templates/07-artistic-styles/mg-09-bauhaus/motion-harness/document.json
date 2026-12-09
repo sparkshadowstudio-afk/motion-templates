@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-09-bauhaus",
+  "revision": 0,
+  "rootInstanceId": "ac89594f-0601-574b-85df-67c854e73f5c",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "ac89594f-0601-574b-85df-67c854e73f5c": {
+      "componentId": "mg-09-bauhaus-scene",
+      "values": {
+        "title": "包豪斯红黄蓝几何构成主义大片",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

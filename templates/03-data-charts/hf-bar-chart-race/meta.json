@@ -1,0 +1,16 @@
+{
+  "rank": 110,
+  "slug": "hf-bar-chart-race",
+  "title_zh": "全球动态条形图排名竞赛",
+  "subtitleTag": "条形图竞赛",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.8,
+  "license": "Apache-2.0",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "HyperFrames Official 焕影适配版 (Apache-2.0)",
+  "hasStyleBible": false
+}

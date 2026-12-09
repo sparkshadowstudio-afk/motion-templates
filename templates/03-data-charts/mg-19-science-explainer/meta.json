@@ -1,0 +1,16 @@
+{
+  "rank": 93,
+  "slug": "mg-19-science-explainer",
+  "title_zh": "硬核百科科普周期表地图MG",
+  "subtitleTag": "硬核科普MG",
+  "category_zh": "03-数据与图表",
+  "category_slug": "03-data-charts",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 10.0,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "mg-styles-15 焕影定制版 (MIT)",
+  "hasStyleBible": true
+}

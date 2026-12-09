@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "hf-vfx-liquid-glass",
+  "revision": 0,
+  "rootInstanceId": "fd711c74-a62a-52af-b0f0-9ad45905f45c",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.2
+  },
+  "instances": {
+    "fd711c74-a62a-52af-b0f0-9ad45905f45c": {
+      "componentId": "hf-vfx-liquid-glass-scene",
+      "values": {
+        "title": "六边形液态水晶棱镜折射片头",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-22-hud",
+  "revision": 0,
+  "rootInstanceId": "6a6cd1e0-6946-51b1-9e99-5beb3113d49c",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "6a6cd1e0-6946-51b1-9e99-5beb3113d49c": {
+      "componentId": "mg-22-hud-scene",
+      "values": {
+        "title": "赛博朋克双色战术雷达HUD锁定",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "hf-nyc-paris-flight",
+  "revision": 0,
+  "rootInstanceId": "79f1a25f-f9d0-558b-8d82-2b63462de972",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 4.6
+  },
+  "instances": {
+    "79f1a25f-f9d0-558b-8d82-2b63462de972": {
+      "componentId": "hf-nyc-paris-flight-scene",
+      "values": {
+        "title": "跨洲直飞航线动态地图秀",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

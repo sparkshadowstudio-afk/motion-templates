@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-19-science-explainer",
+  "revision": 0,
+  "rootInstanceId": "5bf6d0fe-cfdb-5655-b3e0-ed8b779ad679",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "5bf6d0fe-cfdb-5655-b3e0-ed8b779ad679": {
+      "componentId": "mg-19-science-explainer-scene",
+      "values": {
+        "title": "硬核百科科普周期表地图MG",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "rank": 99,
+  "slug": "mg-02-line-art",
+  "title_zh": "暗夜鎏金一笔画建筑线条艺术",
+  "subtitleTag": "黑金一笔画",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 10.0,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "mg-styles-15 焕影定制版 (MIT)",
+  "hasStyleBible": true
+}

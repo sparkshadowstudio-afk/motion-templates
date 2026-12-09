@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-10-synthwave",
+  "revision": 0,
+  "rootInstanceId": "4ef6863b-c32c-5163-9cd1-be3c229bc617",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "4ef6863b-c32c-5163-9cd1-be3c229bc617": {
+      "componentId": "mg-10-synthwave-scene",
+      "values": {
+        "title": "80年代复古浪潮蒸汽波合成器",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

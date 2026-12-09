@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "mg-20-pixel",
+  "revision": 0,
+  "rootInstanceId": "ca8557e0-42ed-50a1-9eb7-b50f9882adb0",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 10.0
+  },
+  "instances": {
+    "ca8557e0-42ed-50a1-9eb7-b50f9882adb0": {
+      "componentId": "mg-20-pixel-scene",
+      "values": {
+        "title": "16-bit复古都市屋顶像素跑酷",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "version": 2,
+  "compositionId": "hf-us-map-flow",
+  "revision": 0,
+  "rootInstanceId": "bdeb2c0b-4d10-50b6-a58f-deb4a4dac1bc",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "bdeb2c0b-4d10-50b6-a58f-deb4a4dac1bc": {
+      "componentId": "hf-us-map-flow-scene",
+      "values": {
+        "title": "暗场跨区域实时算力飞线地图",
+        "brand": "焕影工坊"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}
