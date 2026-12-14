@@ -49,14 +49,25 @@ export const templateComponent = defineComponent({
         | null
         | undefined;
       if (!win) return;
+      let handledDirect = false;
       try {
+        if (typeof win.__applyParams === 'function') {
+          win.__applyParams(nextParams);
+          handledDirect = true;
+        }
+        if (typeof win.__hfSeek === 'function') {
+          win.__hfSeek(nextTime);
+          handledDirect = true;
+        } else if (typeof win.renderAt === 'function') {
+          win.renderAt(nextTime);
+          handledDirect = true;
+        }
+      } catch {
+        handledDirect = false;
+      }
+      if (!handledDirect) {
         win.postMessage({ type: 'mh:params', params: nextParams }, '*');
         win.postMessage({ type: 'mh:seek', time: nextTime }, '*');
-        if (typeof win.__applyParams === 'function') win.__applyParams(nextParams);
-        if (typeof win.__hfSeek === 'function') win.__hfSeek(nextTime);
-        else if (typeof win.renderAt === 'function') win.renderAt(nextTime);
-      } catch {
-        // Cross-origin guard: postMessage above already delivered state
       }
     };
 

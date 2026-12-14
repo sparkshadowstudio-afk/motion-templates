@@ -826,13 +826,25 @@
 
   seek(0.15);
 
-  window.sceneReady = fetch('./params.json')
-    .then(r => r.ok ? r.json() : {})
-    .catch(() => ({}))
-    .then(data => {
+  const fontsReady = (document.fonts && document.fonts.ready)
+    ? document.fonts.ready.catch(() => {})
+    : Promise.resolve();
+  window.sceneReady = Promise.all([
+    fetch('./params.json')
+      .then(r => r.ok ? r.json() : {})
+      .catch(() => ({})),
+    fontsReady,
+  ]).then(([data]) => {
       Object.assign(params, data);
+      paintSign(signCtx, signTex.image.width, signTex.image.height);
+      signTex.needsUpdate = true;
       applyParams();
-      seek(currentTime);
+      if (signKey() === initialSign) {
+        paintSign(signCtx, signTex.image.width, signTex.image.height);
+        initialPixels.data.set(signCtx.getImageData(0, 0, signTex.image.width, signTex.image.height).data);
+        signTex.needsUpdate = true;
+      }
+      seek(currentTime, true);
       window.__timelines.main.applyParams = next => {
         Object.assign(params, next);
         applyParams();

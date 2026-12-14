@@ -1708,18 +1708,23 @@
   // Initial synchronous frame
   seek(0.15);
 
-  // Load params.json override
-  window.sceneReady = fetch('./params.json')
-    .then(r => r.ok ? r.json() : {})
-    .catch(() => ({}))
-    .then(data => {
+  // Load params.json override and wait for fonts before finalizing sceneReady & plate texture
+  const fontsReady = (document.fonts && document.fonts.ready)
+    ? document.fonts.ready.catch(() => {})
+    : Promise.resolve();
+  window.sceneReady = Promise.all([
+    fetch('./params.json')
+      .then(r => r.ok ? r.json() : {})
+      .catch(() => ({})),
+    fontsReady,
+  ]).then(([data]) => {
       function update(next, refresh) {
         Object.assign(params, next);
         applyStaticParams();
         seek(currentTime, refresh);
       }
       window.__timelines.main.applyParams = next => update(next, true);
-      update(data, false);
+      update(data, true);
     });
 
   // Preview playback outside render mode
