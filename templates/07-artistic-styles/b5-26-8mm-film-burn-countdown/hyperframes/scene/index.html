@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -26,10 +26,45 @@
     font-family: 'NotoSansSC', sans-serif; font-weight: 900; opacity: 0; pointer-events: none;
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="font-preload">胶片记忆放映开始复古放映机声画同步校准卷号暖调光晕0123456789</div>
 <canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (async function () {
   const W = 1920, H = 1080;
@@ -432,12 +467,30 @@
   }
 
   // Draw Intense Organic Amber Film Burn & Light-Leak Melt Overlay
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
   function drawFilmBurnOverlay(g, t, gateX, gateY, gateW, gateH) {
     // Burn builds from 1.75s -> peaks at 2.68s -> fades out by 3.45s
     const inP = smoothstep(1.72, 2.65, t);
     const outP = 1 - smoothstep(2.72, 3.55, t);
     const intensity = inP * outP;
     if (intensity <= 0.005) return;
+
+    const core = rgb(shade(params.burnColorCore, '#FFF4CC', '#FFFAE0'));
+    const amber = rgb(shade(params.burnColorMid, '#FF8C1A', '#FFC248'));
+    const mid = rgb(shade(params.burnColorMid, '#FF8C1A', '#FF5C10'));
+    const edge = rgb(shade(params.burnColorEdge, '#C92A08', '#B01A04'));
+    const rim = rgb(shade(params.burnColorCore, '#FFF4CC', '#FFE8A0'));
 
     g.save();
     g.globalCompositeOperation = 'screen';
@@ -452,11 +505,11 @@
 
     blobs.forEach((b, idx) => {
       const gr = g.createRadialGradient(b.x, b.y, b.r * 0.04, b.x, b.y, b.r);
-      gr.addColorStop(0, `rgba(255, 250, 224, ${clamp(intensity * 1.15, 0, 1)})`);
-      gr.addColorStop(0.26, `rgba(255, 194, 72, ${clamp(intensity * 0.95, 0, 1)})`);
-      gr.addColorStop(0.58, `rgba(255, 92, 16, ${clamp(intensity * 0.78, 0, 1)})`);
-      gr.addColorStop(0.85, `rgba(176, 26, 4, ${clamp(intensity * 0.42, 0, 1)})`);
-      gr.addColorStop(1, 'rgba(120, 10, 0, 0)');
+      gr.addColorStop(0, `rgba(${core}, ${clamp(intensity * 1.15, 0, 1)})`);
+      gr.addColorStop(0.26, `rgba(${amber}, ${clamp(intensity * 0.95, 0, 1)})`);
+      gr.addColorStop(0.58, `rgba(${mid}, ${clamp(intensity * 0.78, 0, 1)})`);
+      gr.addColorStop(0.85, `rgba(${edge}, ${clamp(intensity * 0.42, 0, 1)})`);
+      gr.addColorStop(1, `rgba(${rgb(shade(params.burnColorEdge, '#C92A08', '#780A00'))}, 0)`);
       g.fillStyle = gr;
       g.fillRect(gateX, gateY, gateW, gateH);
     });
@@ -468,7 +521,7 @@
         const bx = gateX + rng() * gateW;
         const by = gateY + rng() * gateH;
         const br = 24 + rng() * 110 * intensity;
-        g.strokeStyle = `rgba(255, 232, 160, ${(intensity - 0.3) * 0.55})`;
+        g.strokeStyle = `rgba(${rim}, ${(intensity - 0.3) * 0.55})`;
         g.lineWidth = 3 + rng() * 6;
         g.beginPath();
         g.arc(bx, by, br, 0, Math.PI * 2);
@@ -611,9 +664,11 @@
     g.restore();
   }
 
+  let currentTime = 0;
   function renderFrame(t) {
     const dur = params.duration || 5.5;
-    t = clamp(t, 0, dur);
+    currentTime = Math.max(0, Number(t) || 0);
+    t = Math.min(currentTime, dur);
     const f18 = Math.floor(t * 18);
     const rngGate = mulberry32(26111 + f18 * 53);
 
@@ -681,13 +736,17 @@
 
   window.__timelines = {
     main: {
-      duration: params.duration || 5.5,
+      get duration() { return params.duration || 5.5; },
       seek(t) { renderFrame(t); },
       pause() { isPaused = true; }
     }
   };
 
   renderFrame(0.15);
+  connectScene((next) => {
+    Object.assign(params, next);
+    renderFrame(currentTime);
+  });
 
   if (!isPaused) {
     let startTs = null;
@@ -699,18 +758,6 @@
     }
     requestAnimationFrame(tick);
   }
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
 })();
 </script>
 </body>

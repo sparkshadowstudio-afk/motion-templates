@@ -7,7 +7,7 @@
 <style>
 @font-face {
   font-family: 'NotoSansSC';
-  src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+  src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -167,7 +167,8 @@ html, body {
   letter-spacing: 0.03em;
 }
 </style>
-<script src="../../../../shared/lib/three.min.js"></script>
+<script src="./lib/three.min.js"></script>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="root">
@@ -193,7 +194,7 @@ html, body {
 </div>
 
 <script>
-(async function () {
+window.sceneReady = (async function () {
   const DEFAULTS = {
     title: '星瞳 X1 影像主机',
     subtitle: 'PRECISION EXPLODED ANATOMY · 六层精密堆叠架构',
@@ -220,12 +221,16 @@ html, body {
   } catch (_) {}
 
   const W = 1920, H = 1080;
-  const DUR = Number(P.duration) || 5.5;
-  const ACC = P.accent || '#F08A5D';
-  document.documentElement.style.setProperty('--accent', ACC);
-  document.getElementById('hd-title').textContent = P.title;
-  document.getElementById('hd-sub').textContent = P.subtitle;
-  document.getElementById('hd-tag').textContent = P.codeTag;
+  let DUR, ACC;
+  function updateHeader() {
+    DUR = Number(P.duration) || DEFAULTS.duration;
+    ACC = P.accent || DEFAULTS.accent;
+    document.documentElement.style.setProperty('--accent', ACC);
+    document.getElementById('hd-title').textContent = P.title;
+    document.getElementById('hd-sub').textContent = P.subtitle;
+    document.getElementById('hd-tag').textContent = P.codeTag;
+  }
+  updateHeader();
 
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
@@ -613,8 +618,9 @@ html, body {
 
   // Layer 4: Micro-OLED Cinema Viewfinder Screen
   const layerScreen = makeLayer(5.15);
+  let refreshScreen;
   {
-    const scrTex = makeTex(1024, 660, (ctx, w, h) => {
+    function paintScreen(ctx, w, h) {
       // Rich cinema viewfinder preview scene (amber twilight skyline horizon)
       const bg = ctx.createLinearGradient(0, 0, w, h);
       bg.addColorStop(0, '#0a162c');
@@ -691,10 +697,19 @@ html, body {
       // Mini histogram bars
       for (let i = 0; i < 24; i++) {
         const bh = 12 + Math.round(28 * Math.abs(Math.sin(i * 0.42 + 0.6)));
-        ctx.fillStyle = i > 18 ? '#F08A5D' : 'rgba(91,192,235,0.85)';
+        const cool = P.accentCool === DEFAULTS.accentCool ? 'rgba(91,192,235,0.85)' : P.accentCool;
+        ctx.fillStyle = i > 18 ? '#F08A5D' : cool;
         ctx.fillRect(w - 220 + i * 7, h - 22 - bh, 5, bh);
       }
-    });
+    }
+    const scrTex = makeTex(1024, 660, paintScreen);
+    refreshScreen = () => {
+      const canvas = scrTex.image;
+      const ctx = canvas.getContext('2d');
+      ctx.reset();
+      paintScreen(ctx, canvas.width, canvas.height);
+      scrTex.needsUpdate = true;
+    };
 
     const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0b0d11, roughness: 0.24, metalness: 0.35 });
     layerScreen.add(slab(DW - 0.14, DL - 0.14, DR - 0.06, 0.055, bezelMat, 0.015));
@@ -797,7 +812,9 @@ html, body {
     [0, [DW / 2 - 0.04, 0.10,  0.80]]  // 06 Battery/Back
   ];
 
-  const layersData = (P.layers && P.layers.length === 6) ? P.layers : DEFAULTS.layers;
+  function layerLabels() {
+    return Array.isArray(P.layers) && P.layers.length === 6 ? P.layers : DEFAULTS.layers;
+  }
   const LX = 1345;
   const LY = [148, 294, 440, 586, 732, 878];
   const leadsSvg = document.getElementById('leads');
@@ -805,7 +822,7 @@ html, body {
   const NS = 'http://www.w3.org/2000/svg';
 
   const lineEls = [], haloEls = [], dotEls = [], labEls = [];
-  layersData.forEach((item, i) => {
+  layerLabels().forEach((_, i) => {
     const ln = document.createElementNS(NS, 'polyline');
     ln.setAttribute('fill', 'none');
     ln.setAttribute('stroke', 'rgba(210, 220, 235, 0.82)');
@@ -833,10 +850,37 @@ html, body {
 
     const card = document.createElement('div');
     card.className = 'lb';
-    card.innerHTML = `<div class="lb-top"><span class="n">${item.code}</span><span class="t">${item.name}</span></div><div class="s">${item.spec}</div>`;
+    card.innerHTML = '<div class="lb-top"><span class="n"></span><span class="t"></span></div><div class="s"></div>';
     labelsEl.appendChild(card);
     labEls.push(card);
   });
+
+  function updateCallouts() {
+    const custom = P.accentCool !== DEFAULTS.accentCool;
+    const highlight = custom ? P.accentCool : ACC;
+    coolRim.color.set(custom ? P.accentCool : 0x7cc8ff);
+    labelsEl.style.setProperty('--accent', highlight);
+    layerLabels().forEach((item, i) => {
+      const card = labEls[i];
+      card.querySelector('.n').textContent = item.code;
+      card.querySelector('.t').textContent = item.name;
+      card.querySelector('.s').textContent = item.spec;
+      lineEls[i].setAttribute('stroke', custom ? P.accentCool : 'rgba(210, 220, 235, 0.82)');
+      lineEls[i].setAttribute('stroke-opacity', custom ? '0.82' : '1');
+      haloEls[i].setAttribute('stroke', highlight);
+      dotEls[i].setAttribute('fill', highlight);
+    });
+  }
+  updateCallouts();
+
+  function updateParams(next) {
+    const previous = P;
+    P = { ...P, ...next };
+    updateHeader();
+    updateCallouts();
+    if (['accentCool', 'screenTime', 'screenBadge'].some(key => P[key] !== previous[key])) refreshScreen();
+    renderAt(currentTime);
+  }
 
   const explodePctEl = document.getElementById('explode-pct');
   const v3 = new THREE.Vector3();
@@ -854,8 +898,10 @@ html, body {
   const T_EXD = 1.65;
   const T_LB = 1.05;
 
+  let currentTime = 0;
   function renderAt(t) {
     t = clamp(Number(t) || 0, 0, DUR);
+    currentTime = t;
 
     // Pre-lift slightly at t=0 (14% initial separation) so t=0.15s is visually dramatic & layered
     const baseOpen = 0.14;
@@ -893,7 +939,7 @@ html, body {
     renderer.render(scene, camera);
 
     // Update SVG leader lines and callout cards
-    layersData.forEach((_, i) => {
+    labEls.forEach((_, i) => {
       const [pi, anchor] = ANCHORS[i];
       const lineProg = smooth(T_LB + i * 0.14, T_LB + i * 0.14 + 0.36, t);
       const cardProg = smooth(T_LB + i * 0.14 + 0.14, T_LB + i * 0.14 + 0.48, t);
@@ -948,7 +994,8 @@ html, body {
 
   window.__timelines = {
     main: {
-      duration: DUR,
+      get duration() { return DUR; },
+      applyParams: updateParams,
       seek(t) {
         playing = false;
         if (rafId) cancelAnimationFrame(rafId);
@@ -966,13 +1013,31 @@ html, body {
 
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body>

@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-09-locked-horizon-film",
   "revision": 0,
-  "rootInstanceId": "d68fd708-416b-5384-b466-dc2404e19d20",
+  "rootInstanceId": "7f49660b-fd94-4fd3-a415-c17404d8b707",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,18 +10,12 @@
     "duration": 5.5
   },
   "instances": {
-    "d68fd708-416b-5384-b466-dc2404e19d20": {
+    "7f49660b-fd94-4fd3-a415-c17404d8b707": {
       "componentId": "b5-09-locked-horizon-film-scene",
       "values": {
         "title": "跨越每一道地平线",
         "subtitle": "BEYOND EVERY HORIZON · 2026",
-        "worlds": [
-          "01 · 晨雾群山",
-          "02 · 琥珀大漠",
-          "03 · 蔚蓝海面",
-          "04 · 现代都市",
-          "05 · 浩瀚星轨"
-        ],
+        "worlds": "[\"01 · 晨雾群山\",\"02 · 琥珀大漠\",\"03 · 蔚蓝海面\",\"04 · 现代都市\",\"05 · 浩瀚星轨\"]",
         "horizonRatio": 0.55,
         "filmGrain": 0.11
       },

@@ -1,11 +1,15 @@
-# 初代主机低多边形抖动3D漫游（呈影 / HyperFrames 通用 HTML 动效版）
+# 初代主机低多边形抖动3D漫游 · HyperFrames 便携改字与离线导出指南
 
-- **模板标识**：`b5-04-lowpoly-retro-station`
-- **分类**：07-艺术风格（Batch 5 高辨识度独立美术参考）
-- **标准画幅与时长**：`1920×1080` · `30 fps` · `5.5s`
-- **开源协议**：`MIT`（允许商业成片使用）
+## 1. 获取方式（整仓或独立导出）
+- **方式 A（推荐 · 仓库根目录一键导出 100% 独立离线目录）**：
+  ```bash
+  node scripts/export-standalone.mjs b5-04-lowpoly-retro-station ./workshops/templates/video/b5-04-lowpoly-retro-station
+  ```
+  导出目录会自动补齐开源思源黑体（`NotoSansSC.ttf`）与本地 `three.min.js`（若使用 Three.js），零外链可直接放进呈影或任意静态服务器运行。
+- **方式 B（在完整仓库内直接运行）**：
+  直接通过本地静态服务器打开 `templates/07-artistic-styles/b5-04-lowpoly-retro-station/hyperframes/scene/index.html`，仓库根 `shared/fonts/NotoSansSC.ttf` 会自动命中；若需在单模板目录内补齐字体副本，可执行 `node scripts/restore-fonts.mjs --slug b5-04-lowpoly-retro-station`。
 
-## 在呈影（Visual Echo）与 HyperFrames 中使用
-1. 将本目录（`theme.css`、`method.md`、`params.json`、`STYLE_BIBLE.md`、`scene/`）拉取到当前工作区的 `workshops/templates/video/b5-04-lowpoly-retro-station/`。
-2. 优先修改 `scene/params.json` 中的文案、配色与参数字段；如需深度二创分镜，务必先通读同目录 `STYLE_BIBLE.md` 美术风格圣经。
-3. 浏览器打开 `scene/index.html` 可直接实时预览；确定性逐帧渲染通过调用 `window.__timelines.main.seek(t)`、`window.renderAt(t)` 或 `window.__hfSeek(t)` 驱动，导出 `1920×1080 H.264 / yuv420p` MP4。
+## 2. 改字与调参（真实生效路径）
+- 场景运行时实际读取：`hyperframes/scene/params.json`（建议修改后与外层 `hyperframes/params.json` 保持同步）。
+- 外部渲染器或预览器可通过 `window.__hfSeek(seconds)` 或派发 `new CustomEvent('hf-seek', { detail: { time: seconds } })` 逐帧确定性渲染，也可通过 `window.__applyParams(newParams)` 实时热更新参数。
+- 浏览器直接打开（不带 `?render=1`）支持实时预览；渲染成片时建议加 `?render=1` 关闭自动循环并由 `__hfSeek(t)` 精确驱动。

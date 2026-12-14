@@ -1,6 +1,9 @@
-/* 彩绘玻璃教堂花窗光学折射片头 (b5-29-stained-glass-cathedral-light) · 焕影双轨模板主题变量 */
+/* b5-29-stained-glass-cathedral-light 主题变量（由 hyperframes/scene/index.html 自动加载） */
 :root {
-  --template-slug: 'b5-29-stained-glass-cathedral-light';
-  --canvas-width: 1920px;
-  --canvas-height: 1080px;
+  --template-id: "b5-29-stained-glass-cathedral-light";
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+  --stage-bg: #08090c;
+  --font-display: "Noto Sans SC", "SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
 }

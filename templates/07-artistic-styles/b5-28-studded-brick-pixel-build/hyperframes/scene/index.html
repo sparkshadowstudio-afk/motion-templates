@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -24,10 +24,45 @@
     font-family: 'NotoSansSC', sans-serif; font-weight: 900; opacity: 0; pointer-events: none;
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="font-preload">积木造物圆柱颗粒工坊定格拼装美学高光凸点磁吸清脆落位焕影微缩造物志0123456789</div>
 <canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (async function () {
   const W = 1920, H = 1080;
@@ -161,12 +196,26 @@
   const baseplateCanvas = document.createElement('canvas');
   baseplateCanvas.width = W; baseplateCanvas.height = H;
   const bpCtx = baseplateCanvas.getContext('2d');
-  (function bakeBaseplate() {
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  function bakeBaseplate() {
+    bpCtx.clearRect(0, 0, W, H);
+    const tint = original => shade(params.baseplateColor, '#E3E8EE', original);
     // Soft commercial studio softbox lighting gradient
     const bgGrad = bpCtx.createRadialGradient(W * 0.28, H * 0.22, 80, W * 0.52, H * 0.54, W * 0.86);
-    bgGrad.addColorStop(0, '#F5F7FA');
-    bgGrad.addColorStop(0.55, '#E4E9F0');
-    bgGrad.addColorStop(1, '#CBD4E0');
+    bgGrad.addColorStop(0, tint('#F5F7FA'));
+    bgGrad.addColorStop(0.55, tint('#E4E9F0'));
+    bgGrad.addColorStop(1, tint('#CBD4E0'));
     bpCtx.fillStyle = bgGrad;
     bpCtx.fillRect(0, 0, W, H);
 
@@ -175,7 +224,7 @@
     bpCtx.lineWidth = 2;
     bpCtx.strokeRect(OX - 6, OY - 6, COLS * PITCH + 12, ROWS * PITCH + 12);
 
-    const bpCol = { base: '#DCE2EA', hi: '#F6F8FB', lo: '#B3BFCF', stud: '#E6EBF2' };
+    const bpCol = { base: tint('#DCE2EA'), hi: tint('#F6F8FB'), lo: tint('#B3BFCF'), stud: tint('#E6EBF2') };
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         const cx = OX + (c + 0.5) * PITCH;
@@ -183,7 +232,8 @@
         drawStud(bpCtx, cx, cy, 10.6, bpCol, true);
       }
     }
-  })();
+  }
+  bakeBaseplate();
 
   // Draw one multi-cell glossy ABS studded brick (gx, gy, gw, gh) with arrival drop progress p
   function drawBrick(g, gx, gy, gw, gh, colorKey, p, extraLiftY) {
@@ -420,9 +470,11 @@
   // Sort draw order so higher-y bricks overlap slightly cleanly and landing bricks draw on top
   bricks.sort((a, b) => a.startT - b.startT);
 
+  let currentTime = 0;
   function renderFrame(t) {
     const dur = params.duration || 5.5;
-    t = clamp(t, 0, dur);
+    currentTime = Math.max(0, Number(t) || 0);
+    t = Math.min(currentTime, dur);
 
     // 1. Bright commercial studio studded baseplate
     ctx.drawImage(baseplateCanvas, 0, 0);
@@ -584,13 +636,18 @@
 
   window.__timelines = {
     main: {
-      duration: params.duration || 5.5,
+      get duration() { return params.duration || 5.5; },
       seek(t) { renderFrame(t); },
       pause() { isPaused = true; }
     }
   };
 
   renderFrame(0.15);
+  connectScene((next) => {
+    Object.assign(params, next);
+    if ('baseplateColor' in next) bakeBaseplate();
+    renderFrame(currentTime);
+  });
 
   if (!isPaused) {
     let startTs = null;
@@ -602,18 +659,6 @@
     }
     requestAnimationFrame(tick);
   }
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
 })();
 </script>
 </body>

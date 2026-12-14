@@ -1,6 +1,9 @@
-/* 新中式水墨晕染宣纸破墨片头 (b5-17-chinese-ink-wash-bloom) · 焕影双轨模板主题变量 */
+/* b5-17-chinese-ink-wash-bloom 主题变量（由 hyperframes/scene/index.html 自动加载） */
 :root {
-  --template-slug: 'b5-17-chinese-ink-wash-bloom';
-  --canvas-width: 1920px;
-  --canvas-height: 1080px;
+  --template-id: "b5-17-chinese-ink-wash-bloom";
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+  --stage-bg: #08090c;
+  --font-display: "Noto Sans SC", "SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
 }

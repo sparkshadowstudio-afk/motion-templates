@@ -7,7 +7,7 @@
 <style>
 @font-face {
   font-family: 'NotoSansSC';
-  src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+  src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -24,9 +24,44 @@ html, body {
   height: 1080px;
 }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (async function () {
   const DEFAULTS = {
@@ -53,12 +88,12 @@ html, body {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
   const W = 1920, H = 1080;
-  const DUR = Number(P.duration) || 5.5;
+  const duration = () => Number(P.duration) || 5.5;
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
 
   // Deterministic PRNG
-  let seed = (Number(P.seed) || 1831) >>> 0;
+  let seed;
   function rnd() {
     seed = (seed + 0x6D2B79F5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -75,11 +110,26 @@ html, body {
   const paperCanvas = document.createElement('canvas');
   paperCanvas.width = W; paperCanvas.height = H;
   const pctx = paperCanvas.getContext('2d');
-  {
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+  const paperBase = original => shade(P.paperBase, DEFAULTS.paperBase, original);
+
+  function bakePaper() {
+    seed = (Number(P.seed) || DEFAULTS.seed) >>> 0;
+    pctx.clearRect(0, 0, W, H);
     const g = pctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#F3E8D0');
-    g.addColorStop(0.55, '#EFE1C4');
-    g.addColorStop(1, '#E6D4B0');
+    g.addColorStop(0, paperBase('#F3E8D0'));
+    g.addColorStop(0.55, paperBase('#EFE1C4'));
+    g.addColorStop(1, paperBase('#E6D4B0'));
     pctx.fillStyle = g;
     pctx.fillRect(0, 0, W, H);
 
@@ -119,27 +169,33 @@ html, body {
   const grainOverlay = document.createElement('canvas');
   grainOverlay.width = W; grainOverlay.height = H;
   const gctx = grainOverlay.getContext('2d');
-  {
+  function bakeGrain() {
+    gctx.clearRect(0, 0, W, H);
     for (let y = 0; y < H; y += 5) {
-      gctx.fillStyle = `rgba(239, 226, 199, ${0.03 + 0.035 * Math.abs(Math.sin(y * 0.045))})`;
+      gctx.fillStyle = `rgba(${rgb(paperBase('#EFE2C7'))}, ${0.03 + 0.035 * Math.abs(Math.sin(y * 0.045))})`;
       gctx.fillRect(0, y, W, 1.4);
     }
     for (let i = 0; i < 3600; i++) {
-      gctx.fillStyle = `rgba(242, 232, 208, ${0.06 + rnd() * 0.11})`;
+      gctx.fillStyle = `rgba(${rgb(paperBase('#F2E8D0'))}, ${0.06 + rnd() * 0.11})`;
       gctx.fillRect(rnd() * W, rnd() * H, 1.8 + rnd() * 3.2, 1.2);
     }
   }
 
   // Deterministic flying spray droplets bursting from curling wave claws
-  const sprays = Array.from({ length: 78 }, () => ({
-    origin: rnd() < 0.65 ? 0 : 1, // 0 = hero left wave, 1 = right counter wave
-    angle: -Math.PI * 0.12 - rnd() * Math.PI * 0.62,
-    speed: 65 + rnd() * 240,
-    r: 3.2 + rnd() * 8.2,
-    phase: rnd(),
-    offX: (rnd() - 0.5) * 140,
-    offY: (rnd() - 0.5) * 90
-  }));
+  function buildSprays() {
+    return Array.from({ length: 78 }, () => ({
+      origin: rnd() < 0.65 ? 0 : 1, // 0 = hero left wave, 1 = right counter wave
+      angle: -Math.PI * 0.12 - rnd() * Math.PI * 0.62,
+      speed: 65 + rnd() * 240,
+      r: 3.2 + rnd() * 8.2,
+      phase: rnd(),
+      offX: (rnd() - 0.5) * 140,
+      offY: (rnd() - 0.5) * 90
+    }));
+  }
+  bakePaper();
+  bakeGrain();
+  let sprays = buildSprays();
 
   // =========================================================================
   // 2. Woodblock Artwork Drawing Primitives (4-Color Overprint Style)
@@ -707,7 +763,7 @@ html, body {
   function drawPrintFrame() {
     // Clean Kozo paper outer margin
     ctx.save();
-    ctx.fillStyle = '#EFE2C7';
+    ctx.fillStyle = P.paperBase;
     ctx.fillRect(0, 0, W, PAD);
     ctx.fillRect(0, H - PAD, W, PAD);
     ctx.fillRect(0, 0, PAD, H);
@@ -741,8 +797,10 @@ html, body {
   // =========================================================================
   // 4. Deterministic renderAt(t)
   // =========================================================================
+  let currentTime = 0;
   function renderAt(t) {
-    t = clamp(Number(t) || 0, 0, DUR);
+    currentTime = Math.max(0, Number(t) || 0);
+    t = Math.min(currentTime, duration());
 
     // 1. Aged Kozo Paper & Cherrywood Grain Base
     ctx.drawImage(paperCanvas, 0, 0);
@@ -788,13 +846,13 @@ html, body {
   const startMs = performance.now();
   function loop(now) {
     if (!playing || window.__RENDER_MODE__) return;
-    renderAt(((now - startMs) / 1000) % DUR);
+    renderAt(((now - startMs) / 1000) % duration());
     rafId = requestAnimationFrame(loop);
   }
 
   window.__timelines = {
     main: {
-      duration: DUR,
+      get duration() { return duration(); },
       seek(t) {
         playing = false;
         if (rafId) cancelAnimationFrame(rafId);
@@ -806,19 +864,16 @@ html, body {
       }
     }
   };
-  if (playing) rafId = requestAnimationFrame(loop);
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
+  connectScene((next) => {
+    Object.assign(P, next);
+    if (['paperBase', 'seed'].some(key => key in next)) {
+      bakePaper();
+      bakeGrain();
+      sprays = buildSprays();
     }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+    renderAt(currentTime);
+  });
+  if (playing) rafId = requestAnimationFrame(loop);
 })();
 </script>
 </body>

@@ -7,7 +7,7 @@
 <style>
 @font-face {
   font-family: 'NotoSansSC';
-  src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+  src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -24,9 +24,44 @@ html, body {
   height: 1080px;
 }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (async function () {
   const DEFAULTS = {
@@ -53,12 +88,12 @@ html, body {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
   const W = 1920, H = 1080;
-  const DUR = Number(P.duration) || 5.5;
+  const duration = () => Number(P.duration) || 5.5;
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
 
   // Deterministic PRNG & 1D/2D Value Noise
-  let seed = (Number(P.seed) || 1113) >>> 0;
+  let seed;
   function rnd() {
     seed = (seed + 0x6D2B79F5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -97,12 +132,30 @@ html, body {
   const silkCanvas = document.createElement('canvas');
   silkCanvas.width = W; silkCanvas.height = H;
   const sctx = silkCanvas.getContext('2d');
-  {
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+  const silkBase = original => shade(P.silkBase, DEFAULTS.silkBase, original);
+  const azurite = original => shade(P.azurite, DEFAULTS.azurite, original);
+  const malachite = original => shade(P.malachite, DEFAULTS.malachite, original);
+  const ochre = original => shade(P.ochre, DEFAULTS.ochre, original);
+
+  function bakePaper() {
+    seed = (Number(P.seed) || DEFAULTS.seed) >>> 0;
+    sctx.clearRect(0, 0, W, H);
     const g = sctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#E8DAB7');
-    g.addColorStop(0.38, '#E4D3AB');
-    g.addColorStop(0.72, '#DEC89B');
-    g.addColorStop(1, '#D3BA8A');
+    g.addColorStop(0, silkBase('#E8DAB7'));
+    g.addColorStop(0.38, silkBase('#E4D3AB'));
+    g.addColorStop(0.72, silkBase('#DEC89B'));
+    g.addColorStop(1, silkBase('#D3BA8A'));
     sctx.fillStyle = g;
     sctx.fillRect(0, 0, W, H);
 
@@ -159,10 +212,10 @@ html, body {
     c.closePath();
 
     const grad = c.createLinearGradient(0, ch - cfg.basePad - cfg.ampH - cfg.minH, 0, ch - cfg.basePad + 40);
-    grad.addColorStop(0.0, cfg.topColor);
-    grad.addColorStop(0.32, cfg.midColor);
-    grad.addColorStop(0.68, cfg.lowColor);
-    grad.addColorStop(0.92, cfg.ochreColor);
+    grad.addColorStop(0.0, azurite(cfg.topColor));
+    grad.addColorStop(0.32, malachite(cfg.midColor));
+    grad.addColorStop(0.68, malachite(cfg.lowColor));
+    grad.addColorStop(0.92, ochre(cfg.ochreColor));
     grad.addColorStop(1.0, cfg.fadeColor);
     c.fillStyle = grad;
     c.fill();
@@ -183,9 +236,9 @@ html, body {
       c.closePath();
 
       const fg = c.createLinearGradient(0, ch - cfg.ampH, 0, ch);
-      fg.addColorStop(0, fold % 2 === 0 ? cfg.foldDark : cfg.foldMineral);
-      fg.addColorStop(0.6, cfg.ochreColor);
-      fg.addColorStop(1, 'rgba(229,213,176,0.0)');
+      fg.addColorStop(0, fold % 2 === 0 ? azurite(cfg.foldDark) : malachite(cfg.foldMineral));
+      fg.addColorStop(0.6, ochre(cfg.ochreColor));
+      fg.addColorStop(1, `rgba(${rgb(silkBase('#E5D5B0'))}, 0.0)`);
       c.fillStyle = fg;
       c.globalAlpha = 0.52;
       c.fill();
@@ -216,9 +269,9 @@ html, body {
 
     // Soft mist base dissolution + smooth alpha feather at bottom edge so zero horizontal seam appears
     const mistG = c.createLinearGradient(0, ch - cfg.basePad - 95, 0, ch - 18);
-    mistG.addColorStop(0, 'rgba(229, 213, 176, 0)');
-    mistG.addColorStop(0.68, `rgba(229, 213, 176, ${cfg.baseMist})`);
-    mistG.addColorStop(1, 'rgba(229, 213, 176, 0.92)');
+    mistG.addColorStop(0, `rgba(${rgb(silkBase('#E5D5B0'))}, 0)`);
+    mistG.addColorStop(0.68, `rgba(${rgb(silkBase('#E5D5B0'))}, ${cfg.baseMist})`);
+    mistG.addColorStop(1, `rgba(${rgb(silkBase('#E5D5B0'))}, 0.92)`);
     c.globalAlpha = 1;
     c.fillStyle = mistG;
     c.fillRect(0, ch - cfg.basePad - 95, cw, cfg.basePad + 95);
@@ -292,58 +345,62 @@ html, body {
   }
 
   // 6 Rich Parallax Layers (Far -> Near)
-  const layers = [
-    {
-      speed: 22, yOff: 92,
-      cv: buildMountainLayer({
-        width: 2450, basePad: 260, minH: 95, ampH: 235, freq: 0.0024, offset: 11.2,
-        clusterFreq: 0.0032, clusterPhase: 0.6, folds: 1, strokeAlpha: 0.14, baseMist: 0.72,
-        topColor: '#7A9996', midColor: '#97B0A4', lowColor: '#C2BA9A', ochreColor: '#D6C49C', fadeColor: 'rgba(229,213,176,0)',
-        foldDark: '#698886', foldMineral: '#87A599', inkColor: 'rgba(42,68,70,0.35)', mineralAccent: 'rgba(84,132,118,0.28)',
-        goldHighlight: 'rgba(210,180,115,0.2)', contourColor: 'rgba(54,84,88,0.38)', contourWidth: 1.2, goldEdge: false, isHero: false, trees: false
-      })
-    },
-    {
-      speed: 42, yOff: 126,
-      cv: buildMountainLayer({
-        width: 2550, basePad: 230, minH: 115, ampH: 310, freq: 0.0028, offset: 43.8,
-        clusterFreq: 0.0036, clusterPhase: 2.1, folds: 2, strokeAlpha: 0.24, baseMist: 0.62,
-        topColor: '#376C78', midColor: '#4E8C7A', lowColor: '#939E76', ochreColor: '#C49A64', fadeColor: 'rgba(229,213,176,0)',
-        foldDark: '#2C5C69', foldMineral: '#3E7E6C', inkColor: 'rgba(25,52,58,0.48)', mineralAccent: 'rgba(65,126,105,0.38)',
-        goldHighlight: 'rgba(218,186,110,0.28)', contourColor: 'rgba(28,58,64,0.52)', contourWidth: 1.5, goldEdge: true, isHero: false, trees: false
-      })
-    },
-    {
-      speed: 68, yOff: 162,
-      cv: buildMountainLayer({
-        width: 2650, basePad: 205, minH: 130, ampH: 375, freq: 0.0032, offset: 78.4,
-        clusterFreq: 0.0041, clusterPhase: 0.15, folds: 3, strokeAlpha: 0.34, baseMist: 0.52,
-        topColor: '#1B4E63', midColor: '#2E7665', lowColor: '#568E6C', ochreColor: '#B8834E', fadeColor: 'rgba(229,213,176,0)',
-        foldDark: '#163F52', foldMineral: '#2B6E5C', inkColor: 'rgba(20,38,42,0.62)', mineralAccent: 'rgba(38,112,92,0.45)',
-        goldHighlight: 'rgba(224,190,108,0.36)', contourColor: 'rgba(22,42,46,0.72)', contourWidth: 1.9, goldEdge: true, isHero: true, trees: true
-      })
-    },
-    {
-      speed: 98, yOff: 204,
-      cv: buildMountainLayer({
-        width: 2750, basePad: 175, minH: 105, ampH: 335, freq: 0.0038, offset: 119.5,
-        clusterFreq: 0.0048, clusterPhase: 1.85, folds: 3, strokeAlpha: 0.42, baseMist: 0.44,
-        topColor: '#154459', midColor: '#276B59', lowColor: '#488160', ochreColor: '#AE7842', fadeColor: 'rgba(229,213,176,0)',
-        foldDark: '#103447', foldMineral: '#215E4F', inkColor: 'rgba(18,30,32,0.72)', mineralAccent: 'rgba(42,108,86,0.52)',
-        goldHighlight: 'rgba(226,192,106,0.42)', contourColor: 'rgba(18,32,35,0.82)', contourWidth: 2.1, goldEdge: true, isHero: true, trees: true
-      })
-    },
-    {
-      speed: 132, yOff: 256,
-      cv: buildMountainLayer({
-        width: 2850, basePad: 135, minH: 60, ampH: 220, freq: 0.0044, offset: 162.1,
-        clusterFreq: 0.0052, clusterPhase: 3.3, folds: 2, strokeAlpha: 0.48, baseMist: 0.34,
-        topColor: '#163E4F', midColor: '#26614F', lowColor: '#6C7D4F', ochreColor: '#A66F3B', fadeColor: 'rgba(229,213,176,0)',
-        foldDark: '#12313F', foldMineral: '#205545', inkColor: 'rgba(18,26,26,0.78)', mineralAccent: 'rgba(34,94,74,0.5)',
-        goldHighlight: 'rgba(222,186,102,0.42)', contourColor: 'rgba(20,28,28,0.85)', contourWidth: 2.2, goldEdge: true, isHero: true, trees: true
-      })
-    }
-  ];
+  function buildLayers() {
+    return [
+      {
+        speed: 22, yOff: 92,
+        cv: buildMountainLayer({
+          width: 2450, basePad: 260, minH: 95, ampH: 235, freq: 0.0024, offset: 11.2,
+          clusterFreq: 0.0032, clusterPhase: 0.6, folds: 1, strokeAlpha: 0.14, baseMist: 0.72,
+          topColor: '#7A9996', midColor: '#97B0A4', lowColor: '#C2BA9A', ochreColor: '#D6C49C', fadeColor: 'rgba(229,213,176,0)',
+          foldDark: '#698886', foldMineral: '#87A599', inkColor: 'rgba(42,68,70,0.35)', mineralAccent: 'rgba(84,132,118,0.28)',
+          goldHighlight: 'rgba(210,180,115,0.2)', contourColor: 'rgba(54,84,88,0.38)', contourWidth: 1.2, goldEdge: false, isHero: false, trees: false
+        })
+      },
+      {
+        speed: 42, yOff: 126,
+        cv: buildMountainLayer({
+          width: 2550, basePad: 230, minH: 115, ampH: 310, freq: 0.0028, offset: 43.8,
+          clusterFreq: 0.0036, clusterPhase: 2.1, folds: 2, strokeAlpha: 0.24, baseMist: 0.62,
+          topColor: '#376C78', midColor: '#4E8C7A', lowColor: '#939E76', ochreColor: '#C49A64', fadeColor: 'rgba(229,213,176,0)',
+          foldDark: '#2C5C69', foldMineral: '#3E7E6C', inkColor: 'rgba(25,52,58,0.48)', mineralAccent: 'rgba(65,126,105,0.38)',
+          goldHighlight: 'rgba(218,186,110,0.28)', contourColor: 'rgba(28,58,64,0.52)', contourWidth: 1.5, goldEdge: true, isHero: false, trees: false
+        })
+      },
+      {
+        speed: 68, yOff: 162,
+        cv: buildMountainLayer({
+          width: 2650, basePad: 205, minH: 130, ampH: 375, freq: 0.0032, offset: 78.4,
+          clusterFreq: 0.0041, clusterPhase: 0.15, folds: 3, strokeAlpha: 0.34, baseMist: 0.52,
+          topColor: '#1B4E63', midColor: '#2E7665', lowColor: '#568E6C', ochreColor: '#B8834E', fadeColor: 'rgba(229,213,176,0)',
+          foldDark: '#163F52', foldMineral: '#2B6E5C', inkColor: 'rgba(20,38,42,0.62)', mineralAccent: 'rgba(38,112,92,0.45)',
+          goldHighlight: 'rgba(224,190,108,0.36)', contourColor: 'rgba(22,42,46,0.72)', contourWidth: 1.9, goldEdge: true, isHero: true, trees: true
+        })
+      },
+      {
+        speed: 98, yOff: 204,
+        cv: buildMountainLayer({
+          width: 2750, basePad: 175, minH: 105, ampH: 335, freq: 0.0038, offset: 119.5,
+          clusterFreq: 0.0048, clusterPhase: 1.85, folds: 3, strokeAlpha: 0.42, baseMist: 0.44,
+          topColor: '#154459', midColor: '#276B59', lowColor: '#488160', ochreColor: '#AE7842', fadeColor: 'rgba(229,213,176,0)',
+          foldDark: '#103447', foldMineral: '#215E4F', inkColor: 'rgba(18,30,32,0.72)', mineralAccent: 'rgba(42,108,86,0.52)',
+          goldHighlight: 'rgba(226,192,106,0.42)', contourColor: 'rgba(18,32,35,0.82)', contourWidth: 2.1, goldEdge: true, isHero: true, trees: true
+        })
+      },
+      {
+        speed: 132, yOff: 256,
+        cv: buildMountainLayer({
+          width: 2850, basePad: 135, minH: 60, ampH: 220, freq: 0.0044, offset: 162.1,
+          clusterFreq: 0.0052, clusterPhase: 3.3, folds: 2, strokeAlpha: 0.48, baseMist: 0.34,
+          topColor: '#163E4F', midColor: '#26614F', lowColor: '#6C7D4F', ochreColor: '#A66F3B', fadeColor: 'rgba(229,213,176,0)',
+          foldDark: '#12313F', foldMineral: '#205545', inkColor: 'rgba(18,26,26,0.78)', mineralAccent: 'rgba(34,94,74,0.5)',
+          goldHighlight: 'rgba(222,186,102,0.42)', contourColor: 'rgba(20,28,28,0.85)', contourWidth: 2.2, goldEdge: true, isHero: true, trees: true
+        })
+      }
+    ];
+  }
+  bakePaper();
+  let layers = buildLayers();
 
   // =========================================================================
   // 3. Poetic Living Elements: Silk Mist, Song Pavilion, Skiff, Cranes, Seal
@@ -358,7 +415,7 @@ html, body {
       const g = ctx.createRadialGradient(mx, my, 12, mx, my, rx);
       g.addColorStop(0, `rgba(243, 234, 210, ${alpha})`);
       g.addColorStop(0.55, `rgba(235, 222, 192, ${alpha * 0.55})`);
-      g.addColorStop(1, 'rgba(229, 213, 176, 0)');
+      g.addColorStop(1, `rgba(${rgb(silkBase('#E5D5B0'))}, 0)`);
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2);
@@ -382,10 +439,10 @@ html, body {
     ctx.bezierCurveTo(705, 964, 745, 995, 790, 1020);
     ctx.closePath();
     const bankG = ctx.createLinearGradient(0, 790, 0, 1010);
-    bankG.addColorStop(0, '#266350');
-    bankG.addColorStop(0.38, '#4F7753');
-    bankG.addColorStop(0.75, '#A67240');
-    bankG.addColorStop(1, '#84572D');
+    bankG.addColorStop(0, malachite('#266350'));
+    bankG.addColorStop(0.38, malachite('#4F7753'));
+    bankG.addColorStop(0.75, ochre('#A67240'));
+    bankG.addColorStop(1, ochre('#84572D'));
     ctx.fillStyle = bankG;
     ctx.fill();
     ctx.strokeStyle = 'rgba(28, 40, 36, 0.78)';
@@ -477,7 +534,7 @@ html, body {
   function drawRiverAndSkiff(t) {
     // Calm Song Silk River Water (y=835..985)
     const waterG = ctx.createLinearGradient(0, 820, 0, 985);
-    waterG.addColorStop(0, 'rgba(229, 213, 176, 0.0)');
+    waterG.addColorStop(0, `rgba(${rgb(silkBase('#E5D5B0'))}, 0.0)`);
     waterG.addColorStop(0.28, 'rgba(130, 168, 158, 0.24)');
     waterG.addColorStop(0.7, 'rgba(92, 138, 134, 0.30)');
     waterG.addColorStop(1, 'rgba(164, 138, 96, 0.22)');
@@ -629,7 +686,7 @@ html, body {
     }
 
     // Authentic subtle silk-grain stone distress flecks on seal
-    ctx.fillStyle = 'rgba(229, 213, 176, 0.34)';
+    ctx.fillStyle = `rgba(${rgb(silkBase('#E5D5B0'))}, 0.34)`;
     for (let i = 0; i < 18; i++) {
       const fx = -half + ((i * 29) % size);
       const fy = -half + ((i * 41) % size);
@@ -738,8 +795,10 @@ html, body {
     ctx.restore();
   }
 
+  let currentTime = 0;
   function renderAt(t) {
-    t = clamp(Number(t) || 0, 0, DUR);
+    currentTime = Math.max(0, Number(t) || 0);
+    t = Math.min(currentTime, duration());
 
     // Scroll unroll x position: starts at 74% open at t=0 so t=0.15s is richly panoramic,
     // smoothly glides all the way open past W by t=1.65s!
@@ -784,8 +843,8 @@ html, body {
     // 6. Soft Silk Breathing Halo behind Right Colophon so typography reads like museum ink
     const colReveal = smooth(1.25, 2.35, t);
     const haloG = ctx.createLinearGradient(W - 430, 0, W, 0);
-    haloG.addColorStop(0, 'rgba(229, 213, 176, 0)');
-    haloG.addColorStop(0.45, `rgba(229, 213, 176, ${0.58 * colReveal})`);
+    haloG.addColorStop(0, `rgba(${rgb(silkBase('#E5D5B0'))}, 0)`);
+    haloG.addColorStop(0.45, `rgba(${rgb(silkBase('#E5D5B0'))}, ${0.58 * colReveal})`);
     haloG.addColorStop(1, `rgba(226, 209, 170, ${0.84 * colReveal})`);
     ctx.fillStyle = haloG;
     ctx.fillRect(W - 430, TOP_BORDER, 430, H - TOP_BORDER - BOT_BORDER);
@@ -870,13 +929,13 @@ html, body {
   const startMs = performance.now();
   function loop(now) {
     if (!playing || window.__RENDER_MODE__) return;
-    renderAt(((now - startMs) / 1000) % DUR);
+    renderAt(((now - startMs) / 1000) % duration());
     rafId = requestAnimationFrame(loop);
   }
 
   window.__timelines = {
     main: {
-      duration: DUR,
+      get duration() { return duration(); },
       seek(t) {
         playing = false;
         if (rafId) cancelAnimationFrame(rafId);
@@ -888,19 +947,15 @@ html, body {
       }
     }
   };
-  if (playing) rafId = requestAnimationFrame(loop);
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
+  connectScene((next) => {
+    Object.assign(P, next);
+    if (['silkBase', 'azurite', 'malachite', 'ochre', 'seed'].some(key => key in next)) {
+      bakePaper();
+      layers = buildLayers();
     }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+    renderAt(currentTime);
+  });
+  if (playing) rafId = requestAnimationFrame(loop);
 })();
 </script>
 </body>

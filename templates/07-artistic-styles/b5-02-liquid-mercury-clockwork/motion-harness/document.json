@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-02-liquid-mercury-clockwork",
   "revision": 0,
-  "rootInstanceId": "1044bf72-7cb3-5b85-b25e-29c82ee4470b",
+  "rootInstanceId": "2c3c2f49-e3ac-485e-adcf-a611285c8b63",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "1044bf72-7cb3-5b85-b25e-29c82ee4470b": {
+    "2c3c2f49-e3ac-485e-adcf-a611285c8b63": {
       "componentId": "b5-02-liquid-mercury-clockwork-scene",
       "values": {
         "title": "时序解构",

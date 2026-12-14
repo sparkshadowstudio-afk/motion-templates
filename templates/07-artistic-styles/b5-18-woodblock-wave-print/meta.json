@@ -13,5 +13,7 @@
   "license": "MIT",
   "commercialPolicy": "commercial",
   "upstreamAuthor": "焕影工作室原创自研 (STYLE_BIBLE 双轨)",
-  "hasStyleBible": true
+  "hasStyleBible": true,
+  "paramCount": 12,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-18-woodblock-wave-print <target-dir>"
 }

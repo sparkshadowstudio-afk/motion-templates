@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -26,14 +26,75 @@
     height: 1080px;
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (() => {
   const W = 1920, H = 1080;
   const canvas = document.getElementById('stage');
   const ctx = canvas.getContext('2d');
+
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  const paletteDefaults = {
+    glowCore: '#FFF6D1',
+    glowMid: '#FFB347',
+    glowEdge: '#B93D1A',
+    layer1: '#D97B38',
+    layer2: '#B83520',
+    layer3: '#F7E9CA',
+    layer4: '#6E1514',
+    frame: '#25090A',
+    gold: '#E9C063'
+  };
+  let palette;
+  const tint = (key, original) => shade(palette[key], paletteDefaults[key], original);
 
   // Deterministic PRNG (Mulberry32)
   function mulberry32(seed) {
@@ -298,7 +359,7 @@
   }
 
   // Helper: carved soaring red-crowned crane (镂空剪纸仙鹤)
-  function drawPaperCrane(g, x, y, scale, wingPhase, flip = 1, fillCol = '#F8EBD0', rimCol = '#E5B454') {
+  function drawPaperCrane(g, x, y, scale, wingPhase, flip = 1, fillCol = tint('layer3', '#F8EBD0'), rimCol = tint('gold', '#E5B454')) {
     g.save();
     g.translate(x, y);
     g.scale(scale * flip, scale);
@@ -384,7 +445,7 @@
     g.scale(scale, scale);
 
     // Cord
-    g.strokeStyle = '#E6B958';
+    g.strokeStyle = tint('gold', '#E6B958');
     g.lineWidth = 2.6;
     g.beginPath();
     g.moveTo(0, -130); g.lineTo(0, 0);
@@ -401,8 +462,8 @@
     g.fill();
 
     // Lantern body
-    g.fillStyle = '#C92B1D';
-    g.strokeStyle = '#F2C96B';
+    g.fillStyle = tint('layer2', '#C92B1D');
+    g.strokeStyle = tint('gold', '#F2C96B');
     g.lineWidth = 2.5;
     g.beginPath();
     g.ellipse(0, 48, 34, 44, 0, 0, Math.PI * 2);
@@ -411,9 +472,9 @@
 
     // Warm translucent center ribs
     const inner = g.createRadialGradient(0, 48, 2, 0, 48, 28);
-    inner.addColorStop(0, '#FFF5C4');
-    inner.addColorStop(0.65, '#FF9B38');
-    inner.addColorStop(1, 'rgba(201,43,29,0.2)');
+    inner.addColorStop(0, tint('glowCore', '#FFF5C4'));
+    inner.addColorStop(0.65, tint('glowMid', '#FF9B38'));
+    inner.addColorStop(1, `rgba(${rgb(tint('layer2', '#C92B1D'))}, 0.2)`);
     g.fillStyle = inner;
     g.beginPath();
     g.ellipse(0, 48, 22, 34, 0, 0, Math.PI * 2);
@@ -429,12 +490,12 @@
     }
 
     // Gold caps
-    g.fillStyle = '#E6B853';
+    g.fillStyle = tint('gold', '#E6B853');
     g.fillRect(-18, 0, 36, 9);
     g.fillRect(-15, 88, 30, 8);
 
     // Silk tassel
-    g.strokeStyle = '#D93B26';
+    g.strokeStyle = tint('layer2', '#D93B26');
     g.lineWidth = 3;
     for (let i = -2; i <= 2; i++) {
       g.beginPath();
@@ -470,9 +531,9 @@
     {
       const g = L1.getContext('2d');
       const grad = g.createLinearGradient(0, 340, 0, H);
-      grad.addColorStop(0, '#E6994A');
-      grad.addColorStop(0.55, '#C8642B');
-      grad.addColorStop(1, '#8D3618');
+      grad.addColorStop(0, tint('layer1', '#E6994A'));
+      grad.addColorStop(0.55, tint('layer1', '#C8642B'));
+      grad.addColorStop(1, tint('layer1', '#8D3618'));
       g.fillStyle = grad;
 
       // Mountain ridge silhouette
@@ -488,7 +549,7 @@
       g.fill();
 
       // Distant pagoda on right ridge
-      g.fillStyle = '#BA5424';
+      g.fillStyle = tint('layer1', '#BA5424');
       drawPagoda(g, 1510, 445, 0.72);
 
       // Decorative hollowed wave arcs inside mountain base
@@ -503,7 +564,7 @@
       g.restore();
 
       // Far auspicious clouds
-      g.fillStyle = '#F0AC58';
+      g.fillStyle = tint('layer1', '#F0AC58');
       drawCloud(g, 420, 290, 1.05, 1);
       drawCloud(g, 1360, 250, 0.92, -1);
 
@@ -515,9 +576,9 @@
     {
       const g = L2.getContext('2d');
       const grad = g.createLinearGradient(0, 380, 0, H);
-      grad.addColorStop(0, '#C73D24');
-      grad.addColorStop(0.6, '#9B2419');
-      grad.addColorStop(1, '#681412');
+      grad.addColorStop(0, tint('layer2', '#C73D24'));
+      grad.addColorStop(0.6, tint('layer2', '#9B2419'));
+      grad.addColorStop(1, tint('layer2', '#681412'));
       g.fillStyle = grad;
 
       // Left cliff supporting pavilion
@@ -556,7 +617,7 @@
         g.fillRect(bx - 4, by - 32, 8, 34);
       }
       g.lineWidth = 7;
-      g.strokeStyle = '#C23922';
+      g.strokeStyle = tint('layer2', '#C23922');
       g.beginPath();
       g.moveTo(718, 780);
       g.quadraticCurveTo(960, 646, 1207, 778);
@@ -587,11 +648,11 @@
       g.restore();
 
       // Ornate riverside pavilion on left cliff
-      g.fillStyle = '#B8331E';
+      g.fillStyle = tint('layer2', '#B8331E');
       drawPavilion(g, 430, 678, 0.92);
 
       // Mid-ground carved pine tree on right bank
-      g.strokeStyle = '#9E261A';
+      g.strokeStyle = tint('layer2', '#9E261A');
       g.lineWidth = 18;
       g.lineCap = 'round';
       g.beginPath();
@@ -603,13 +664,13 @@
       g.moveTo(1505, 590);
       g.quadraticCurveTo(1570, 540, 1635, 520);
       g.stroke();
-      g.fillStyle = '#B02D1C';
+      g.fillStyle = tint('layer2', '#B02D1C');
       drawPineCluster(g, 1380, 512, 86, 15);
       drawPineCluster(g, 1472, 476, 98, 17);
       drawPineCluster(g, 1615, 518, 82, 13);
 
       // Mid-ground auspicious clouds
-      g.fillStyle = '#CE4629';
+      g.fillStyle = tint('layer2', '#CE4629');
       drawCloud(g, 1140, 290, 0.88, 1);
       drawCloud(g, 745, 225, 0.78, -1);
 
@@ -621,9 +682,9 @@
     {
       const g = L4.getContext('2d');
       const grad = g.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, '#5E1113');
-      grad.addColorStop(0.5, '#721717');
-      grad.addColorStop(1, '#430B0D');
+      grad.addColorStop(0, tint('layer4', '#5E1113'));
+      grad.addColorStop(0.5, tint('layer4', '#721717'));
+      grad.addColorStop(1, tint('layer4', '#430B0D'));
       g.fillStyle = grad;
       g.strokeStyle = grad;
 
@@ -669,7 +730,7 @@
       for (const [bx, by, br] of blossoms) {
         g.save();
         g.translate(bx, by);
-        g.fillStyle = '#8F1D1B';
+        g.fillStyle = tint('layer4', '#8F1D1B');
         for (let p = 0; p < 5; p++) {
           const a = (p / 5) * Math.PI * 2 - Math.PI / 2;
           g.beginPath();
@@ -684,7 +745,7 @@
       }
 
       // Bottom carved auspicious cloud bank framing the foreground
-      g.fillStyle = '#5B1113';
+      g.fillStyle = tint('layer4', '#5B1113');
       drawCloud(g, 190, 955, 1.55, 1);
       drawCloud(g, 1730, 955, 1.55, -1);
       drawCloud(g, 490, 1020, 1.25, -1);
@@ -698,7 +759,7 @@
     {
       const g = L5.getContext('2d');
       // Solid outer border mask with ornate octagonal/rounded aperture
-      g.fillStyle = '#24090A';
+      g.fillStyle = tint('frame', '#24090A');
       g.fillRect(0, 0, W, H);
 
       // Carve viewing window aperture (rounded lotus-arch rectangle)
@@ -724,8 +785,8 @@
         g.save();
         g.translate(cx, cy);
         g.scale(sx, sy);
-        g.strokeStyle = '#330D0E';
-        g.fillStyle = '#2A0B0C';
+        g.strokeStyle = tint('frame', '#330D0E');
+        g.fillStyle = tint('frame', '#2A0B0C');
         g.lineWidth = 10;
         // Stepped fretwork bars
         g.beginPath();
@@ -746,7 +807,7 @@
         g.save();
         g.translate(cx, cy);
         g.scale(sx, sy);
-        g.strokeStyle = 'rgba(233,192,99,0.58)';
+        g.strokeStyle = `rgba(${rgb(palette.gold)}, 0.58)`;
         g.lineWidth = 2.2;
         g.strokeRect(22, 22, 96, 46);
         g.strokeRect(22, 84, 46, 96);
@@ -763,15 +824,15 @@
       drawCornerFret(W - 96, H - 64, -1, -1);
 
       // Gold double inner molding along frame edge
-      g.strokeStyle = 'rgba(233,192,99,0.72)';
+      g.strokeStyle = `rgba(${rgb(palette.gold)}, 0.72)`;
       g.lineWidth = 3;
       g.strokeRect(94, 62, W - 188, H - 124);
-      g.strokeStyle = 'rgba(233,192,99,0.28)';
+      g.strokeStyle = `rgba(${rgb(palette.gold)}, 0.28)`;
       g.lineWidth = 1.5;
       g.strokeRect(72, 44, W - 144, H - 88);
 
       // Subtle side wooden mullion medallions
-      g.fillStyle = '#E9C063';
+      g.fillStyle = palette.gold;
       for (const [mx, my] of [[48, H/2], [W-48, H/2], [W/2, 32], [W/2, H-32]]) {
         g.save();
         g.translate(mx, my);
@@ -874,7 +935,7 @@
     ctx.restore();
 
     // Double gilded hairline frame
-    ctx.strokeStyle = '#E9C063';
+    ctx.strokeStyle = palette.gold;
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.moveTo(-pw/2 + cut, -ph/2);
@@ -888,18 +949,18 @@
     ctx.closePath();
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(233,192,99,0.45)';
+    ctx.strokeStyle = `rgba(${rgb(palette.gold)}, 0.45)`;
     ctx.lineWidth = 1.4;
     ctx.strokeRect(-pw/2 + 14, -ph/2 + 14, pw - 28, ph - 28);
 
     // Sweeping gold-foil sheen across title
     const sheenPos = lerp(-440, 440, smoothstep(1.9, 4.6, t));
     const titleGrad = ctx.createLinearGradient(sheenPos - 180, -40, sheenPos + 180, 40);
-    titleGrad.addColorStop(0, '#DFAC4C');
-    titleGrad.addColorStop(0.42, '#FBE29D');
+    titleGrad.addColorStop(0, tint('gold', '#DFAC4C'));
+    titleGrad.addColorStop(0.42, tint('gold', '#FBE29D'));
     titleGrad.addColorStop(0.5, '#FFFBF0');
-    titleGrad.addColorStop(0.58, '#F6D686');
-    titleGrad.addColorStop(1, '#CC9236');
+    titleGrad.addColorStop(0.58, tint('gold', '#F6D686'));
+    titleGrad.addColorStop(1, tint('gold', '#CC9236'));
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -914,13 +975,13 @@
     ctx.fillText(cfg.title.split('').join(' '), -26, -20);
 
     // Fine gold divider with diamond center
-    ctx.strokeStyle = 'rgba(233,192,99,0.65)';
+    ctx.strokeStyle = `rgba(${rgb(palette.gold)}, 0.65)`;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(-270, 44); ctx.lineTo(-18, 44);
     ctx.moveTo(18, 44); ctx.lineTo(270, 44);
     ctx.stroke();
-    ctx.fillStyle = '#F5CF7B';
+    ctx.fillStyle = tint('gold', '#F5CF7B');
     ctx.beginPath();
     ctx.moveTo(0, 38); ctx.lineTo(7, 44); ctx.lineTo(0, 50); ctx.lineTo(-7, 44); ctx.closePath();
     ctx.fill();
@@ -942,7 +1003,7 @@
       ctx.globalAlpha = alpha * sealT;
       ctx.fillStyle = '#C9271F';
       ctx.fillRect(-26, -38, 52, 76);
-      ctx.strokeStyle = '#F7E9CA';
+      ctx.strokeStyle = palette.layer3;
       ctx.lineWidth = 2;
       ctx.strokeRect(-22, -34, 44, 68);
       ctx.fillStyle = '#FBF0D9';
@@ -972,15 +1033,20 @@
       if (res.ok) cfg = { ...cfg, ...(await res.json()) };
     } catch (_) {}
 
+    cfg.palette = { ...paletteDefaults, ...cfg.palette };
+    palette = cfg.palette;
+
     if (document.fonts && document.fonts.ready) {
       await document.fonts.ready;
     }
 
-    const assets = buildLayers(cfg);
+    let assets = buildLayers(cfg);
 
+    let currentTime = 0;
     function renderAt(tRaw) {
       const dur = cfg.duration || 5.5;
-      const t = clamp(tRaw, 0, dur);
+      currentTime = Math.max(0, Number(tRaw) || 0);
+      const t = Math.min(currentTime, dur);
       const p = t / dur;
 
       // Sweeping warm candle/lantern light position inside the shadow box
@@ -1000,11 +1066,11 @@
       // 0. BACKLIGHT DIFFUSER CAVITY (Warm amber rice-paper lightbox)
       ctx.clearRect(0, 0, W, H);
       const bgGrad = ctx.createRadialGradient(lightX, lightY, 35, lightX, lightY, 1280 * candleFlicker);
-      bgGrad.addColorStop(0, '#FFF8DA');
-      bgGrad.addColorStop(0.18, '#FFD475');
-      bgGrad.addColorStop(0.42, '#F08C2E');
-      bgGrad.addColorStop(0.74, '#B53817');
-      bgGrad.addColorStop(1, '#4C100B');
+      bgGrad.addColorStop(0, tint('glowCore', '#FFF8DA'));
+      bgGrad.addColorStop(0.18, tint('glowMid', '#FFD475'));
+      bgGrad.addColorStop(0.42, tint('glowMid', '#F08C2E'));
+      bgGrad.addColorStop(0.74, tint('glowEdge', '#B53817'));
+      bgGrad.addColorStop(1, tint('glowEdge', '#4C100B'));
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, W, H);
 
@@ -1050,7 +1116,7 @@
       ctx.beginPath();
       ctx.arc(moonX, moonY, 260, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#FFF7DC';
+      ctx.fillStyle = tint('glowCore', '#FFF7DC');
       ctx.beginPath();
       ctx.arc(moonX, moonY, 112, 0, Math.PI * 2);
       ctx.fill();
@@ -1107,8 +1173,8 @@
         ctx.restore();
 
         // Actual ivory-gold carved cranes
-        drawPaperCrane(ctx, c1x, c1y, 1.18, t * 4.4, 1, '#FAF0D7', '#E6B853');
-        drawPaperCrane(ctx, c2x, c2y, 0.92, t * 4.8 + 1.1, 1, '#F6E5C0', '#D9A13F');
+        drawPaperCrane(ctx, c1x, c1y, 1.18, t * 4.4, 1, tint('layer3', '#FAF0D7'), tint('gold', '#E6B853'));
+        drawPaperCrane(ctx, c2x, c2y, 0.92, t * 4.8 + 1.1, 1, tint('layer3', '#F6E5C0'), tint('gold', '#D9A13F'));
       }
 
       // Golden dust motes floating between mid & foreground layers
@@ -1163,11 +1229,19 @@
     let rafId = null;
     window.__timelines = {
       main: {
-        duration: cfg.duration || 5.5,
+        get duration() { return cfg.duration || 5.5; },
         seek(sec) { renderAt(sec); },
         pause() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
       }
     };
+
+    connectScene((next) => {
+      if (next.palette) next = { ...next, palette: { ...cfg.palette, ...next.palette } };
+      Object.assign(cfg, next);
+      palette = cfg.palette;
+      if (next.palette) assets = buildLayers(cfg);
+      renderAt(currentTime);
+    });
 
     const isRender = new URLSearchParams(location.search).get('render') === '1';
     if (!isRender) {
@@ -1183,18 +1257,6 @@
   }
 
   init();
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
 })();
 </script>
 </body>

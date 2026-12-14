@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-27-crt-phosphor-radar-terminal",
   "revision": 0,
-  "rootInstanceId": "a56516dc-a50c-511f-8e20-0090a36b2754",
+  "rootInstanceId": "02cc535f-e6e8-4c0a-a1be-58bf7f618728",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "a56516dc-a50c-511f-8e20-0090a36b2754": {
+    "02cc535f-e6e8-4c0a-a1be-58bf7f618728": {
       "componentId": "b5-27-crt-phosphor-radar-terminal-scene",
       "values": {
         "titleLine1": "核心系统",
@@ -25,8 +25,7 @@
         "curvature": 1,
         "scanlines": 1,
         "bloom": 1,
-        "duration": 5.5,
-        "coverTime": 4.1
+        "duration": 5.5
       },
       "tracks": {},
       "timing": {

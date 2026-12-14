@@ -2,11 +2,46 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><title>复古绿磷曲面CRT极客终端剧场</title>
 <link rel="icon" href="data:,">
 <style>
-@font-face { font-family: 'NotoSansSC'; src: url('../../../../shared/fonts/NotoSansSC.ttf'); }
+@font-face { font-family: 'NotoSansSC'; src: url('../../../../../shared/fonts/NotoSansSC.ttf'); }
 html,body,canvas{width:1920px;height:1080px;overflow:hidden;margin:0}
 body{background:#020609;font-family:NotoSansSC}canvas{position:absolute;inset:0}
-</style></head><body>
-<script src="../../../../shared/lib/three.min.js"></script>
+</style><link rel="stylesheet" href="../theme.css">
+</head><body>
+<script src="./lib/three.min.js"></script>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 'use strict';
 const defaults={
@@ -286,37 +321,39 @@ function frame(t){
     flare:gauss((t-4.1)/.13)+gauss((t-2.77)/.082)});
 }
 
-function seek(t){
-  current=Math.max(0,Math.min(5.5,Number(t)||0));
-  if(ready)frame(current);
+// Map elapsed seconds to the original 5.5 s choreography, including shader time.
+function duration(){
+  const d=Number(p.duration);
+  return Number.isFinite(d)&&d>0?d:defaults.duration;
 }
-window.__timelines = { main: { duration: 5.5, seek(t) { seek(t) } } };
+let paused=false;
+function seek(t){
+  const dur=duration();
+  current=Math.max(0,Number(t)||0);
+  const elapsed=Math.min(current,dur);
+  if(ready)frame(dur===defaults.duration?elapsed:(elapsed/dur)*defaults.duration);
+}
+window.__timelines = { main: { get duration() { return duration() }, seek, pause() { paused=true } } };
 const rendering=new URLSearchParams(location.search).get('render')==='1';
 Promise.all([
   fetch('./params.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
   document.fonts.load('48px NotoSansSC','焕影').catch(()=>[])
 ]).then(([settings])=>{
   p={...defaults,...settings};
-  init();ready=true;seek(current);window.__sceneReady=true;
+  init();ready=true;seek(current);
+  connectScene((next) => {
+    Object.assign(p, next);
+    seek(current);
+  });
+  window.__sceneReady=true;
   if(!rendering){
     let origin;
     function preview(ms){
-      if(window.__RENDER_MODE__)return;
-      origin??=ms;seek(((ms-origin)/1000)%5.5);requestAnimationFrame(preview);
+      if(paused||window.__RENDER_MODE__)return;
+      origin??=ms;seek(((ms-origin)/1000)%duration());requestAnimationFrame(preview);
     }
     requestAnimationFrame(preview);
   }
 });
-</script>
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
-})();
 </script>
 </body></html>

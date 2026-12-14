@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-10-popup-map-redyarn",
   "revision": 0,
-  "rootInstanceId": "000cd17f-809e-5730-9ffe-519b7890ae72",
+  "rootInstanceId": "1a7bbff1-ee71-4d91-ab13-2eda74bbce68",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "000cd17f-809e-5730-9ffe-519b7890ae72": {
+    "1a7bbff1-ee71-4d91-ab13-2eda74bbce68": {
       "componentId": "b5-10-popup-map-redyarn-scene",
       "values": {
         "kicker": "地理调查档案 · NO.10",

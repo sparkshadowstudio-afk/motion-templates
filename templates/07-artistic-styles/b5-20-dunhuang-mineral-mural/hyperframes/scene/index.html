@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -22,14 +22,73 @@
   }
   canvas { display: block; width: 1920px; height: 1080px; }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (() => {
   const W = 1920, H = 1080;
   const canvas = document.getElementById('stage');
   const ctx = canvas.getContext('2d');
+
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  const paletteDefaults = {
+    ochreWall: '#7E5132',
+    deepWall: '#3D2215',
+    azurite: '#1E5172',
+    malachite: '#2D7A62',
+    cinnabar: '#B93D28',
+    goldLeaf: '#E9C063',
+    goldBright: '#FFF1B8'
+  };
+  let palette;
+  const tint = (key, original) => shade(palette[key], paletteDefaults[key], original);
 
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -57,20 +116,20 @@
 
     // Rich warm ochre-terracotta plaster base gradient
     const bg = g.createRadialGradient(W * 0.5, H * 0.48, 120, W * 0.5, H * 0.5, 1180);
-    bg.addColorStop(0, '#9B6B42');
-    bg.addColorStop(0.38, '#7A4D2E');
-    bg.addColorStop(0.75, '#54311D');
-    bg.addColorStop(1, '#321B10');
+    bg.addColorStop(0, tint('ochreWall', '#9B6B42'));
+    bg.addColorStop(0.38, tint('ochreWall', '#7A4D2E'));
+    bg.addColorStop(0.75, tint('deepWall', '#54311D'));
+    bg.addColorStop(1, tint('deepWall', '#321B10'));
     g.fillStyle = bg;
     g.fillRect(0, 0, W, H);
 
     // Mottled ancient mineral washes (azurite, malachite, ochre patina stains)
     const washes = [
-      ['rgba(30, 81, 114, 0.14)', 420],
-      ['rgba(45, 122, 98, 0.13)', 380],
-      ['rgba(185, 61, 40, 0.14)', 360],
-      ['rgba(218, 174, 110, 0.13)', 400],
-      ['rgba(38, 18, 10, 0.22)', 450]
+      [`rgba(${rgb(palette.azurite)}, 0.14)`, 420],
+      [`rgba(${rgb(palette.malachite)}, 0.13)`, 380],
+      [`rgba(${rgb(palette.cinnabar)}, 0.14)`, 360],
+      [`rgba(${rgb(tint('ochreWall', '#DAAE6E'))}, 0.13)`, 400],
+      [`rgba(${rgb(tint('deepWall', '#26120A'))}, 0.22)`, 450]
     ];
     for (let i = 0; i < 42; i++) {
       const [col, maxR] = washes[i % washes.length];
@@ -123,7 +182,7 @@
 
     // Subtle faded Tang mural diamond lattice background embossing
     g.save();
-    g.strokeStyle = 'rgba(233, 192, 99, 0.085)';
+    g.strokeStyle = `rgba(${rgb(palette.goldLeaf)}, 0.085)`;
     g.lineWidth = 1.4;
     const step = 128;
     for (let y = 80; y < H - 80; y += step) {
@@ -168,34 +227,34 @@
     // Top & bottom rich mineral brocade bands
     for (const y0 of [0, H - barH]) {
       const grad = g.createLinearGradient(0, y0, 0, y0 + barH);
-      grad.addColorStop(0, '#1B3A4E');
-      grad.addColorStop(0.5, '#224C63');
-      grad.addColorStop(1, '#152D3D');
+      grad.addColorStop(0, tint('azurite', '#1B3A4E'));
+      grad.addColorStop(0.5, tint('azurite', '#224C63'));
+      grad.addColorStop(1, tint('azurite', '#152D3D'));
       g.fillStyle = grad;
       g.fillRect(0, y0, W, barH);
 
       // Gold leaf edge rails
-      g.fillStyle = '#D9AA4E';
+      g.fillStyle = tint('goldLeaf', '#D9AA4E');
       g.fillRect(0, y0 === 0 ? barH - 5 : y0, W, 5);
-      g.fillStyle = '#9E3220';
+      g.fillStyle = tint('cinnabar', '#9E3220');
       g.fillRect(0, y0 === 0 ? barH - 13 : y0 + 5, W, 8);
 
       // Repeating pearl roundels (联珠纹) & diamond floral motifs
       const midY = y0 === 0 ? (barH - 13) * 0.5 : y0 + 13 + (barH - 13) * 0.5;
       for (let x = 24; x < W; x += 48) {
-        g.strokeStyle = 'rgba(233, 192, 99, 0.65)';
+        g.strokeStyle = `rgba(${rgb(palette.goldLeaf)}, 0.65)`;
         g.lineWidth = 1.6;
         g.beginPath();
         g.arc(x, midY, 13, 0, Math.PI * 2);
         g.stroke();
 
-        g.fillStyle = (Math.floor(x / 48) % 2 === 0) ? '#2D7A62' : '#B93D28';
+        g.fillStyle = (Math.floor(x / 48) % 2 === 0) ? palette.malachite : palette.cinnabar;
         g.beginPath();
         g.moveTo(x, midY - 7); g.lineTo(x + 7, midY); g.lineTo(x, midY + 7); g.lineTo(x - 7, midY);
         g.closePath();
         g.fill();
 
-        g.fillStyle = '#F2CF7B';
+        g.fillStyle = tint('goldLeaf', '#F2CF7B');
         g.beginPath();
         g.arc(x, midY, 2.6, 0, Math.PI * 2);
         g.fill();
@@ -203,10 +262,10 @@
     }
 
     // Left & right carved gilded scroll vertical trims
-    g.strokeStyle = 'rgba(233, 192, 99, 0.45)';
+    g.strokeStyle = `rgba(${rgb(palette.goldLeaf)}, 0.45)`;
     g.lineWidth = 2;
     g.strokeRect(36, barH + 18, W - 72, H - (barH + 18) * 2);
-    g.strokeStyle = 'rgba(233, 192, 99, 0.22)';
+    g.strokeStyle = `rgba(${rgb(palette.goldLeaf)}, 0.22)`;
     g.lineWidth = 1.2;
     g.strokeRect(48, barH + 30, W - 96, H - (barH + 30) * 2);
   }
@@ -262,7 +321,7 @@
       g.rotate((k * Math.PI) / 4 + rotOuter * 0.35);
       const s = 380;
       g.fillStyle = k === 0 ? 'rgba(28, 72, 98, 0.52)' : 'rgba(42, 102, 82, 0.45)';
-      g.strokeStyle = '#E5B959';
+      g.strokeStyle = tint('goldLeaf', '#E5B959');
       g.lineWidth = 3.2;
       g.fillRect(-s, -s, s * 2, s * 2);
       g.strokeRect(-s, -s, s * 2, s * 2);
@@ -274,13 +333,13 @@
       for (const [dx, dy] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
         g.save();
         g.translate(dx * (s - 34), dy * (s - 34));
-        g.fillStyle = '#C6432B';
-        g.strokeStyle = '#F0C76B';
+        g.fillStyle = tint('cinnabar', '#C6432B');
+        g.strokeStyle = tint('goldLeaf', '#F0C76B');
         g.lineWidth = 2;
         g.beginPath();
         g.arc(0, 0, 16, 0, Math.PI * 2);
         g.fill(); g.stroke();
-        g.fillStyle = '#FFF0B3';
+        g.fillStyle = tint('goldBright', '#FFF0B3');
         g.beginPath();
         g.arc(0, 0, 6, 0, Math.PI * 2);
         g.fill();
@@ -294,13 +353,13 @@
     g.save();
     g.rotate(rotOuter);
     const ringR = lerp(310, 355, bloom);
-    g.strokeStyle = '#E5B959';
+    g.strokeStyle = tint('goldLeaf', '#E5B959');
     g.lineWidth = 3.5;
     g.beginPath(); g.arc(0, 0, ringR, 0, Math.PI * 2); g.stroke();
     g.beginPath(); g.arc(0, 0, ringR - 28, 0, Math.PI * 2); g.stroke();
 
     // Mineral ring fill
-    g.strokeStyle = 'rgba(30, 81, 114, 0.78)';
+    g.strokeStyle = `rgba(${rgb(palette.azurite)}, 0.78)`;
     g.lineWidth = 24;
     g.beginPath(); g.arc(0, 0, ringR - 14, 0, Math.PI * 2); g.stroke();
 
@@ -309,7 +368,7 @@
       const a = (i / 36) * Math.PI * 2;
       const px = Math.cos(a) * (ringR - 14);
       const py = Math.sin(a) * (ringR - 14);
-      g.fillStyle = i % 2 === 0 ? '#F4D27B' : '#FFF3C4';
+      g.fillStyle = i % 2 === 0 ? tint('goldLeaf', '#F4D27B') : tint('goldBright', '#FFF3C4');
       g.beginPath();
       g.arc(px, py, 5.2, 0, Math.PI * 2);
       g.fill();
@@ -333,7 +392,7 @@
 
         // Main pointed lotus petal (宝相莲瓣)
         g.fillStyle = pGrad;
-        g.strokeStyle = '#F0C76B';
+        g.strokeStyle = tint('goldLeaf', '#F0C76B');
         g.lineWidth = 2.4;
         g.beginPath();
         g.moveTo(0, -rInner);
@@ -359,7 +418,7 @@
         g.lineTo(0, -effOuter + 14);
         g.stroke();
 
-        g.fillStyle = '#FFF0B3';
+        g.fillStyle = tint('goldBright', '#FFF0B3');
         g.beginPath();
         g.arc(0, -effOuter + 18, 3.6, 0, Math.PI * 2);
         g.fill();
@@ -370,21 +429,21 @@
     }
 
     // 3. Outer 16-petal Azurite & Gold Lotus (外层16瓣石青泥金莲)
-    drawLotusRing(16, 130, 326, 1.18, '#1B4969', '#2A6F8E', '#8EC0B2', rotMid, bloom);
+    drawLotusRing(16, 130, 326, 1.18, tint('azurite', '#1B4969'), tint('azurite', '#2A6F8E'), tint('malachite', '#8EC0B2'), rotMid, bloom);
 
     // 4. Mid 16-petal Malachite & Ochre Lotus (中层16瓣石绿鎏金莲)
-    drawLotusRing(16, 92, 260, 1.08, '#286E59', '#459B7D', '#DFB664', rotInner + Math.PI / 16, bloom);
+    drawLotusRing(16, 92, 260, 1.08, tint('malachite', '#286E59'), tint('malachite', '#459B7D'), tint('goldLeaf', '#DFB664'), rotInner + Math.PI / 16, bloom);
 
     // 5. Inner 8-petal Cinnabar & Gold Blossom (内层8瓣朱砂宝相莲)
-    drawLotusRing(8, 46, 188, 1.12, '#B53823', '#D95D39', '#F7D783', rotMid * 1.35, bloom);
+    drawLotusRing(8, 46, 188, 1.12, tint('cinnabar', '#B53823'), tint('cinnabar', '#D95D39'), tint('goldLeaf', '#F7D783'), rotMid * 1.35, bloom);
 
     // 6. Central Gold-Leaf Lotus Heart (莲心泥金宝珠)
     const heartGrad = g.createRadialGradient(0, 0, 6, 0, 0, 64);
-    heartGrad.addColorStop(0, '#FFF5C4');
-    heartGrad.addColorStop(0.55, '#E3B24C');
-    heartGrad.addColorStop(1, '#9A631D');
+    heartGrad.addColorStop(0, tint('goldBright', '#FFF5C4'));
+    heartGrad.addColorStop(0.55, tint('goldLeaf', '#E3B24C'));
+    heartGrad.addColorStop(1, tint('goldLeaf', '#9A631D'));
     g.fillStyle = heartGrad;
-    g.strokeStyle = '#FFF0B3';
+    g.strokeStyle = tint('goldBright', '#FFF0B3');
     g.lineWidth = 3;
     g.beginPath();
     g.arc(0, 0, 58, 0, Math.PI * 2);
@@ -398,14 +457,14 @@
       g.beginPath();
       g.arc(Math.cos(a) * 30, Math.sin(a) * 30, 6.5, 0, Math.PI * 2);
       g.fill();
-      g.fillStyle = '#FFEAA3';
+      g.fillStyle = tint('goldBright', '#FFEAA3');
       g.beginPath();
       g.arc(Math.cos(a) * 30 - 1.5, Math.sin(a) * 30 - 1.5, 2.3, 0, Math.PI * 2);
       g.fill();
     }
-    g.fillStyle = '#B93D28';
+    g.fillStyle = palette.cinnabar;
     g.beginPath(); g.arc(0, 0, 11, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#FFF5C4';
+    g.fillStyle = tint('goldBright', '#FFF5C4');
     g.beginPath(); g.arc(-2, -2, 4, 0, Math.PI * 2); g.fill();
 
     g.restore();
@@ -436,7 +495,7 @@
 
     g.save();
     const grad = g.createLinearGradient(minX, yBase - 120, maxX, yBase + 120);
-    grad.addColorStop(0, 'rgba(233,192,99,0)');
+    grad.addColorStop(0, `rgba(${rgb(palette.goldLeaf)}, 0)`);
     grad.addColorStop(0.15, col1);
     grad.addColorStop(0.55, col2);
     grad.addColorStop(0.88, col1);
@@ -458,7 +517,7 @@
     for (let i = 1; i < ptsTop.length; i++) g.lineTo(ptsTop[i][0], ptsTop[i][1]);
     g.stroke();
 
-    g.strokeStyle = 'rgba(233, 192, 99, 0.55)';
+    g.strokeStyle = `rgba(${rgb(palette.goldLeaf)}, 0.55)`;
     g.lineWidth = 1.6;
     g.beginPath();
     g.moveTo(ptsBot[0][0], ptsBot[0][1]);
@@ -492,7 +551,7 @@
     g.fill();
 
     // Subtle lotus-petal gilded cartouche border
-    g.strokeStyle = 'rgba(233, 192, 99, 0.65)';
+    g.strokeStyle = `rgba(${rgb(palette.goldLeaf)}, 0.65)`;
     g.lineWidth = 2;
     g.beginPath();
     g.moveTo(-340, -108); g.lineTo(340, -108);
@@ -502,11 +561,11 @@
     // Sweeping gallery gold-leaf glint
     const glintX = lerp(-460, 460, smoothstep(1.6, 4.8, t));
     const goldGrad = g.createLinearGradient(glintX - 180, -70, glintX + 180, 70);
-    goldGrad.addColorStop(0, '#C99035');
-    goldGrad.addColorStop(0.36, '#ECC467');
-    goldGrad.addColorStop(0.5, '#FFF8D8');
-    goldGrad.addColorStop(0.64, '#E8BC5E');
-    goldGrad.addColorStop(1, '#B37828');
+    goldGrad.addColorStop(0, tint('goldLeaf', '#C99035'));
+    goldGrad.addColorStop(0.36, tint('goldLeaf', '#ECC467'));
+    goldGrad.addColorStop(0.5, tint('goldBright', '#FFF8D8'));
+    goldGrad.addColorStop(0.64, tint('goldLeaf', '#E8BC5E'));
+    goldGrad.addColorStop(1, tint('goldLeaf', '#B37828'));
 
     g.textAlign = 'center';
     g.textBaseline = 'middle';
@@ -534,7 +593,7 @@
 
     // Top small mineral tag line
     g.font = "500 22px 'NotoSansSC', 'Songti SC', serif";
-    g.fillStyle = '#E8C166';
+    g.fillStyle = tint('goldLeaf', '#E8C166');
     g.fillText('—  ' + cfg.tagLine + '  —', 0, -138);
 
     // Cinnabar stamp seal on lower right of cartouche
@@ -545,7 +604,7 @@
       const sSc = lerp(1.28, 1.0, easeOutCubic(sealT));
       g.scale(sSc, sSc);
       g.globalAlpha = enter * sealT;
-      g.fillStyle = '#B93322';
+      g.fillStyle = tint('cinnabar', '#B93322');
       g.fillRect(-28, -42, 56, 84);
       g.strokeStyle = '#F7E6C4';
       g.lineWidth = 2;
@@ -577,9 +636,12 @@
       if (res.ok) cfg = { ...cfg, ...(await res.json()) };
     } catch (_) {}
 
+    cfg.palette = { ...paletteDefaults, ...cfg.palette };
+    palette = cfg.palette;
+
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-    const wallCanvas = buildMuralWall();
+    let wallCanvas = buildMuralWall();
     const wearCanvas = buildWearOverlay();
 
     // Seeded drifting gold-leaf dust particles
@@ -597,15 +659,20 @@
       });
     }
 
-    const ribbons = [
-      { yBase: 285, amp1: 72, amp2: 34, freq: 2.2, speed: 1.65, width: 22, col1: 'rgba(185, 61, 40, 0.78)', col2: 'rgba(233, 192, 99, 0.92)', phase: 0.2, headLead: 1.4 },
-      { yBase: 790, amp1: 68, amp2: 28, freq: 2.0, speed: 1.45, width: 20, col1: 'rgba(45, 122, 98, 0.78)', col2: 'rgba(244, 212, 124, 0.90)', phase: 2.1, headLead: 1.1 },
-      { yBase: 540, amp1: 145, amp2: 45, freq: 1.6, speed: 1.25, width: 14, col1: 'rgba(233, 192, 99, 0.85)', col2: 'rgba(255, 244, 196, 0.95)', phase: 4.0, headLead: 0.9 }
-    ];
+    function buildRibbons() {
+      return [
+        { yBase: 285, amp1: 72, amp2: 34, freq: 2.2, speed: 1.65, width: 22, col1: `rgba(${rgb(palette.cinnabar)}, 0.78)`, col2: `rgba(${rgb(palette.goldLeaf)}, 0.92)`, phase: 0.2, headLead: 1.4 },
+        { yBase: 790, amp1: 68, amp2: 28, freq: 2.0, speed: 1.45, width: 20, col1: `rgba(${rgb(palette.malachite)}, 0.78)`, col2: `rgba(${rgb(tint('goldLeaf', '#F4D47C'))}, 0.90)`, phase: 2.1, headLead: 1.1 },
+        { yBase: 540, amp1: 145, amp2: 45, freq: 1.6, speed: 1.25, width: 14, col1: `rgba(${rgb(palette.goldLeaf)}, 0.85)`, col2: `rgba(${rgb(tint('goldBright', '#FFF4C4'))}, 0.95)`, phase: 4.0, headLead: 0.9 }
+      ];
+    }
+    let ribbons = buildRibbons();
 
+    let currentTime = 0;
     function renderAt(tRaw) {
       const dur = cfg.duration || 5.5;
-      const t = clamp(tRaw, 0, dur);
+      currentTime = Math.max(0, Number(tRaw) || 0);
+      const t = Math.min(currentTime, dur);
       const p = t / dur;
 
       // Subtle slow scroll pan & zoom
@@ -623,10 +690,10 @@
 
       // 2. Side decorative mineral clouds floating gently
       const drift = t * 18;
-      drawDunhuangCloud(ctx, 250 + drift * 0.7, 255, 1.15, 'rgba(45, 122, 98, 0.72)', '#E5B959');
-      drawDunhuangCloud(ctx, 1650 - drift * 0.6, 260, 1.05, 'rgba(30, 81, 114, 0.72)', '#E5B959');
-      drawDunhuangCloud(ctx, 270 + drift * 0.5, 830, 1.1, 'rgba(185, 61, 40, 0.72)', '#E5B959');
-      drawDunhuangCloud(ctx, 1630 - drift * 0.7, 825, 1.2, 'rgba(45, 122, 98, 0.72)', '#E5B959');
+      drawDunhuangCloud(ctx, 250 + drift * 0.7, 255, 1.15, `rgba(${rgb(palette.malachite)}, 0.72)`, tint('goldLeaf', '#E5B959'));
+      drawDunhuangCloud(ctx, 1650 - drift * 0.6, 260, 1.05, `rgba(${rgb(palette.azurite)}, 0.72)`, tint('goldLeaf', '#E5B959'));
+      drawDunhuangCloud(ctx, 270 + drift * 0.5, 830, 1.1, `rgba(${rgb(palette.cinnabar)}, 0.72)`, tint('goldLeaf', '#E5B959'));
+      drawDunhuangCloud(ctx, 1630 - drift * 0.7, 825, 1.2, `rgba(${rgb(palette.malachite)}, 0.72)`, tint('goldLeaf', '#E5B959'));
 
       // 3. Centerpiece Caisson Lotus Mandala (rotating & blooming!)
       drawCaissonLotus(ctx, W * 0.5, H * 0.5, t, bloom);
@@ -653,7 +720,7 @@
         } else {
           const mg = ctx.createRadialGradient(sx, sy, 0, sx, sy, s.r * 2.8);
           mg.addColorStop(0, `rgba(255, 245, 200, ${0.85 * tw})`);
-          mg.addColorStop(1, 'rgba(233, 192, 99, 0)');
+          mg.addColorStop(1, `rgba(${rgb(palette.goldLeaf)}, 0)`);
           ctx.fillStyle = mg;
           ctx.beginPath();
           ctx.arc(sx, sy, s.r * 2.8, 0, Math.PI * 2);
@@ -699,11 +766,22 @@
     let rafId = null;
     window.__timelines = {
       main: {
-        duration: cfg.duration || 5.5,
+        get duration() { return cfg.duration || 5.5; },
         seek(sec) { renderAt(sec); },
         pause() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
       }
     };
+
+    connectScene((next) => {
+      if (next.palette) next = { ...next, palette: { ...cfg.palette, ...next.palette } };
+      Object.assign(cfg, next);
+      palette = cfg.palette;
+      if (next.palette) {
+        wallCanvas = buildMuralWall();
+        ribbons = buildRibbons();
+      }
+      renderAt(currentTime);
+    });
 
     const isRender = new URLSearchParams(location.search).get('render') === '1';
     if (!isRender) {
@@ -718,18 +796,6 @@
   }
 
   init();
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
 })();
 </script>
 </body>

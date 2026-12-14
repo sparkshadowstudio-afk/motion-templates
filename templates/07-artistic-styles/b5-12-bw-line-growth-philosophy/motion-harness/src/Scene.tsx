@@ -1,24 +1,83 @@
-import React, { useEffect, useRef } from 'react';
-import { useCurrentTime } from '@motionharness/sdk';
+import { useEffect, useMemo, useRef } from 'react';
+import { defineComponent, field, useTime } from '@motionharness/sdk';
 
-export const TemplateScene: React.FC = () => {
-  const time = useCurrentTime();
-  const frameRef = useRef<HTMLIFrameElement>(null);
+const JSON_PARAM_KEYS = new Set<string>([]);
+const SCENE_URL = new URL('../../hyperframes/scene/index.html?render=1', import.meta.url).href;
 
-  useEffect(() => {
-    const win = frameRef.current?.contentWindow as any;
-    if (!win) return;
-    if (win.__timelines?.main?.seek) win.__timelines.main.seek(time);
-    else if (typeof win.renderAt === 'function') win.renderAt(time);
-    else if (typeof win.__hfSeek === 'function') win.__hfSeek(time);
-  }, [time]);
+function decodeParams(raw: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (JSON_PARAM_KEYS.has(key) && typeof value === 'string') {
+      try {
+        out[key] = JSON.parse(value);
+      } catch {
+        out[key] = value;
+      }
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
 
-  return (
-    <iframe
-      ref={frameRef}
-      src="../../hyperframes/scene/index.html?render=1"
-      style={{ width: 1920, height: 1080, border: 'none', display: 'block' }}
-      title="Dual-Track Scene"
-    />
-  );
-};
+export const templateComponent = defineComponent({
+  id: "b5-12-bw-line-growth-philosophy-scene",
+  parameters: {
+    "line1": field.text({ label: "line1", default: "一次微小的选择" }),
+    "line2": field.text({ label: "line2", default: "一次选择，决定整片森林" }),
+    "caption": field.text({ label: "caption", default: "复利生长 · 从 1 到 256 的静默分叉" }),
+    "exhibitLeft": field.text({ label: "exhibitLeft", default: "MONOGRAPH · XII" }),
+    "exhibitRight": field.text({ label: "exhibitRight", default: "DEPTH 09 · NODES" }),
+    "depth": field.number({ label: "depth", default: 9, min: -9, max: 100, step: 0.1 }),
+    "seed": field.number({ label: "seed", default: 17, min: -17, max: 100, step: 0.1 }),
+    "grain": field.number({ label: "grain", default: 0.08, min: -0.08, max: 100, step: 0.1 }),
+  },
+  component(props) {
+    const time = useTime();
+    const frameRef = useRef<HTMLIFrameElement>(null);
+    const readyRef = useRef(false);
+    const decodedParams = useMemo(() => decodeParams(props as Record<string, unknown>), [props]);
+    const latestRef = useRef({ time, params: decodedParams });
+    latestRef.current = { time, params: decodedParams };
+
+    const syncFrame = (nextParams: Record<string, unknown>, nextTime: number) => {
+      const win = frameRef.current?.contentWindow as
+        | (Window & {
+            __applyParams?: (p: Record<string, unknown>) => void;
+            __hfSeek?: (t: number) => void;
+            renderAt?: (t: number) => void;
+          })
+        | null
+        | undefined;
+      if (!win) return;
+      try {
+        win.postMessage({ type: 'mh:params', params: nextParams }, '*');
+        win.postMessage({ type: 'mh:seek', time: nextTime }, '*');
+        if (typeof win.__applyParams === 'function') win.__applyParams(nextParams);
+        if (typeof win.__hfSeek === 'function') win.__hfSeek(nextTime);
+        else if (typeof win.renderAt === 'function') win.renderAt(nextTime);
+      } catch {
+        // Cross-origin guard: postMessage above already delivered state
+      }
+    };
+
+    useEffect(() => {
+      if (!readyRef.current) return;
+      syncFrame(decodedParams, time);
+    }, [decodedParams, time]);
+
+    return (
+      <iframe
+        ref={frameRef}
+        src={SCENE_URL}
+        onLoad={() => {
+          readyRef.current = true;
+          const { params, time: cur } = latestRef.current;
+          syncFrame(params, cur);
+        }}
+        style={{ width: 1920, height: 1080, border: 0, display: 'block', background: '#08090c' }}
+        title="黑白极简线条生长哲学片"
+      />
+    );
+  },
+});

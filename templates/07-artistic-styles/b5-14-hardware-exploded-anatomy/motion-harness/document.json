@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-14-hardware-exploded-anatomy",
   "revision": 0,
-  "rootInstanceId": "3c356be0-e065-55bd-a81f-8de99b0f7537",
+  "rootInstanceId": "c2573bf2-3fce-429e-a213-159e9ea7c373",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "3c356be0-e065-55bd-a81f-8de99b0f7537": {
+    "c2573bf2-3fce-429e-a213-159e9ea7c373": {
       "componentId": "b5-14-hardware-exploded-anatomy-scene",
       "values": {
         "title": "星瞳 X1 影像主机",
@@ -20,38 +20,7 @@
         "accentCool": "#5BC0EB",
         "screenBadge": "4K 120FPS · RAW 12-BIT",
         "screenTime": "00:14:28:06",
-        "layers": [
-          {
-            "code": "01",
-            "name": "光学蓝宝石镀膜镜组",
-            "spec": "三摄定焦 · f/1.4 大光圈 · 纳米抗反射镀膜"
-          },
-          {
-            "code": "02",
-            "name": "微晶防眩光取景屏",
-            "spec": "LTPO 微晶 OLED · 3200 nit 峰值亮度"
-          },
-          {
-            "code": "03",
-            "name": "航空钛合金一体中框",
-            "spec": "五级钛 CNC 精铣 · 7.4 mm 超薄机身"
-          },
-          {
-            "code": "04",
-            "name": "3nm 影像主控主板",
-            "spec": "X1-ISP 自研核芯 · 16GB LPDDR5X"
-          },
-          {
-            "code": "05",
-            "name": "立体铜箔均热散热层",
-            "spec": "4600 mm² 微流道 VC · 高导热石墨片"
-          },
-          {
-            "code": "06",
-            "name": "硅碳高密电池与陶瓷背板",
-            "spec": "5200 mAh 双电芯 · 磁吸生态扩展环"
-          }
-        ],
+        "layers": "[{\"code\":\"01\",\"name\":\"光学蓝宝石镀膜镜组\",\"spec\":\"三摄定焦 · f/1.4 大光圈 · 纳米抗反射镀膜\"},{\"code\":\"02\",\"name\":\"微晶防眩光取景屏\",\"spec\":\"LTPO 微晶 OLED · 3200 nit 峰值亮度\"},{\"code\":\"03\",\"name\":\"航空钛合金一体中框\",\"spec\":\"五级钛 CNC 精铣 · 7.4 mm 超薄机身\"},{\"code\":\"04\",\"name\":\"3nm 影像主控主板\",\"spec\":\"X1-ISP 自研核芯 · 16GB LPDDR5X\"},{\"code\":\"05\",\"name\":\"立体铜箔均热散热层\",\"spec\":\"4600 mm² 微流道 VC · 高导热石墨片\"},{\"code\":\"06\",\"name\":\"硅碳高密电池与陶瓷背板\",\"spec\":\"5200 mAh 双电芯 · 磁吸生态扩展环\"}]",
         "duration": 5.5
       },
       "tracks": {},

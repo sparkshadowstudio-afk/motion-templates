@@ -1,6 +1,9 @@
-/* 宋画青绿山水宣纸长卷展开 (b5-16-song-green-landscape-scroll) · 焕影双轨模板主题变量 */
+/* b5-16-song-green-landscape-scroll 主题变量（由 hyperframes/scene/index.html 自动加载） */
 :root {
-  --template-slug: 'b5-16-song-green-landscape-scroll';
-  --canvas-width: 1920px;
-  --canvas-height: 1080px;
+  --template-id: "b5-16-song-green-landscape-scroll";
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+  --stage-bg: #08090c;
+  --font-display: "Noto Sans SC", "SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
 }

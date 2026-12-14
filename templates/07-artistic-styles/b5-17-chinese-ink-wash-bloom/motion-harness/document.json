@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-17-chinese-ink-wash-bloom",
   "revision": 0,
-  "rootInstanceId": "35d5998c-f1e5-50f3-bc50-5b625c339d20",
+  "rootInstanceId": "a2222658-51bd-4f9c-af1e-c94382996e6d",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "35d5998c-f1e5-50f3-bc50-5b625c339d20": {
+    "a2222658-51bd-4f9c-af1e-c94382996e6d": {
       "componentId": "b5-17-chinese-ink-wash-bloom-scene",
       "values": {
         "title": "墨韵生境",

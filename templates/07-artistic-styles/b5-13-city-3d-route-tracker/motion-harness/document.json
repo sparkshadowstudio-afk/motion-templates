@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-13-city-3d-route-tracker",
   "revision": 0,
-  "rootInstanceId": "d0652e90-bff8-578b-b1fe-40ed6059b3e5",
+  "rootInstanceId": "6b0f1b31-b175-4e47-a7de-52d9e36b8565",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "d0652e90-bff8-578b-b1fe-40ed6059b3e5": {
+    "6b0f1b31-b175-4e47-a7de-52d9e36b8565": {
       "componentId": "b5-13-city-3d-route-tracker-scene",
       "values": {
         "title": "城市智行 · 3D 街区导航",
@@ -23,13 +23,7 @@
         "unit": "km",
         "accent": "#FF5A36",
         "accentGlow": "#FF8C5A",
-        "places": [
-          "滨江绿道",
-          "中央生态公园",
-          "星海商业广场",
-          "云溪东岸",
-          "云溪河大桥"
-        ],
+        "places": "[\"滨江绿道\",\"中央生态公园\",\"星海商业广场\",\"云溪东岸\",\"云溪河大桥\"]",
         "seed": 42,
         "duration": 5.5
       },

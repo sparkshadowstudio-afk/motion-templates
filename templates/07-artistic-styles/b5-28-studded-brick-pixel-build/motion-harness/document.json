@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-28-studded-brick-pixel-build",
   "revision": 0,
-  "rootInstanceId": "b5e11d9e-6fe8-5112-8afe-9a4f8959c5e3",
+  "rootInstanceId": "e97e4a2b-3ba8-4594-a860-678afe242cdc",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,15 +10,10 @@
     "duration": 5.5
   },
   "instances": {
-    "b5e11d9e-6fe8-5112-8afe-9a4f8959c5e3": {
+    "e97e4a2b-3ba8-4594-a860-678afe242cdc": {
       "componentId": "b5-28-studded-brick-pixel-build-scene",
       "values": {
-        "titleChars": [
-          "积",
-          "木",
-          "造",
-          "物"
-        ],
+        "titleChars": "[\"积\",\"木\",\"造\",\"物\"]",
         "eyebrow": "圆柱颗粒工坊 · 定格拼装美学 · NO.028",
         "subtitle": "高光 ABS 圆柱凸点颗粒 · 磁吸清脆落位",
         "footerBadge": "焕影微缩造物志 · 零商标原创颗粒体系",

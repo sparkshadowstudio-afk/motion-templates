@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -22,11 +22,12 @@
   }
   canvas { display: block; width: 1920px; height: 1080px; }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <canvas id="stage" width="1920" height="1080"></canvas>
 <script>
-(async function () {
+window.sceneReady = (async function () {
   const W = 1920, H = 1080, DURATION = 5.5;
   const canvas = document.getElementById('stage');
   const ctx = canvas.getContext('2d');
@@ -93,10 +94,10 @@
 
   // Build graceful wide-canopy 9-level fractal tree tailored for 1920x1080 widescreen!
   const X0 = W * 0.5, Y0 = 948;
-  const DEPTH = clamp(P.depth || 9, 6, 10);
+  let DEPTH;
   const SEGS = [];
 
-  (function buildTree(x, y, ang, len, d, parent) {
+  function buildTree(x, y, ang, len, d, parent) {
     const seg = { x, y, ang, len, d, parent, id: SEGS.length };
     SEGS.push(seg);
     if (d >= DEPTH - 1) return;
@@ -111,11 +112,11 @@
       const childLen = len * (0.75 + rnd() * 0.06);
       buildTree(ex, ey, childAng, childLen, d + 1, seg);
     }
-  })(X0, Y0, -Math.PI / 2, 158, 0, null);
+  }
 
   // Subtle mirrored subterranean root filaments (depth 4, faint silver symmetry)
   const ROOTS = [];
-  (function buildRoots(x, y, ang, len, d, parent) {
+  function buildRoots(x, y, ang, len, d, parent) {
     const seg = { x, y, ang, len, d, parent };
     ROOTS.push(seg);
     if (d >= 4) return;
@@ -125,7 +126,21 @@
       const a = ang + side * (0.42 + rnd() * 0.22);
       buildRoots(ex, ey, a, len * 0.72, d + 1, seg);
     }
-  })(X0, Y0, Math.PI / 2, 54, 0, null);
+  }
+  function rebuildTree() {
+    rngState = (P.seed ?? 17) | 0;
+    DEPTH = clamp(P.depth || 9, 6, 10);
+    SEGS.length = ROOTS.length = 0;
+    buildTree(X0, Y0, -Math.PI / 2, 158, 0, null);
+    buildRoots(X0, Y0, Math.PI / 2, 54, 0, null);
+  }
+  rebuildTree();
+  function updateParams(next) {
+    const rebuild = ('seed' in next && next.seed !== P.seed) || ('depth' in next && next.depth !== P.depth);
+    P = { ...P, ...next };
+    if (rebuild) rebuildTree();
+    render(currentTime);
+  }
 
   // Breathing cosmic stardust motes & ambient background dust
   const DUST = [];
@@ -157,7 +172,7 @@
   const T_START = -0.22;
   const STEP_DT = 0.34;
   const GROW_DT = 0.42;
-  const T_BLOOM = T_START + (DEPTH - 1) * STEP_DT + GROW_DT; // ~2.92s -> Payoff illuminates cleanly well before Cover 4.1s!
+
 
   function drawSpacedText(text, cx, cy, fontSize, weight, tracking, alpha, glowBlur = 18) {
     if (alpha <= 0.01) return;
@@ -181,14 +196,17 @@
     ctx.restore();
   }
 
+  let currentTime = 0;
   function render(t) {
     t = clamp(t, 0, DURATION);
+    currentTime = t;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
     // 1. Deep Obsidian Monochrome Canvas
     ctx.fillStyle = '#040406';
     ctx.fillRect(0, 0, W, H);
 
+    const T_BLOOM = T_START + (DEPTH - 1) * STEP_DT + GROW_DT;
     const bloomAmt = smooth(T_BLOOM - 0.15, T_BLOOM + 0.85, t);
     const dt = t - T_BLOOM;
 
@@ -434,7 +452,7 @@
     const ox = -Math.floor(hash(frame * 17 + 3) * 256);
     const oy = -Math.floor(hash(frame * 31 + 9) * 256);
     ctx.save();
-    ctx.globalAlpha = P.grain || 0.08;
+    ctx.globalAlpha = P.grain ?? 0.08;
     ctx.globalCompositeOperation = 'overlay';
     for (let gx = ox; gx < W; gx += 512) {
       for (let gy = oy; gy < H; gy += 512) {
@@ -444,19 +462,21 @@
     ctx.restore();
   }
 
+  let paused = false;
   render(0);
   window.__timelines = {
     main: {
       duration: DURATION,
       seek(sec) { render(clamp(Number(sec) || 0, 0, DURATION)); },
-      pause() {}
+      applyParams: updateParams,
+      pause() { paused = true; }
     }
   };
 
   if (!window.__RENDER_MODE__ && !location.search.includes('render=1')) {
     let start = performance.now();
     function tick(now) {
-      if (window.__RENDER_MODE__) return;
+      if (paused || window.__RENDER_MODE__) return;
       render(((now - start) / 1000) % DURATION);
       requestAnimationFrame(tick);
     }
@@ -467,13 +487,31 @@
 
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body>

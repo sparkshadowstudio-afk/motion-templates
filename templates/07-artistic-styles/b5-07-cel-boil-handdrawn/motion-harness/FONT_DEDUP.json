@@ -1,0 +1,7 @@
+{
+  "deduped": "NotoSansSC.ttf",
+  "sharedPath": "../../../../shared/fonts/NotoSansSC.ttf",
+  "restoreTarget": "assets/NotoSansSC.ttf",
+  "hyperframesRestoreTarget": "../hyperframes/scene/fonts/NotoSansSC.ttf",
+  "note": "为避免 Git 仓库体积膨胀，全库共享一份 NotoSansSC.ttf；运行 node scripts/restore-fonts.mjs --slug b5-07-cel-boil-handdrawn 或 node scripts/export-standalone.mjs b5-07-cel-boil-handdrawn <outDir> 即可一键补齐离线独立运行所需的字体文件。"
+}

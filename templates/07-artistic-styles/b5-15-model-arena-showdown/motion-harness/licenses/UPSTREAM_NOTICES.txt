@@ -1,0 +1,7 @@
+Upstream Style Reference Notice
+===============================
+This template's visual direction was inspired by open-source MIT project "motion-graphics-skills".
+Upstream License: MIT License
+Upstream Copyright Holder: Charlie Hills
+
+All HTML/CSS/JS/Three.js/Canvas source code, Chinese copy, Motion Harness bridge, and rendered preview media in this directory were reconstructed/authored by Spark Shadow Studio (焕影工作室) under the MIT License without copying upstream proprietary media or third-party trademarks.

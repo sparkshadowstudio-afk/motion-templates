@@ -1,24 +1,84 @@
-import React, { useEffect, useRef } from 'react';
-import { useCurrentTime } from '@motionharness/sdk';
+import { useEffect, useMemo, useRef } from 'react';
+import { defineComponent, field, useTime } from '@motionharness/sdk';
 
-export const TemplateScene: React.FC = () => {
-  const time = useCurrentTime();
-  const frameRef = useRef<HTMLIFrameElement>(null);
+const JSON_PARAM_KEYS = new Set<string>(["signs"]);
+const SCENE_URL = new URL('../../hyperframes/scene/index.html?render=1', import.meta.url).href;
 
-  useEffect(() => {
-    const win = frameRef.current?.contentWindow as any;
-    if (!win) return;
-    if (win.__timelines?.main?.seek) win.__timelines.main.seek(time);
-    else if (typeof win.renderAt === 'function') win.renderAt(time);
-    else if (typeof win.__hfSeek === 'function') win.__hfSeek(time);
-  }, [time]);
+function decodeParams(raw: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (JSON_PARAM_KEYS.has(key) && typeof value === 'string') {
+      try {
+        out[key] = JSON.parse(value);
+      } catch {
+        out[key] = value;
+      }
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
 
-  return (
-    <iframe
-      ref={frameRef}
-      src="../../hyperframes/scene/index.html?render=1"
-      style={{ width: 1920, height: 1080, border: 'none', display: 'block' }}
-      title="Dual-Track Scene"
-    />
-  );
-};
+export const templateComponent = defineComponent({
+  id: "b5-21-hk-neon-rain-alley-scene",
+  parameters: {
+    "title": field.text({ label: "title", default: "霓虹雨夜" }),
+    "subtitle": field.text({ label: "subtitle", default: "九龙半岛" }),
+    "quote": field.text({ label: "quote", default: "雨还没停，末班车已经走了。" }),
+    "dateStamp": field.text({ label: "dateStamp", default: "一九九四年　夜十一时四十八分" }),
+    "signs": field.text({ label: "signs (JSON)", default: "[\"光影冰室\",\"午夜影院\",\"焕影茶楼\",\"星夜录像\",\"金龙大押\",\"海韵舞厅\",\"南洋酒家\",\"霓虹不夜\"]" }),
+    "rain": field.number({ label: "rain", default: 1, min: -1, max: 100, step: 0.1 }),
+    "bloom": field.number({ label: "bloom", default: 1, min: -1, max: 100, step: 0.1 }),
+    "grain": field.number({ label: "grain", default: 1, min: -1, max: 100, step: 0.1 }),
+    "duration": field.number({ label: "duration", default: 5.5, min: 1, max: 30, step: 0.1 }),
+  },
+  component(props) {
+    const time = useTime();
+    const frameRef = useRef<HTMLIFrameElement>(null);
+    const readyRef = useRef(false);
+    const decodedParams = useMemo(() => decodeParams(props as Record<string, unknown>), [props]);
+    const latestRef = useRef({ time, params: decodedParams });
+    latestRef.current = { time, params: decodedParams };
+
+    const syncFrame = (nextParams: Record<string, unknown>, nextTime: number) => {
+      const win = frameRef.current?.contentWindow as
+        | (Window & {
+            __applyParams?: (p: Record<string, unknown>) => void;
+            __hfSeek?: (t: number) => void;
+            renderAt?: (t: number) => void;
+          })
+        | null
+        | undefined;
+      if (!win) return;
+      try {
+        win.postMessage({ type: 'mh:params', params: nextParams }, '*');
+        win.postMessage({ type: 'mh:seek', time: nextTime }, '*');
+        if (typeof win.__applyParams === 'function') win.__applyParams(nextParams);
+        if (typeof win.__hfSeek === 'function') win.__hfSeek(nextTime);
+        else if (typeof win.renderAt === 'function') win.renderAt(nextTime);
+      } catch {
+        // Cross-origin guard: postMessage above already delivered state
+      }
+    };
+
+    useEffect(() => {
+      if (!readyRef.current) return;
+      syncFrame(decodedParams, time);
+    }, [decodedParams, time]);
+
+    return (
+      <iframe
+        ref={frameRef}
+        src={SCENE_URL}
+        onLoad={() => {
+          readyRef.current = true;
+          const { params, time: cur } = latestRef.current;
+          syncFrame(params, cur);
+        }}
+        style={{ width: 1920, height: 1080, border: 0, display: 'block', background: '#08090c' }}
+        title="复古港风霓虹雨夜胶片招牌街"
+      />
+    );
+  },
+});

@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -24,16 +24,75 @@
   canvas#gl { display: block; width: 1920px; height: 1080px; }
   canvas#hud { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="wrap">
   <canvas id="gl" width="1920" height="1080"></canvas>
   <canvas id="hud" width="1920" height="1080"></canvas>
 </div>
-<script src="../../../../shared/lib/three.min.js"></script>
+<script src="./lib/three.min.js"></script>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (() => {
   const W = 1920, H = 1080;
+
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  const paletteDefaults = {
+    coverTeal: '#294B5C',
+    paperCream: '#F7F0E2',
+    apricot: '#EFC79E',
+    skyBlue: '#93BED6',
+    terracotta: '#D86A50',
+    sage: '#78A386',
+    gold: '#D4A64E'
+  };
+  let palette;
+  const tint = (key, original) => shade(palette[key], paletteDefaults[key], original);
 
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -107,7 +166,7 @@
     const g = c.getContext('2d');
     const rand = mulberry32(isRight ? 2411 : 2412);
 
-    g.fillStyle = '#F7F0E2';
+    g.fillStyle = palette.paperCream;
     g.fillRect(0, 0, 512, 640);
 
     // Subtle paper grain specks
@@ -133,7 +192,7 @@
     }
 
     // Printed cerulean winding river ribbon across bottom-center of the page
-    g.fillStyle = '#89BCD6';
+    g.fillStyle = tint('skyBlue', '#89BCD6');
     g.beginPath();
     if (!isRight) {
       g.moveTo(0, 410);
@@ -182,16 +241,16 @@
 
     // Cream matte 300gsm cardstock with subtle center vertical fold shading
     const bg = g.createLinearGradient(0, 0, w, 0);
-    bg.addColorStop(0, '#F6EFE1');
-    bg.addColorStop(0.49, '#FCF7EC');
-    bg.addColorStop(0.505, '#E7DBC5');
-    bg.addColorStop(0.52, '#F2E8D6');
-    bg.addColorStop(1, '#EFE3CE');
+    bg.addColorStop(0, tint('paperCream', '#F6EFE1'));
+    bg.addColorStop(0.49, tint('paperCream', '#FCF7EC'));
+    bg.addColorStop(0.505, tint('paperCream', '#E7DBC5'));
+    bg.addColorStop(0.52, tint('paperCream', '#F2E8D6'));
+    bg.addColorStop(1, tint('paperCream', '#EFE3CE'));
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
 
     // Gold-foil filigree border
-    g.strokeStyle = '#C99842';
+    g.strokeStyle = tint('gold', '#C99842');
     g.lineWidth = 6;
     g.strokeRect(18, 18, w - 36, h - 36);
     g.strokeStyle = 'rgba(41, 75, 92, 0.45)';
@@ -199,10 +258,10 @@
     g.strokeRect(30, 30, w - 60, h - 60);
 
     // Subtle geometric origami corner triangles
-    g.fillStyle = '#D86A50';
+    g.fillStyle = palette.terracotta;
     g.beginPath(); g.moveTo(30, 30); g.lineTo(76, 30); g.lineTo(30, 76); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(w - 30, 30); g.lineTo(w - 76, 30); g.lineTo(w - 30, 76); g.closePath(); g.fill();
-    g.fillStyle = '#294B5C';
+    g.fillStyle = palette.coverTeal;
     g.beginPath(); g.moveTo(30, h - 30); g.lineTo(76, h - 30); g.lineTo(30, h - 76); g.closePath(); g.fill();
     g.beginPath(); g.moveTo(w - 30, h - 30); g.lineTo(w - 76, h - 30); g.lineTo(w - 30, h - 76); g.closePath(); g.fill();
 
@@ -213,11 +272,11 @@
     const spaced = (cfg.title || '纸艺奇境').split('').join(' ');
     g.fillStyle = 'rgba(26, 48, 60, 0.16)';
     g.fillText(spaced, w / 2 + 3, 120);
-    g.fillStyle = '#224254';
+    g.fillStyle = tint('coverTeal', '#224254');
     g.fillText(spaced, w / 2, 116);
 
     // Gold hairline divider
-    g.strokeStyle = '#C99842';
+    g.strokeStyle = tint('gold', '#C99842');
     g.lineWidth = 2.5;
     g.beginPath();
     g.moveTo(w / 2 - 210, 186); g.lineTo(w / 2 + 210, 186);
@@ -245,6 +304,9 @@
       const res = await fetch('./params.json');
       if (res.ok) cfg = { ...cfg, ...(await res.json()) };
     } catch (_) {}
+
+    cfg.palette = { ...paletteDefaults, ...cfg.palette };
+    palette = cfg.palette;
 
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
@@ -290,8 +352,11 @@
     scene.add(coolRim);
 
     const paperBump = createPaperBump();
-    function makeCardMat(hex, roughness = 0.86) {
-      return new THREE.MeshStandardMaterial({
+    const dyedMaterials = [];
+    const dye = (key, original) => ({ key, original });
+    function makeCardMat(color, roughness = 0.86) {
+      const hex = typeof color === 'string' ? color : tint(color.key, color.original);
+      const material = new THREE.MeshStandardMaterial({
         color: new THREE.Color(hex),
         roughness,
         metalness: 0.01,
@@ -300,6 +365,8 @@
         bumpScale: 0.014,
         side: THREE.DoubleSide
       });
+      if (typeof color !== 'string') dyedMaterials.push({ material, ...color });
+      return material;
     }
 
     // 1. Sunlit Pale Oak Studio Tabletop
@@ -325,9 +392,9 @@
     const bookRoot = new THREE.Group();
     scene.add(bookRoot);
 
-    const coverMat = makeCardMat('#284B5C', 0.82);
-    const goldMat = new THREE.MeshStandardMaterial({ color: '#D9AE57', roughness: 0.42, metalness: 0.45, flatShading: true });
-    const pageSideMat = makeCardMat('#EBE0CC', 0.88);
+    const coverMat = makeCardMat(dye('coverTeal', '#284B5C'), 0.82);
+    const goldMat = new THREE.MeshStandardMaterial({ color: tint('gold', '#D9AE57'), roughness: 0.42, metalness: 0.45, flatShading: true });
+    const pageSideMat = makeCardMat(dye('paperCream', '#EBE0CC'), 0.88);
     const leftPageMat = new THREE.MeshStandardMaterial({ map: createPageSpreadTexture(false), roughness: 0.86, bumpMap: paperBump, bumpScale: 0.012 });
     const rightPageMat = new THREE.MeshStandardMaterial({ map: createPageSpreadTexture(true), roughness: 0.86, bumpMap: paperBump, bumpScale: 0.012 });
 
@@ -397,7 +464,7 @@
       parent.add(m);
 
       // Snow/ivory origami cap facet
-      const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.36, h * 0.36, sides), makeCardMat('#FCF8EF', 0.85));
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.36, h * 0.36, sides), makeCardMat(dye('paperCream', '#FCF8EF'), 0.85));
       cap.position.set(x, h * 0.825, z);
       cap.rotation.y = rotY;
       cap.scale.set(1.0, 1.0, 0.62);
@@ -405,22 +472,22 @@
       parent.add(cap);
     }
 
-    addOrigamiPeak(mountainHinge, -2.9, -0.4, 1.85, 2.75, 4, '#9BC3D8', 0.35);
-    addOrigamiPeak(mountainHinge, -1.0, -0.7, 2.15, 3.45, 5, '#F5EFE3', 0.2);
-    addOrigamiPeak(mountainHinge,  1.2, -0.65, 2.05, 3.15, 4, '#EFC9A2', 0.48);
-    addOrigamiPeak(mountainHinge,  3.1, -0.35, 1.75, 2.55, 5, '#A7CBE0', 0.15);
-    addOrigamiPeak(mountainHinge, -3.9, 0.15, 1.25, 1.65, 4, '#EFE6D5', 0.4);
-    addOrigamiPeak(mountainHinge,  4.0, 0.2, 1.20, 1.58, 4, '#F4ECDC', 0.25);
+    addOrigamiPeak(mountainHinge, -2.9, -0.4, 1.85, 2.75, 4, dye('skyBlue', '#9BC3D8'), 0.35);
+    addOrigamiPeak(mountainHinge, -1.0, -0.7, 2.15, 3.45, 5, dye('paperCream', '#F5EFE3'), 0.2);
+    addOrigamiPeak(mountainHinge,  1.2, -0.65, 2.05, 3.15, 4, dye('apricot', '#EFC9A2'), 0.48);
+    addOrigamiPeak(mountainHinge,  3.1, -0.35, 1.75, 2.55, 5, dye('skyBlue', '#A7CBE0'), 0.15);
+    addOrigamiPeak(mountainHinge, -3.9, 0.15, 1.25, 1.65, 4, dye('paperCream', '#EFE6D5'), 0.4);
+    addOrigamiPeak(mountainHinge,  4.0, 0.2, 1.20, 1.58, 4, dye('paperCream', '#F4ECDC'), 0.25);
 
     // --- LAYER B: Multi-Tiered Origami Pagoda / Architectural Tower (Center-Right) ---
     const towerHinge = new THREE.Group();
     towerHinge.position.set(2.15, 0, -0.15);
     popupRoot.add(towerHinge);
 
-    const ivoryMat = makeCardMat('#FAF4E8', 0.84);
-    const terraMat = makeCardMat('#D86A50', 0.82);
-    const darkWinMat = makeCardMat('#264454', 0.9);
-    const apricotMat = makeCardMat('#EEC59B', 0.84);
+    const ivoryMat = makeCardMat(dye('paperCream', '#FAF4E8'), 0.84);
+    const terraMat = makeCardMat(dye('terracotta', '#D86A50'), 0.82);
+    const darkWinMat = makeCardMat(dye('coverTeal', '#264454'), 0.9);
+    const apricotMat = makeCardMat(dye('apricot', '#EEC59B'), 0.84);
 
     // Base plinth
     const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.12, 0.32, 6), apricotMat);
@@ -521,9 +588,9 @@
       g.rotation.y = rotY;
       parent.add(g);
     }
-    addOrigamiHouse(villageHinge, -0.55, -0.25, 0.92, 0.82, 0.85, '#D86A50', 0.22);
-    addOrigamiHouse(villageHinge, 0.45, 0.22, 0.76, 0.68, 0.74, '#7BAFD0', -0.18);
-    addOrigamiHouse(villageHinge, -0.05, -0.95, 0.72, 1.05, 0.72, '#E6B254', 0.1);
+    addOrigamiHouse(villageHinge, -0.55, -0.25, 0.92, 0.82, 0.85, dye('terracotta', '#D86A50'), 0.22);
+    addOrigamiHouse(villageHinge, 0.45, 0.22, 0.76, 0.68, 0.74, dye('skyBlue', '#7BAFD0'), -0.18);
+    addOrigamiHouse(villageHinge, -0.05, -0.95, 0.72, 1.05, 0.72, dye('gold', '#E6B254'), 0.1);
 
     // --- LAYER D: Pleated Origami Pine Trees across both pages ---
     const treesHinge = new THREE.Group();
@@ -541,13 +608,13 @@
       treesHinge.add(g);
       return g;
     }
-    addOrigamiTree(-3.85, 0.95, 1.05, '#74A383');
-    addOrigamiTree(-3.25, 1.95, 0.82, '#5F8D70');
-    addOrigamiTree(-1.55, -0.85, 0.92, '#87B594');
-    addOrigamiTree(3.55, 0.85, 1.02, '#74A383');
-    addOrigamiTree(3.95, -0.45, 0.86, '#5F8D70');
-    addOrigamiTree(2.95, 2.05, 0.78, '#87B594');
-    addOrigamiTree(0.85, -1.15, 0.85, '#6B997A');
+    addOrigamiTree(-3.85, 0.95, 1.05, dye('sage', '#74A383'));
+    addOrigamiTree(-3.25, 1.95, 0.82, dye('sage', '#5F8D70'));
+    addOrigamiTree(-1.55, -0.85, 0.92, dye('sage', '#87B594'));
+    addOrigamiTree(3.55, 0.85, 1.02, dye('sage', '#74A383'));
+    addOrigamiTree(3.95, -0.45, 0.86, dye('sage', '#5F8D70'));
+    addOrigamiTree(2.95, 2.05, 0.78, dye('sage', '#87B594'));
+    addOrigamiTree(0.85, -1.15, 0.85, dye('sage', '#6B997A'));
 
     // --- LAYER E: Faceted Origami Hot-Air Balloons & Articulated Flapping Paper Cranes ---
     function buildOrigamiBalloon(col1, col2) {
@@ -569,7 +636,7 @@
       grp.add(basket);
 
       // Thin paper pop-tab suspension strings
-      const strMat = makeCardMat('#EAE0CD', 0.9);
+      const strMat = makeCardMat(dye('paperCream', '#EAE0CD'), 0.9);
       for (const sx of [-0.09, 0.09]) {
         const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 4), strMat);
         st.position.set(sx, 0.22, 0);
@@ -579,8 +646,8 @@
       return grp;
     }
 
-    const balloon1 = buildOrigamiBalloon('#D86A50', '#F5E8CC');
-    const balloon2 = buildOrigamiBalloon('#7EB4D4', '#E8B658');
+    const balloon1 = buildOrigamiBalloon(dye('terracotta', '#D86A50'), dye('paperCream', '#F5E8CC'));
+    const balloon2 = buildOrigamiBalloon(dye('skyBlue', '#7EB4D4'), dye('gold', '#E8B658'));
 
     // Articulated Origami Paper Crane (with flapping faceted wings!)
     function buildOrigamiCrane(hex, sc = 1) {
@@ -643,9 +710,9 @@
     }
 
     const cranes = [
-      { ...buildOrigamiCrane('#FCF7EC', 0.92), cx: -0.6, cy: 3.45, cz: 0.4, rx: 1.5, rz: 0.7, speed: 0.75, phase: 0.2 },
-      { ...buildOrigamiCrane('#F2CEAA', 0.76), cx:  1.4, cy: 3.85, cz: -0.6, rx: 1.3, rz: 0.65, speed: 0.88, phase: 2.3 },
-      { ...buildOrigamiCrane('#A8CEE3', 0.68), cx: -2.2, cy: 3.15, cz: -0.4, rx: 1.1, rz: 0.55, speed: 0.95, phase: 4.1 }
+      { ...buildOrigamiCrane(dye('paperCream', '#FCF7EC'), 0.92), cx: -0.6, cy: 3.45, cz: 0.4, rx: 1.5, rz: 0.7, speed: 0.75, phase: 0.2 },
+      { ...buildOrigamiCrane(dye('apricot', '#F2CEAA'), 0.76), cx:  1.4, cy: 3.85, cz: -0.6, rx: 1.3, rz: 0.65, speed: 0.88, phase: 2.3 },
+      { ...buildOrigamiCrane(dye('skyBlue', '#A8CEE3'), 0.68), cx: -2.2, cy: 3.15, cz: -0.4, rx: 1.1, rz: 0.55, speed: 0.95, phase: 4.1 }
     ];
 
     // --- LAYER F: Folded Cardstock Pop-Up Title Arch Banner (纸艺奇境) ---
@@ -653,6 +720,9 @@
     titleHinge.position.set(0, 0.05, 3.05);
     popupRoot.add(titleHinge);
 
+    // Reuse the exact first raster when edits are reverted, even after web fonts load.
+    const titleKey = () => JSON.stringify([cfg.title, cfg.subtitle, cfg.tagLine, cfg.palette]);
+    const initialTitleKey = titleKey();
     const titleTex = createTitleCardTexture(cfg);
     const titleFrontMat = new THREE.MeshStandardMaterial({
       map: titleTex,
@@ -680,9 +750,11 @@
       hctx.fillRect(0, 0, W, H);
     }
 
+    let currentTime = 0;
     function renderAt(tRaw) {
       const dur = cfg.duration || 5.5;
-      const t = clamp(tRaw, 0, dur);
+      currentTime = Math.max(0, Number(tRaw) || 0);
+      const t = Math.min(currentTime, dur);
       const p = t / dur;
 
       // Book opens smoothly from ~58% open at t=0 (already visually dramatic at t=0.15s!) to 100% full flat spread by t=2.2s
@@ -768,11 +840,30 @@
     let rafId = null;
     window.__timelines = {
       main: {
-        duration: cfg.duration || 5.5,
+        get duration() { return cfg.duration || 5.5; },
         seek(sec) { renderAt(sec); },
         pause() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
       }
     };
+
+    connectScene((next) => {
+      if (next.palette) next = { ...next, palette: { ...cfg.palette, ...next.palette } };
+      Object.assign(cfg, next);
+      palette = cfg.palette;
+      if (next.palette) {
+        for (const { material, key, original } of dyedMaterials) material.color.set(tint(key, original));
+        goldMat.color.set(tint('gold', '#D9AE57'));
+        leftPageMat.map.dispose();
+        rightPageMat.map.dispose();
+        leftPageMat.map = createPageSpreadTexture(false);
+        rightPageMat.map = createPageSpreadTexture(true);
+      }
+      if (next.palette || 'title' in next || 'subtitle' in next || 'tagLine' in next) {
+        if (titleFrontMat.map !== titleTex) titleFrontMat.map.dispose();
+        titleFrontMat.map = titleKey() === initialTitleKey ? titleTex : createTitleCardTexture(cfg);
+      }
+      renderAt(currentTime);
+    });
 
     const isRender = new URLSearchParams(location.search).get('render') === '1';
     if (!isRender) {
@@ -787,18 +878,6 @@
   }
 
   init();
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
 })();
 </script>
 </body>

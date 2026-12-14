@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -22,9 +22,44 @@
   }
   canvas { display: block; width: 1920px; height: 1080px; }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (() => {
   const W = 1920, H = 1080;
@@ -565,51 +600,57 @@
 
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
-    const base = buildBookBase(cfg);
+    let base = buildBookBase(cfg);
     const L = base.layout;
 
-    // Pre-compute glyph schedules so t=0.15s already has title started and book visually alive!
-    const titleChars = (cfg.title || '典籍印记').split('');
-    const subChars = (cfg.subtitle || '明清线装雕版活字开篇').split('');
-    const coloChars = (cfg.colophon || '古籍线装 · 雕版活字刊行').split('');
-    const cols = cfg.columns || [];
+    let titleChars, subChars, coloChars, leftGlyphs, punctMarks;
+    function buildGlyphs() {
+      // Pre-compute glyph schedules so t=0.15s already has title started and book visually alive!
+      titleChars = (cfg.title || '典籍印记').split('');
+      subChars = (cfg.subtitle || '明清线装雕版活字开篇').split('');
+      coloChars = (cfg.colophon || '古籍线装 · 雕版活字刊行').split('');
+      const cols = cfg.columns || [];
 
-    // Build flat list of left-page glyphs (right-to-left columns, top-to-bottom glyphs)
-    const leftGlyphs = [];
-    const punctMarks = []; // Cinnabar reading punctuation dots (朱砂句读圈点)
-    let glyphIdx = 0;
-    for (let c = 0; c < Math.min(6, cols.length); c++) {
-      // Right-to-left column order on left page
-      const colX = L.leftAreaR - (c + 0.5) * L.leftColW;
-      const rawChars = cols[c].split('');
-      let row = 0;
-      for (let k = 0; k < rawChars.length; k++) {
-        const ch = rawChars[k];
-        if (ch === '，' || ch === '。') {
-          // Record cinnabar reading dot at lower-right of previous character!
-          const py = L.frameT + 72 + (row - 1) * 72 + 24;
-          punctMarks.push({
-            x: colX + 26,
-            y: py,
-            isPeriod: ch === '。',
-            delay: 2.35 + punctMarks.length * 0.085
+      // Build flat list of left-page glyphs (right-to-left columns, top-to-bottom glyphs)
+      leftGlyphs = [];
+      punctMarks = []; // Cinnabar reading punctuation dots (朱砂句读圈点)
+      let glyphIdx = 0;
+      for (let c = 0; c < Math.min(6, cols.length); c++) {
+        // Right-to-left column order on left page
+        const colX = L.leftAreaR - (c + 0.5) * L.leftColW;
+        const rawChars = cols[c].split('');
+        let row = 0;
+        for (let k = 0; k < rawChars.length; k++) {
+          const ch = rawChars[k];
+          if (ch === '，' || ch === '。') {
+            // Record cinnabar reading dot at lower-right of previous character!
+            const py = L.frameT + 72 + (row - 1) * 72 + 24;
+            punctMarks.push({
+              x: colX + 26,
+              y: py,
+              isPeriod: ch === '。',
+              delay: 2.35 + punctMarks.length * 0.085
+            });
+            continue;
+          }
+          const gy = L.frameT + 72 + row * 72;
+          leftGlyphs.push({
+            ch, x: colX, y: gy,
+            delay: 0.35 + glyphIdx * 0.042,
+            seed: 22100 + glyphIdx * 37
           });
-          continue;
+          glyphIdx++;
+          row++;
         }
-        const gy = L.frameT + 72 + row * 72;
-        leftGlyphs.push({
-          ch, x: colX, y: gy,
-          delay: 0.35 + glyphIdx * 0.042,
-          seed: 22100 + glyphIdx * 37
-        });
-        glyphIdx++;
-        row++;
       }
     }
+    buildGlyphs();
 
+    let currentTime = 0;
     function renderAt(tRaw) {
       const dur = cfg.duration || 5.5;
-      const t = clamp(tRaw, 0, dur);
+      currentTime = Math.max(0, Number(tRaw) || 0);
+      const t = Math.min(currentTime, dur);
       const p = t / dur;
 
       // Subtle scholar's camera float-in zoom (gentle & dignified)
@@ -732,11 +773,18 @@
     let rafId = null;
     window.__timelines = {
       main: {
-        duration: cfg.duration || 5.5,
+        get duration() { return cfg.duration || 5.5; },
         seek(sec) { renderAt(sec); },
         pause() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
       }
     };
+
+    connectScene((next) => {
+      Object.assign(cfg, next);
+      if ('spineTitle' in next || 'volume' in next) base = buildBookBase(cfg);
+      if (['title', 'subtitle', 'colophon', 'columns'].some(key => key in next)) buildGlyphs();
+      renderAt(currentTime);
+    });
 
     const isRender = new URLSearchParams(location.search).get('render') === '1';
     if (!isRender) {
@@ -751,18 +799,6 @@
   }
 
   init();
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
 })();
 </script>
 </body>

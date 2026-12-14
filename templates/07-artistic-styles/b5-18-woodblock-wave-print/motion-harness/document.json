@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-18-woodblock-wave-print",
   "revision": 0,
-  "rootInstanceId": "dbb17618-d40e-5c33-87cd-25c89e6cf056",
+  "rootInstanceId": "98e87ee8-4540-4ab3-ace4-f39336fe2a83",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "dbb17618-d40e-5c33-87cd-25c89e6cf056": {
+    "98e87ee8-4540-4ab3-ace4-f39336fe2a83": {
       "componentId": "b5-18-woodblock-wave-print-scene",
       "values": {
         "title": "惊涛拍岸",

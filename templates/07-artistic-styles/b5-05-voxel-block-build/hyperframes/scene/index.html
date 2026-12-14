@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-style: normal;
   }
@@ -141,6 +141,7 @@
     letter-spacing: 3px;
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="stage">
@@ -165,7 +166,7 @@
   </div>
 </div>
 
-<script src="../../../../shared/lib/three.min.js"></script>
+<script src="./lib/three.min.js"></script>
 <script>
 (() => {
   const DURATION = 5.5;
@@ -300,6 +301,33 @@
       g.fillRect(x, 10, 1, 6);
     }
   });
+  // Recolor the original texels without advancing the scene RNG.
+  const roofCtx = texRoof.image.getContext('2d');
+  const roofPixels = roofCtx.getImageData(0, 0, 16, 16);
+  const defaultPalette = { ...params };
+  let lastRoof = params.roofColor;
+  function updatePalette() {
+    const { skyColor, roofColor, windowGlowColor } = params;
+    document.body.style.backgroundColor = skyColor;
+    document.documentElement.style.backgroundColor = skyColor;
+    scene.background.set(skyColor === defaultPalette.skyColor ? '#8cd4ff' : skyColor);
+    const warm = windowGlowColor === defaultPalette.windowGlowColor;
+    matWindow.emissive.set(warm ? '#ffae2b' : windowGlowColor);
+    warmHouseLight.color.set(warm ? '#ffbb44' : windowGlowColor);
+    if (lastRoof === roofColor) return;
+    const pixels = new ImageData(roofPixels.data.slice(), 16, 16);
+    const rgb = new THREE.Color(roofColor).getHexString().match(/../g).map(v => parseInt(v, 16));
+    const data = pixels.data;
+    if (roofColor !== defaultPalette.roofColor) {
+      for (let i = 0; i < data.length; i += 4) {
+        const shade = data[i] / 201;
+        for (let j = 0; j < 3; j++) data[i + j] = rgb[j] * shade;
+      }
+    }
+    roofCtx.putImageData(pixels, 0, 0);
+    texRoof.needsUpdate = true;
+    lastRoof = roofColor;
+  }
   const texLeaves = makeVoxelTex((g) => fillNoise(g, ['#3d9c44', '#4cb551', '#318238', '#5ec45e', '#2a7030']));
   const texDoor = makeVoxelTex((g) => {
     fillNoise(g, ['#7a4b2a', '#6b4022', '#8a5733']);
@@ -582,14 +610,17 @@
   const doneSub = document.getElementById('doneSub');
 
   function applyParams() {
+    updatePalette();
     buildTag.textContent = params.buildTag;
     doneTitle.textContent = params.doneTitle;
     doneSub.textContent = params.doneSub;
   }
   applyParams();
 
+  let currentTime = 0;
   function seek(rawT) {
-    const t = clamp(rawT, 0, DURATION);
+    const t = clamp(Number(rawT) || 0, 0, DURATION);
+    currentTime = t;
 
     // 1. Clouds gently drift
     clouds.forEach((c, idx) => {
@@ -710,16 +741,18 @@
 
   seek(0.15);
 
-  fetch('./params.json')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d && typeof d === 'object') {
-        Object.assign(params, d);
+  window.sceneReady = fetch('./params.json')
+    .then(r => r.ok ? r.json() : {})
+    .catch(() => ({}))
+    .then(data => {
+      function update(next) {
+        Object.assign(params, next);
         applyParams();
-        seek(0.15);
+        seek(currentTime);
       }
-    })
-    .catch(() => {});
+      window.__timelines.main.applyParams = update;
+      update(data);
+    });
 
   if (!paused) {
     let start = null;
@@ -736,13 +769,31 @@
 
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body>

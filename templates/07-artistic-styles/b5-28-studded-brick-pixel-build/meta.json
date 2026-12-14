@@ -9,9 +9,11 @@
   "height": 1080,
   "fps": 30,
   "duration": 5.5,
-  "coverTime": 4.0,
+  "coverTime": 4,
   "license": "MIT",
   "commercialPolicy": "commercial",
   "upstreamAuthor": "焕影工作室原创自研 (STYLE_BIBLE 双轨)",
-  "hasStyleBible": true
+  "hasStyleBible": true,
+  "paramCount": 6,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-28-studded-brick-pixel-build <target-dir>"
 }

@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-26-8mm-film-burn-countdown",
   "revision": 0,
-  "rootInstanceId": "bfcc5f99-7eb5-57be-8371-718cc3050a02",
+  "rootInstanceId": "b169b577-80a5-4d23-aede-8a7132b81f4c",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "bfcc5f99-7eb5-57be-8371-718cc3050a02": {
+    "b169b577-80a5-4d23-aede-8a7132b81f4c": {
       "componentId": "b5-26-8mm-film-burn-countdown-scene",
       "values": {
         "titleMain": "胶片记忆",

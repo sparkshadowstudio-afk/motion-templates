@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>手账拍立得胶带贴纸拼贴回忆板</title>
+<link rel="icon" href="data:," />
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: var(--paper-color);
+    font-family: 'NotoSansSC', sans-serif;
+  }
+  canvas { display: block; width: 1920px; height: 1080px; }
+  #font-preload {
+    position: absolute; left: -9999px; top: -9999px;
+    font-family: 'NotoSansSC', sans-serif; font-weight: 900; opacity: 0; pointer-events: none;
+  }
+</style>
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<div id="font-preload">此刻生活慢帧收藏生活手账回忆板橘子海日落雪山星空营地街角暖光咖啡馆邮票已收藏0123456789</div>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
+<script>
+(async function () {
+  const W = 1920, H = 1080;
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  const paperDefault = '#F7F1E4';
+  let params = {
+    titleMain: '此刻生活 · 慢帧收藏',
+    eyebrow: '生活手账回忆板 · VOL.030',
+    stampText: '慢帧邮票 030',
+    card1Title: '橘子海日落 · 18:42',
+    card2Title: '雪山星空营地 · 22:15',
+    card3Title: '街角暖光咖啡馆 · 16:20',
+    footerNote: '方格手账纸 · 即影相纸显影 · 和纸胶带拼贴',
+    paperColor: paperDefault,
+    duration: 5.5
+  };
+  try {
+    const res = await fetch('./params.json');
+    if (res.ok) params = Object.assign(params, await res.json());
+  } catch (_) {}
+
+  try {
+    await Promise.all([
+      document.fonts.load('900 84px NotoSansSC'),
+      document.fonts.load('700 30px NotoSansSC'),
+      document.fonts.load('500 22px NotoSansSC'),
+      document.fonts.ready
+    ]);
+  } catch (_) {}
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+  function easeOutBack(x) {
+    x = clamp(x, 0, 1);
+    const c1 = 1.45, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  }
+
+  // 1. Pre-bake warm cream grid journal paper with fibers, binding holes & soft desk accents
+  const paperCanvas = document.createElement('canvas');
+  paperCanvas.width = W; paperCanvas.height = H;
+  const pCtx = paperCanvas.getContext('2d');
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  function bakeScrapbookPaper() {
+    pCtx.clearRect(0, 0, W, H);
+    pCtx.lineCap = 'butt';
+    const tint = original => shade(params.paperColor, paperDefault, original);
+    document.documentElement.style.setProperty('--paper-color', params.paperColor);
+    // Warm journal desk base
+    const bg = pCtx.createRadialGradient(W * 0.45, H * 0.42, 120, W * 0.5, H * 0.5, W * 0.78);
+    bg.addColorStop(0, tint('#FBF6EC'));
+    bg.addColorStop(0.65, tint('#F4ECE0'));
+    bg.addColorStop(1, tint('#E5DAC8'));
+    pCtx.fillStyle = bg;
+    pCtx.fillRect(0, 0, W, H);
+
+    // Subtle organic paper grain
+    const img = pCtx.getImageData(0, 0, W, H);
+    const d = img.data;
+    const rng = mulberry32(30001);
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (rng() - 0.5) * 10;
+      d[i] = clamp(d[i] + n, 0, 255);
+      d[i + 1] = clamp(d[i + 1] + n * 0.96, 0, 255);
+      d[i + 2] = clamp(d[i + 2] + n * 0.90, 0, 255);
+    }
+    pCtx.putImageData(img, 0, 0);
+
+    // Fine 28px square scrapbook grid lines
+    pCtx.strokeStyle = 'rgba(156, 136, 110, 0.19)';
+    pCtx.lineWidth = 1;
+    const step = 28;
+    for (let x = 98; x < W - 40; x += step) {
+      pCtx.beginPath(); pCtx.moveTo(x, 36); pCtx.lineTo(x, H - 36); pCtx.stroke();
+    }
+    for (let y = 36; y < H - 36; y += step) {
+      pCtx.beginPath(); pCtx.moveTo(98, y); pCtx.lineTo(W - 40, y); pCtx.stroke();
+    }
+    // Delicate outer journal margin border
+    pCtx.strokeStyle = 'rgba(164, 134, 102, 0.34)';
+    pCtx.lineWidth = 1.8;
+    pCtx.strokeRect(98, 36, W - 138, H - 72);
+
+    // Subtle notebook spiral binding punches along left edge
+    pCtx.fillStyle = '#DCCFBC';
+    pCtx.fillRect(0, 0, 74, H);
+    pCtx.strokeStyle = 'rgba(130, 108, 84, 0.28)';
+    pCtx.lineWidth = 2;
+    pCtx.beginPath(); pCtx.moveTo(74, 0); pCtx.lineTo(74, H); pCtx.stroke();
+
+    for (let y = 84; y < H - 50; y += 64) {
+      // Punched ring hole
+      pCtx.fillStyle = '#A89780';
+      pCtx.beginPath(); pCtx.arc(46, y, 11, 0, Math.PI * 2); pCtx.fill();
+      pCtx.fillStyle = '#EFE6D8';
+      pCtx.beginPath(); pCtx.arc(48, y + 1, 8.5, 0, Math.PI * 2); pCtx.fill();
+      // Wire coil arc
+      pCtx.strokeStyle = '#6D6257';
+      pCtx.lineWidth = 5;
+      pCtx.lineCap = 'round';
+      pCtx.beginPath();
+      pCtx.moveTo(8, y - 5);
+      pCtx.quadraticCurveTo(28, y - 10, 44, y - 2);
+      pCtx.stroke();
+      pCtx.strokeStyle = 'rgba(255, 250, 240, 0.45)';
+      pCtx.lineWidth = 1.5;
+      pCtx.beginPath();
+      pCtx.moveTo(10, y - 7);
+      pCtx.quadraticCurveTo(28, y - 12, 42, y - 4);
+      pCtx.stroke();
+    }
+
+    // Subtle warm coffee-cup stain ring in far lower-left corner for tactile storytelling
+    pCtx.save();
+    pCtx.strokeStyle = 'rgba(168, 120, 74, 0.11)';
+    pCtx.lineWidth = 7;
+    pCtx.beginPath(); pCtx.arc(178, 980, 68, 0, Math.PI * 2); pCtx.stroke();
+    pCtx.lineWidth = 2;
+    pCtx.strokeStyle = 'rgba(168, 120, 74, 0.16)';
+    pCtx.beginPath(); pCtx.arc(178, 980, 72, 0.2, 4.9); pCtx.stroke();
+    pCtx.restore();
+  }
+  bakeScrapbookPaper();
+
+  // 2. Pre-bake 3 High-Craft Scenic Illustrations on Offscreen Canvases (408 x 396)
+  const PW = 408, PH = 396;
+
+  // Illustration 1: Seaside Orange Sunset (海边橘子日落)
+  const art1 = document.createElement('canvas');
+  art1.width = PW; art1.height = PH;
+  (function paintSunset(g) {
+    // Rich tangerine-coral-violet sky
+    const sky = g.createLinearGradient(0, 0, 0, PH * 0.62);
+    sky.addColorStop(0, '#3D2F6B');
+    sky.addColorStop(0.28, '#9A3F6A');
+    sky.addColorStop(0.58, '#EC6A4B');
+    sky.addColorStop(0.84, '#FFA446');
+    sky.addColorStop(1, '#FFE084');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, PW, PH * 0.64);
+
+    // Soft glowing warm sunset clouds
+    const clouds = [
+      { x: 90, y: 82, rx: 95, ry: 22, c: 'rgba(255, 198, 146, 0.42)' },
+      { x: 295, y: 66, rx: 110, ry: 24, c: 'rgba(255, 160, 124, 0.36)' },
+      { x: 185, y: 126, rx: 130, ry: 18, c: 'rgba(255, 224, 166, 0.48)' }
+    ];
+    clouds.forEach((cl) => {
+      g.fillStyle = cl.c;
+      g.beginPath(); g.ellipse(cl.x, cl.y, cl.rx, cl.ry, 0, 0, Math.PI * 2); g.fill();
+    });
+
+    // Radiant setting sun dipping toward horizon
+    const sunX = 212, sunY = 218;
+    const sunHalo = g.createRadialGradient(sunX, sunY, 18, sunX, sunY, 130);
+    sunHalo.addColorStop(0, 'rgba(255, 250, 214, 1)');
+    sunHalo.addColorStop(0.32, 'rgba(255, 214, 108, 0.85)');
+    sunHalo.addColorStop(0.7, 'rgba(255, 122, 54, 0.25)');
+    sunHalo.addColorStop(1, 'rgba(255, 100, 40, 0)');
+    g.fillStyle = sunHalo;
+    g.fillRect(0, 0, PW, PH * 0.7);
+
+    g.fillStyle = '#FFF6D0';
+    g.beginPath(); g.arc(sunX, sunY, 44, 0, Math.PI * 2); g.fill();
+
+    // Deep shimmering twilight ocean
+    const seaY = 236;
+    const sea = g.createLinearGradient(0, seaY, 0, PH);
+    sea.addColorStop(0, '#C45344');
+    sea.addColorStop(0.28, '#6B3452');
+    sea.addColorStop(0.68, '#2C264A');
+    sea.addColorStop(1, '#191834');
+    g.fillStyle = sea;
+    g.fillRect(0, seaY, PW, PH - seaY);
+
+    // Sparkling golden sun-path ripples across the ocean waves
+    const rng = mulberry32(30101);
+    for (let i = 0; i < 42; i++) {
+      const u = i / 42;
+      const ry = seaY + 6 + u * (PH - seaY - 14);
+      const spread = 16 + u * 86;
+      const rw = (22 + rng() * 48) * (1 - u * 0.3);
+      const rx = sunX + (rng() - 0.5) * spread * 1.6 - rw / 2;
+      g.fillStyle = `rgba(255, ${Math.round(234 - u * 70)}, ${Math.round(156 - u * 80)}, ${0.85 - u * 0.45})`;
+      g.fillRect(rx, ry, rw, 2.5 + u * 2.5);
+    }
+
+    // Coastal cliff silhouette & charming red-white lighthouse on left
+    g.fillStyle = '#24182C';
+    g.beginPath();
+    g.moveTo(0, seaY + 14);
+    g.lineTo(0, seaY - 12);
+    g.quadraticCurveTo(58, seaY - 26, 118, seaY + 6);
+    g.lineTo(138, seaY + 16);
+    g.closePath();
+    g.fill();
+
+    // Lighthouse tower
+    g.fillStyle = '#F8EFE6';
+    g.beginPath();
+    g.moveTo(56, seaY - 14); g.lineTo(74, seaY - 14);
+    g.lineTo(70, seaY - 72); g.lineTo(60, seaY - 72);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#D9433B';
+    g.fillRect(58, seaY - 46, 14, 12);
+    g.fillRect(60, seaY - 68, 10, 10);
+    // Warm lighthouse lantern glow
+    g.fillStyle = '#FFE88A';
+    g.beginPath(); g.arc(65, seaY - 76, 5, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#2B1D33';
+    g.beginPath(); g.moveTo(57, seaY - 78); g.lineTo(73, seaY - 78); g.lineTo(65, seaY - 88); g.closePath(); g.fill();
+
+    // Cute sailboat silhouette on right sea
+    g.fillStyle = '#1E162B';
+    g.beginPath();
+    g.moveTo(304, seaY + 56); g.lineTo(354, seaY + 56);
+    g.lineTo(344, seaY + 67); g.lineTo(312, seaY + 67);
+    g.closePath();
+    g.fill();
+    g.beginPath();
+    g.moveTo(328, seaY + 54); g.lineTo(328, seaY + 12); g.lineTo(350, seaY + 50); g.closePath();
+    g.fill();
+    g.beginPath();
+    g.moveTo(325, seaY + 54); g.lineTo(325, seaY + 22); g.lineTo(308, seaY + 52); g.closePath();
+    g.fill();
+
+    // 3 Tiny seagulls in sunset sky
+    g.strokeStyle = '#3B1E38';
+    g.lineWidth = 2;
+    [[148, 120, 8], [168, 108, 6], [286, 134, 7]].forEach(([bx, by, bs]) => {
+      g.beginPath();
+      g.moveTo(bx - bs, by + 2);
+      g.quadraticCurveTo(bx - bs * 0.4, by - bs * 0.6, bx, by);
+      g.quadraticCurveTo(bx + bs * 0.4, by - bs * 0.6, bx + bs, by + 2);
+      g.stroke();
+    });
+  })(art1.getContext('2d'));
+
+  // Illustration 2: Snow Mountain Starry Camping (雪山星空露营)
+  const art2 = document.createElement('canvas');
+  art2.width = PW; art2.height = PH;
+  (function paintStarryCamp(g) {
+    // Deep sapphire twilight night sky
+    const sky = g.createLinearGradient(0, 0, 0, PH * 0.72);
+    sky.addColorStop(0, '#09122B');
+    sky.addColorStop(0.45, '#162854');
+    sky.addColorStop(0.85, '#28467A');
+    sky.addColorStop(1, '#3D6296');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, PW, PH);
+
+    // Subtle glowing diagonal Milky Way mist band
+    g.save();
+    g.translate(210, 120);
+    g.rotate(-0.42);
+    const mw = g.createRadialGradient(0, 0, 12, 0, 0, 220);
+    mw.addColorStop(0, 'rgba(182, 214, 255, 0.28)');
+    mw.addColorStop(0.5, 'rgba(126, 168, 240, 0.12)');
+    mw.addColorStop(1, 'rgba(80, 120, 210, 0)');
+    g.fillStyle = mw;
+    g.scale(1.8, 0.45);
+    g.beginPath(); g.arc(0, 0, 200, 0, Math.PI * 2); g.fill();
+    g.restore();
+
+    // Twinkling deterministic starfield
+    const rng = mulberry32(30202);
+    for (let i = 0; i < 88; i++) {
+      const sx = rng() * PW;
+      const sy = rng() * 215;
+      const sr = 0.7 + rng() * 1.9;
+      g.fillStyle = `rgba(255, 250, 230, ${0.45 + rng() * 0.55})`;
+      g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
+    }
+    // Crescent moon
+    g.fillStyle = '#FFF3C4';
+    g.beginPath(); g.arc(332, 62, 18, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#112147';
+    g.beginPath(); g.arc(340, 57, 16, 0, Math.PI * 2); g.fill();
+
+    // Faceted Snow-Capped Alpine Peaks
+    function drawPeak(cx, baseY, w, h, snowRatio) {
+      g.fillStyle = '#1E335A';
+      g.beginPath();
+      g.moveTo(cx - w / 2, baseY); g.lineTo(cx, baseY - h); g.lineTo(cx + w / 2, baseY);
+      g.closePath(); g.fill();
+      // Lit right snow facet
+      g.fillStyle = '#DDEAF8';
+      g.beginPath();
+      g.moveTo(cx, baseY - h);
+      g.lineTo(cx + w * snowRatio * 0.52, baseY - h * (1 - snowRatio));
+      g.lineTo(cx + w * 0.06, baseY - h * (1 - snowRatio * 0.78));
+      g.lineTo(cx - w * snowRatio * 0.42, baseY - h * (1 - snowRatio * 0.92));
+      g.closePath(); g.fill();
+      // Shaded left ridge facet
+      g.fillStyle = '#89A8CE';
+      g.beginPath();
+      g.moveTo(cx, baseY - h);
+      g.lineTo(cx - w * snowRatio * 0.42, baseY - h * (1 - snowRatio * 0.92));
+      g.lineTo(cx, baseY - h * (1 - snowRatio * 0.72));
+      g.closePath(); g.fill();
+    }
+    drawPeak(95, 272, 230, 142, 0.36);
+    drawPeak(298, 272, 250, 156, 0.38);
+    drawPeak(198, 278, 285, 178, 0.40);
+
+    // Calm reflective alpine lake
+    const lakeY = 278;
+    const lake = g.createLinearGradient(0, lakeY, 0, PH);
+    lake.addColorStop(0, '#1B345E');
+    lake.addColorStop(0.55, '#122240');
+    lake.addColorStop(1, '#0C172B');
+    g.fillStyle = lake;
+    g.fillRect(0, lakeY, PW, PH - lakeY);
+
+    // Foreground meadow peninsula + silhouetted pine trees
+    g.fillStyle = '#0D1A2B';
+    g.beginPath();
+    g.moveTo(0, 324);
+    g.quadraticCurveTo(135, 300, 272, 326);
+    g.quadraticCurveTo(348, 338, PW, 318);
+    g.lineTo(PW, PH); g.lineTo(0, PH);
+    g.closePath();
+    g.fill();
+
+    function drawPine(px, py, s) {
+      g.fillStyle = '#0A1624';
+      for (let t = 0; t < 3; t++) {
+        g.beginPath();
+        g.moveTo(px, py - s * (1.25 - t * 0.28));
+        g.lineTo(px - s * (0.34 + t * 0.12), py - s * (0.48 - t * 0.22));
+        g.lineTo(px + s * (0.34 + t * 0.12), py - s * (0.48 - t * 0.22));
+        g.closePath(); g.fill();
+      }
+    }
+    drawPine(44, 324, 58); drawPine(82, 318, 46); drawPine(352, 332, 62); drawPine(386, 326, 48);
+
+    // Glowing Warm Amber A-Frame Camping Tent (Focal Point!)
+    const tx = 188, ty = 324;
+    const tentHalo = g.createRadialGradient(tx, ty - 18, 8, tx, ty - 18, 95);
+    tentHalo.addColorStop(0, 'rgba(255, 198, 94, 0.85)');
+    tentHalo.addColorStop(0.5, 'rgba(255, 134, 48, 0.28)');
+    tentHalo.addColorStop(1, 'rgba(255, 110, 30, 0)');
+    g.fillStyle = tentHalo;
+    g.beginPath(); g.arc(tx, ty - 18, 95, 0, Math.PI * 2); g.fill();
+
+    // Tent outer side & bright glowing triangular doorway
+    g.fillStyle = '#D9642A';
+    g.beginPath();
+    g.moveTo(tx - 46, ty); g.lineTo(tx, ty - 56); g.lineTo(tx + 54, ty - 6); g.lineTo(tx + 12, ty + 6);
+    g.closePath(); g.fill();
+
+    g.fillStyle = '#FFE58A';
+    g.beginPath();
+    g.moveTo(tx - 32, ty + 2); g.lineTo(tx, ty - 48); g.lineTo(tx + 16, ty + 5);
+    g.closePath(); g.fill();
+
+    // Warm crackling campfire right beside the tent + golden lake reflection
+    const fx = 258, fy = 338;
+    g.fillStyle = '#FF9A2E';
+    g.beginPath(); g.arc(fx, fy - 6, 8, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#FFF4B8';
+    g.beginPath(); g.arc(fx, fy - 4, 4, 0, Math.PI * 2); g.fill();
+    // Warm tent reflection shimmer in lake
+    g.fillStyle = 'rgba(255, 196, 94, 0.32)';
+    g.fillRect(162, 286, 52, 4);
+    g.fillRect(172, 294, 34, 3);
+  })(art2.getContext('2d'));
+
+  // Illustration 3: Warm Corner Café at Dusk (街角暖光咖啡馆)
+  const art3 = document.createElement('canvas');
+  art3.width = PW; art3.height = PH;
+  (function paintCornerCafe(g) {
+    // Cozy dusk teal-indigo city sky
+    const sky = g.createLinearGradient(0, 0, 0, PH);
+    sky.addColorStop(0, '#1D334A');
+    sky.addColorStop(0.5, '#2E4D66');
+    sky.addColorStop(1, '#1A2433');
+    g.fillStyle = sky;
+    g.fillRect(0, 0, PW, PH);
+
+    // Warm cream-and-terracotta timber corner café building
+    g.fillStyle = '#D7C4A8';
+    g.fillRect(58, 72, 294, 248);
+    // Warm wood shopfront fascia
+    g.fillStyle = '#4A3126';
+    g.fillRect(52, 130, 306, 192);
+    // Upper cornice & subtle cozy brick lines
+    g.fillStyle = '#B89E7E';
+    g.fillRect(46, 66, 318, 18);
+
+    // Glowing Golden Honey Arched Café Windows (Radiant Warm Interior!)
+    const winXList = [84, 174, 264];
+    winXList.forEach((wx) => {
+      // Exterior warm light spill halo
+      const spill = g.createRadialGradient(wx + 32, 224, 12, wx + 32, 232, 108);
+      spill.addColorStop(0, 'rgba(255, 212, 118, 0.65)');
+      spill.addColorStop(0.55, 'rgba(255, 152, 62, 0.22)');
+      spill.addColorStop(1, 'rgba(255, 130, 40, 0)');
+      g.fillStyle = spill;
+      g.fillRect(0, 120, PW, 240);
+
+      // Glowing arched window pane
+      const wg = g.createLinearGradient(wx, 174, wx, 298);
+      wg.addColorStop(0, '#FFF2B8');
+      wg.addColorStop(0.55, '#FFB854');
+      wg.addColorStop(1, '#D8742C');
+      g.fillStyle = wg;
+      g.beginPath();
+      g.moveTo(wx, 298);
+      g.lineTo(wx, 206);
+      g.arc(wx + 32, 206, 32, Math.PI, 0);
+      g.lineTo(wx + 64, 298);
+      g.closePath();
+      g.fill();
+
+      // Warm hanging pendant lamp silhouette inside window
+      g.strokeStyle = '#6B3D1E';
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(wx + 32, 174); g.lineTo(wx + 32, 208); g.stroke();
+      g.fillStyle = '#FFFCE0';
+      g.beginPath(); g.arc(wx + 32, 214, 7, 0, Math.PI * 2); g.fill();
+
+      // Window muntin frame bars
+      g.strokeStyle = '#3A241B';
+      g.lineWidth = 4;
+      g.stroke();
+      g.lineWidth = 2.5;
+      g.beginPath();
+      g.moveTo(wx + 32, 174); g.lineTo(wx + 32, 298);
+      g.moveTo(wx, 244); g.lineTo(wx + 64, 244);
+      g.stroke();
+    });
+
+    // Classic Coral-Terracotta & Cream Striped Café Awning
+    const awY = 140, awH = 38, stripes = 11;
+    const sw = 304 / stripes;
+    for (let i = 0; i < stripes; i++) {
+      g.fillStyle = i % 2 === 0 ? '#C94E3C' : '#F8EFE0';
+      g.fillRect(53 + i * sw, awY, sw + 0.5, awH);
+      // Scalloped bottom awning fringe
+      g.beginPath();
+      g.arc(53 + (i + 0.5) * sw, awY + awH, sw * 0.5, 0, Math.PI);
+      g.fill();
+    }
+
+    // Café signboard above awning
+    g.fillStyle = '#2B1F1B';
+    g.fillRect(126, 94, 158, 32);
+    g.strokeStyle = '#EBC47A';
+    g.lineWidth = 1.6;
+    g.strokeRect(130, 98, 150, 24);
+    g.fillStyle = '#FBE6B4';
+    g.font = '700 16px "NotoSansSC", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('街角咖啡 · CAFE', 205, 111);
+
+    // Wet dusk cobblestone sidewalk reflecting warm café light
+    const walk = g.createLinearGradient(0, 316, 0, PH);
+    walk.addColorStop(0, '#362D33');
+    walk.addColorStop(1, '#1B1E2A');
+    g.fillStyle = walk;
+    g.fillRect(0, 316, PW, PH - 316);
+
+    // Warm golden light reflection pools on wet pavement
+    winXList.forEach((wx) => {
+      const ref = g.createRadialGradient(wx + 32, 348, 4, wx + 32, 354, 48);
+      ref.addColorStop(0, 'rgba(255, 192, 92, 0.42)');
+      ref.addColorStop(1, 'rgba(255, 140, 48, 0)');
+      g.fillStyle = ref;
+      g.fillRect(wx - 20, 318, 108, 72);
+    });
+
+    // Cute outdoor bistro table + steaming latte cup + potted olive tree
+    g.strokeStyle = '#211816';
+    g.lineWidth = 4;
+    g.beginPath(); g.moveTo(148, 336); g.lineTo(148, 368); g.stroke();
+    g.fillStyle = '#E8D8C2';
+    g.beginPath(); g.ellipse(148, 336, 26, 7, 0, 0, Math.PI * 2); g.fill();
+    // Steaming cup
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(142, 324, 12, 11);
+    g.strokeStyle = 'rgba(255, 248, 232, 0.72)';
+    g.lineWidth = 1.8;
+    g.beginPath();
+    g.moveTo(146, 320); g.quadraticCurveTo(142, 312, 148, 306);
+    g.moveTo(152, 320); g.quadraticCurveTo(156, 312, 150, 306);
+    g.stroke();
+
+    // Potted green plant beside café door
+    g.fillStyle = '#B85A3A';
+    g.fillRect(318, 318, 24, 24);
+    g.fillStyle = '#3C7A52';
+    g.beginPath(); g.arc(330, 304, 18, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#5CA06E';
+    g.beginPath(); g.arc(324, 298, 11, 0, Math.PI * 2); g.fill();
+
+    // Vintage warm streetlamp on left corner
+    g.fillStyle = '#1E242E';
+    g.fillRect(26, 126, 7, 212);
+    const lampHalo = g.createRadialGradient(30, 122, 4, 30, 122, 68);
+    lampHalo.addColorStop(0, 'rgba(255, 244, 198, 0.96)');
+    lampHalo.addColorStop(0.35, 'rgba(255, 198, 102, 0.45)');
+    lampHalo.addColorStop(1, 'rgba(255, 160, 60, 0)');
+    g.fillStyle = lampHalo;
+    g.beginPath(); g.arc(30, 122, 68, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#FFFBE0';
+    g.beginPath(); g.arc(30, 122, 8, 0, Math.PI * 2); g.fill();
+  })(art3.getContext('2d'));
+
+  // Helper: Draw a semi-transparent patterned torn-edge Washi Tape strip!
+  function drawWashiTape(g, cx, cy, length, width, angleRad, styleType, prog) {
+    if (prog <= 0.01) return;
+    const p = easeOutCubic(clamp(prog, 0, 1));
+    const curLen = length * p;
+
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(angleRad);
+    g.globalAlpha = 0.80 * clamp(prog * 2, 0, 1);
+
+    // Torn-edge polygon clip path
+    const x0 = -length / 2;
+    const x1 = x0 + curLen;
+    const y0 = -width / 2;
+    const y1 = width / 2;
+
+    g.beginPath();
+    g.moveTo(x0, y0);
+    g.lineTo(x1, y0);
+    // Jagged hand-torn right edge
+    const teeth = 6;
+    for (let i = 1; i <= teeth; i++) {
+      const ty = lerp(y0, y1, i / teeth);
+      const tx = x1 + (i % 2 === 0 ? -4 : 3.5);
+      g.lineTo(tx, ty);
+    }
+    g.lineTo(x0, y1);
+    // Jagged hand-torn left edge
+    for (let i = teeth - 1; i >= 1; i--) {
+      const ty = lerp(y0, y1, i / teeth);
+      const tx = x0 + (i % 2 === 0 ? 3.5 : -3.5);
+      g.lineTo(tx, ty);
+    }
+    g.closePath();
+
+    // Subtle lift shadow under tape
+    g.save();
+    g.shadowColor = 'rgba(56, 42, 26, 0.16)';
+    g.shadowBlur = 6;
+    g.shadowOffsetY = 3;
+
+    if (styleType === 'ginghamPink') {
+      g.fillStyle = '#F7A8A6';
+      g.fill();
+      g.restore();
+      g.clip();
+      g.fillStyle = 'rgba(255, 255, 255, 0.48)';
+      for (let x = x0 - 10; x < x1 + 10; x += 16) g.fillRect(x, y0, 8, width);
+      for (let y = y0; y < y1; y += 16) g.fillRect(x0 - 10, y, curLen + 20, 8);
+    } else if (styleType === 'sageDots') {
+      g.fillStyle = '#8FB996';
+      g.fill();
+      g.restore();
+      g.clip();
+      g.fillStyle = 'rgba(255, 250, 236, 0.72)';
+      for (let x = x0 + 8; x < x1; x += 18) {
+        for (let y = y0 + 9; y < y1; y += 16) {
+          g.beginPath(); g.arc(x + ((y > 0) ? 7 : 0), y, 3.3, 0, Math.PI * 2); g.fill();
+        }
+      }
+    } else if (styleType === 'mustardStripe') {
+      g.fillStyle = '#F0C05A';
+      g.fill();
+      g.restore();
+      g.clip();
+      g.strokeStyle = 'rgba(255, 250, 238, 0.65)';
+      g.lineWidth = 6;
+      for (let x = x0 - 40; x < x1 + 40; x += 18) {
+        g.beginPath(); g.moveTo(x, y0 - 8); g.lineTo(x + 26, y1 + 8); g.stroke();
+      }
+    } else {
+      // skyGrid
+      g.fillStyle = '#87BCE0';
+      g.fill();
+      g.restore();
+      g.clip();
+      g.strokeStyle = 'rgba(255, 255, 255, 0.62)';
+      g.lineWidth = 2;
+      for (let x = x0; x < x1 + 10; x += 12) {
+        g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke();
+      }
+      for (let y = y0; y < y1 + 10; y += 12) {
+        g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+      }
+    }
+    g.restore();
+  }
+
+  // Helper: Draw Instant Photo Card with Authentic Darkroom Emulsion Developing!
+  function drawInstantCard(g, opts, t) {
+    const { cx, cy, rotDeg, artCanvas, caption, enterT, devStart, devDur, slideFromX, slideFromY } = opts;
+    const enterP = clamp((t - enterT) / 0.72, 0, 1);
+    if (enterP <= 0.005) return;
+
+    const e = easeOutBack(enterP);
+    const curX = lerp(cx + slideFromX, cx, easeOutCubic(enterP));
+    const curY = lerp(cy + slideFromY, cy, easeOutCubic(enterP));
+    const curRot = lerp(rotDeg * 1.65, rotDeg, easeOutCubic(enterP)) * Math.PI / 180;
+    const cardW = 460, cardH = 548;
+    const padSide = 26, padTop = 26;
+
+    // Darkroom developing curve (0 = dark warm unexposed chemical brown, 1 = vibrant crisp photo)
+    const devP = easeOutCubic(clamp((t - devStart) / devDur, 0, 1));
+
+    g.save();
+    g.translate(curX, curY);
+    g.rotate(curRot);
+    g.scale(lerp(0.92, 1.0, clamp(e, 0, 1.04)), lerp(0.92, 1.0, clamp(e, 0, 1.04)));
+
+    // 1. Multi-layer soft tactile paper shadow on scrapbook desk
+    g.save();
+    g.shadowColor = 'rgba(54, 40, 24, 0.28)';
+    g.shadowBlur = 28;
+    g.shadowOffsetX = 10;
+    g.shadowOffsetY = 16;
+    g.fillStyle = '#FDFBF7';
+    g.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+    g.restore();
+
+    // Subtle warm cream cardstock gradient + beveled thickness rim
+    const cardGrad = g.createLinearGradient(-cardW / 2, -cardH / 2, cardW / 2, cardH / 2);
+    cardGrad.addColorStop(0, '#FFFFFF');
+    cardGrad.addColorStop(0.75, '#FAF6EE');
+    cardGrad.addColorStop(1, '#EFE8DA');
+    g.fillStyle = cardGrad;
+    g.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
+    g.strokeStyle = 'rgba(176, 160, 138, 0.45)';
+    g.lineWidth = 1.5;
+    g.strokeRect(-cardW / 2, -cardH / 2, cardW, cardH);
+
+    // 2. Inner Photo Frame (408 x 396) with Realistic Chemical Developing Reveal!
+    const ix = -cardW / 2 + padSide;
+    const iy = -cardH / 2 + padTop;
+
+    // Dark unexposed emulsion base
+    g.fillStyle = '#1E1815';
+    g.fillRect(ix, iy, PW, PH);
+
+    // Draw vibrant illustration with developing opacity
+    g.save();
+    g.globalAlpha = clamp(devP * 1.12, 0.08, 1);
+    g.drawImage(artCanvas, ix, iy);
+    g.restore();
+
+    // Chemical darkroom sepia-cyan haze that clears away as devP -> 1
+    if (devP < 0.99) {
+      const haze = 1 - devP;
+      const chemGrad = g.createLinearGradient(ix, iy, ix, iy + PH);
+      chemGrad.addColorStop(0, `rgba(38, 30, 26, ${haze * 0.88})`);
+      chemGrad.addColorStop(0.5, `rgba(72, 62, 54, ${haze * 0.72})`);
+      chemGrad.addColorStop(1, `rgba(32, 26, 22, ${haze * 0.92})`);
+      g.fillStyle = chemGrad;
+      g.fillRect(ix, iy, PW, PH);
+
+      // Subtle glossy chemical developing sheen band rising smoothly
+      const sheenY = lerp(iy + PH, iy - 60, devP);
+      const sg = g.createLinearGradient(0, sheenY - 40, 0, sheenY + 40);
+      sg.addColorStop(0, 'rgba(255, 240, 210, 0)');
+      sg.addColorStop(0.5, `rgba(255, 232, 188, ${haze * 0.25})`);
+      sg.addColorStop(1, 'rgba(255, 240, 210, 0)');
+      g.fillStyle = sg;
+      g.fillRect(ix, iy, PW, PH);
+    }
+
+    // Crisp recessed inner photo shadow frame + diagonal glossy photo coat reflection
+    g.strokeStyle = 'rgba(30, 22, 16, 0.26)';
+    g.lineWidth = 2;
+    g.strokeRect(ix, iy, PW, PH);
+
+    const gloss = g.createLinearGradient(ix, iy, ix + PW, iy + PH);
+    gloss.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+    gloss.addColorStop(0.32, 'rgba(255, 255, 255, 0)');
+    gloss.addColorStop(1, 'rgba(255, 255, 255, 0.04)');
+    g.fillStyle = gloss;
+    g.fillRect(ix, iy, PW, PH);
+
+    // 3. Handwritten Caption on Lower Instant-Photo Chin
+    const capP = easeOutCubic(clamp((t - (devStart + 0.45)) / 0.55, 0, 1));
+    if (capP > 0.01) {
+      g.save();
+      g.globalAlpha = capP;
+      g.fillStyle = '#3C312A';
+      g.font = '700 26px "NotoSansSC", sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(caption, 0, iy + PH + 62);
+      g.restore();
+    }
+
+    g.restore();
+  }
+
+  // Helper: Draw Golden Star Sticker
+  function drawStarSticker(g, cx, cy, outerR, rot, fillCol, p) {
+    if (p <= 0.01) return;
+    const s = easeOutBack(clamp(p, 0, 1));
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(rot);
+    g.scale(s, s);
+    g.shadowColor = 'rgba(60, 44, 24, 0.22)';
+    g.shadowBlur = 8;
+    g.shadowOffsetY = 4;
+
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 === 0 ? outerR : outerR * 0.46;
+      const a = (i * Math.PI) / 5 - Math.PI / 2;
+      if (i === 0) g.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+      else g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    g.closePath();
+    g.fillStyle = fillCol;
+    g.fill();
+    g.lineWidth = 3.5;
+    g.strokeStyle = '#FFFDF8';
+    g.stroke();
+    g.restore();
+  }
+
+  // Helper: Draw Hand-Drawn Vintage Postage Stamp
+  function drawPostageStamp(g, cx, cy, rotDeg, p) {
+    if (p <= 0.01) return;
+    const s = easeOutBack(clamp(p, 0, 1));
+    const sw = 152, sh = 108;
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(rotDeg * Math.PI / 180);
+    g.scale(s, s);
+    g.shadowColor = 'rgba(54, 38, 22, 0.22)';
+    g.shadowBlur = 12;
+    g.shadowOffsetY = 5;
+
+    g.fillStyle = '#FFFDF6';
+    g.fillRect(-sw / 2, -sh / 2, sw, sh);
+    g.shadowBlur = 0;
+    g.strokeStyle = '#D15548';
+    g.lineWidth = 2.4;
+    g.setLineDash([5, 4]);
+    g.strokeRect(-sw / 2 + 8, -sh / 2 + 8, sw - 16, sh - 16);
+    g.setLineDash([]);
+
+    g.fillStyle = '#D15548';
+    g.font = '900 22px "NotoSansSC", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(params.stampText, 0, -12);
+    g.fillStyle = '#336699';
+    g.font = '700 17px "NotoSansSC", sans-serif';
+    g.fillText('★ 已收藏 2026', 0, 20);
+    g.restore();
+  }
+
+  // Helper: Draw Animated Hand-Drawn Ballpoint Pen Curve + Arrowhead
+  function drawHandArrow(g, x0, y0, cpx, cpy, x1, y1, color, prog) {
+    if (prog <= 0.01) return;
+    const p = easeOutCubic(clamp(prog, 0, 1));
+    g.save();
+    g.strokeStyle = color;
+    g.lineWidth = 3.6;
+    g.lineCap = 'round';
+    g.setLineDash([10, 8]);
+
+    const steps = 28;
+    const maxStep = Math.max(1, Math.floor(steps * p));
+    g.beginPath();
+    let lastX = x0, lastY = y0, prevX = x0, prevY = y0;
+    for (let i = 0; i <= maxStep; i++) {
+      const u = i / steps;
+      const mu = 1 - u;
+      const px = mu * mu * x0 + 2 * mu * u * cpx + u * u * x1;
+      const py = mu * mu * y0 + 2 * mu * u * cpy + u * u * y1;
+      if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      prevX = lastX; prevY = lastY;
+      lastX = px; lastY = py;
+    }
+    g.stroke();
+    g.setLineDash([]);
+
+    // Crisp hand-drawn arrowhead once mostly drawn
+    if (p > 0.78) {
+      const ang = Math.atan2(lastY - prevY, lastX - prevX);
+      g.beginPath();
+      g.moveTo(lastX, lastY);
+      g.lineTo(lastX - Math.cos(ang - 0.5) * 16, lastY - Math.sin(ang - 0.5) * 16);
+      g.moveTo(lastX, lastY);
+      g.lineTo(lastX - Math.cos(ang + 0.5) * 16, lastY - Math.sin(ang + 0.5) * 16);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  let currentTime = 0;
+  function renderFrame(t) {
+    const dur = params.duration || 5.5;
+    currentTime = Math.max(0, Number(t) || 0);
+    t = Math.min(currentTime, dur);
+
+    // 1. Warm Cream Grid Scrapbook Journal Spread
+    ctx.drawImage(paperCanvas, 0, 0);
+
+    // 2. Aesthetic Editorial Journal Header Banner 「此刻生活 · 慢帧收藏」
+    // Already visible & welcoming from t=0.15s!
+    const pHeader = easeOutCubic(clamp((t + 0.35) / 0.85, 0, 1));
+    ctx.save();
+    ctx.globalAlpha = pHeader;
+
+    // Warm apricot-coral hand-brushed highlighter stroke under title
+    ctx.save();
+    ctx.translate(972, 168);
+    ctx.rotate(-0.008);
+    ctx.fillStyle = 'rgba(248, 166, 128, 0.42)';
+    const hlW = 790 * easeOutCubic(clamp((t + 0.15) / 1.0, 0, 1));
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(-395, -14, hlW, 34, 14) : ctx.fillRect(-395, -14, hlW, 34);
+    ctx.fill();
+    ctx.restore();
+
+    // Small top-left eyebrow tag pill
+    ctx.fillStyle = '#336699';
+    ctx.font = '700 22px "NotoSansSC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(params.eyebrow, 972, 84);
+
+    // Hero Title 「此刻生活 · 慢帧收藏」
+    ctx.fillStyle = '#2B221C';
+    ctx.font = '900 84px "NotoSansSC", sans-serif';
+    ctx.fillText(params.titleMain, 972, 148);
+
+    // Hand-drawn coral-red ballpoint pen underline flourish
+    const pUnder = easeOutCubic(clamp((t - 0.55) / 0.85, 0, 1));
+    if (pUnder > 0.01) {
+      ctx.strokeStyle = '#D9483B';
+      ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const ux0 = 640, ux1 = lerp(640, 1304, pUnder);
+      ctx.moveTo(ux0, 200);
+      ctx.quadraticCurveTo((ux0 + ux1) / 2, 193, ux1, 201);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3. Three Developing Instant-Photo Cards (staggered entry & darkroom developing!)
+    // Card 1 starts before 0 so t=0.15s is ALREADY rich with Card 1 sliding in & developing!
+    const cards = [
+      {
+        cx: 416, cy: 616, rotDeg: -5.6,
+        artCanvas: art1, caption: params.card1Title,
+        enterT: -0.22, devStart: 0.05, devDur: 1.15,
+        slideFromX: -120, slideFromY: 95
+      },
+      {
+        cx: 974, cy: 590, rotDeg: 2.8,
+        artCanvas: art2, caption: params.card2Title,
+        enterT: 0.95, devStart: 1.25, devDur: 1.15,
+        slideFromX: 0, slideFromY: 140
+      },
+      {
+        cx: 1532, cy: 616, rotDeg: -3.8,
+        artCanvas: art3, caption: params.card3Title,
+        enterT: 1.95, devStart: 2.25, devDur: 1.10,
+        slideFromX: 120, slideFromY: 95
+      }
+    ];
+    cards.forEach((c) => drawInstantCard(ctx, c, t));
+
+    // 4. Translucent Patterned Torn-Edge Washi Tapes Slanted Over Photo Corners!
+    // Tape on Card 1 (top-left gingham pink + bottom-right mustard stripe)
+    drawWashiTape(ctx, 248, 368, 178, 42, -0.52, 'ginghamPink', (t - 0.55) / 0.45);
+    drawWashiTape(ctx, 590, 845, 146, 36, -0.44, 'mustardStripe', (t - 1.15) / 0.42);
+
+    // Tape on Card 2 (top-center-right sage polka dots + top-left sky grid)
+    drawWashiTape(ctx, 1138, 336, 174, 42, 0.46, 'sageDots', (t - 1.72) / 0.45);
+    drawWashiTape(ctx, 790, 326, 134, 36, -0.48, 'skyGrid', (t - 2.05) / 0.42);
+
+    // Tape on Card 3 (top-right gingham pink + top-left mustard stripe)
+    drawWashiTape(ctx, 1692, 362, 176, 42, 0.50, 'mustardStripe', (t - 2.68) / 0.45);
+    drawWashiTape(ctx, 1365, 868, 148, 36, 0.42, 'ginghamPink', (t - 3.02) / 0.42);
+
+    // 5. Hand-Drawn Red & Blue Ballpoint Pen Doodles, Connecting Arrows & Circle Marks
+    // Curved blue pen arrow from Card 1 to Card 2
+    drawHandArrow(ctx, 646, 428, 706, 344, 756, 372, '#2B629E', (t - 1.55) / 0.65);
+    // Curved red pen arrow from Card 2 to Card 3
+    drawHandArrow(ctx, 1212, 765, 1266, 838, 1326, 804, '#D9483B', (t - 2.65) / 0.65);
+
+    // Hand-drawn red pen loop circle around "慢帧收藏"
+    const pLoop = easeOutCubic(clamp((t - 2.85) / 0.72, 0, 1));
+    if (pLoop > 0.01) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(217, 72, 59, 0.82)';
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const maxAng = pLoop * Math.PI * 2.08;
+      for (let i = 0; i <= 48; i++) {
+        const a = (i / 48) * maxAng - 0.3;
+        const rx = 1192 + Math.cos(a) * 192;
+        const ry = 148 + Math.sin(a) * 58;
+        if (i === 0) ctx.moveTo(rx, ry); else ctx.lineTo(rx, ry);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Handwritten blue pen margin note near lower-center
+    const pNote = easeOutCubic(clamp((t - 3.15) / 0.65, 0, 1));
+    if (pNote > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = pNote;
+      ctx.fillStyle = '#2B629E';
+      ctx.font = '700 24px "NotoSansSC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('★ 把温柔的日子贴进手账本里', 974, 944);
+      ctx.fillStyle = 'rgba(116, 98, 82, 0.78)';
+      ctx.font = '500 20px "NotoSansSC", sans-serif';
+      ctx.fillText(params.footerNote, 974, 1004);
+      ctx.restore();
+    }
+
+    // 6. Cheerful Golden & Coral Star Stickers + Vintage Postage Stamp
+    const floatBob = Math.sin(t * 2.4) * 3.5;
+    drawStarSticker(ctx, 212, 168 + floatBob, 28, -0.22 + Math.sin(t * 1.6) * 0.05, '#F5B82E', (t - 0.25) / 0.45);
+    drawStarSticker(ctx, 164, 836 - floatBob, 22, 0.35, '#F0756E', (t - 1.25) / 0.45);
+    drawStarSticker(ctx, 704, 898 + floatBob * 0.7, 25, 0.18, '#F5B82E', (t - 2.35) / 0.45);
+    drawStarSticker(ctx, 1790, 212 - floatBob, 26, -0.32, '#73B389', (t - 2.90) / 0.45);
+    drawStarSticker(ctx, 1764, 884 + floatBob, 30, 0.25, '#F5B82E', (t - 3.25) / 0.45);
+
+    // Vintage postage stamp at top-right
+    drawPostageStamp(ctx, 1676, 134, 6.5, (t - 2.75) / 0.55);
+
+    // 7. Warm Afternoon Window Sunlight & Soft Diagonal Botanical Dappled Shadow
+    ctx.save();
+    const sunShift = Math.sin(t * 0.55) * 28;
+    const sunBeam = ctx.createLinearGradient(0, 0, W * 0.85, H * 0.85);
+    sunBeam.addColorStop(0, 'rgba(255, 232, 178, 0.19)');
+    sunBeam.addColorStop(0.45, 'rgba(255, 224, 162, 0.06)');
+    sunBeam.addColorStop(1, 'rgba(120, 88, 56, 0.08)');
+    ctx.fillStyle = sunBeam;
+    ctx.fillRect(0, 0, W, H);
+
+    // Gentle diagonal afternoon window-mullion soft shadow strips across upper-left corner
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.fillStyle = 'rgba(162, 138, 112, 0.075)';
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(420 + sunShift, 0);
+    ctx.lineTo(140 + sunShift, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  let isPaused = new URLSearchParams(location.search).get('render') === '1';
+
+  window.__timelines = {
+    main: {
+      get duration() { return params.duration || 5.5; },
+      seek(t) { renderFrame(t); },
+      pause() { isPaused = true; }
+    }
+  };
+
+  renderFrame(0.15);
+  connectScene((next) => {
+    Object.assign(params, next);
+    if ('paperColor' in next) bakeScrapbookPaper();
+    renderFrame(currentTime);
+  });
+
+  if (!isPaused) {
+    let startTs = null;
+    function tick(ts) {
+      if (isPaused || window.__RENDER_MODE__) return;
+      if (startTs === null) startTs = ts;
+      renderFrame(((ts - startTs) / 1000) % (params.duration || 5.5));
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+</body>
+</html>

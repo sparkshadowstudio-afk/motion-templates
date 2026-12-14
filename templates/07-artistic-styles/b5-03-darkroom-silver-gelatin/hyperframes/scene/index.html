@@ -3,7 +3,7 @@
 <title>银盐显影 · 光影留存</title>
 <link rel="icon" href="data:,">
 <style>
-@font-face { font-family: 'NotoSansSC'; src: url('../../../../shared/fonts/NotoSansSC.ttf'); }
+@font-face { font-family: 'NotoSansSC'; src: url('../../../../../shared/fonts/NotoSansSC.ttf'); }
 html,body,canvas{margin:0;width:1920px;height:1080px;overflow:hidden;display:block}
 body{position:relative;background:#08090d;color:#f3e8d5;font-family:'Songti SC','SimSun','STSong','NotoSansSC',serif}
 #print{position:absolute;top:244px;right:154px;height:592px;display:flex;flex-direction:row-reverse;align-items:center;gap:39px;color:#edece6;writing-mode:horizontal-tb;text-shadow:1px 3px 15px #030309}
@@ -13,7 +13,8 @@ body{position:relative;background:#08090d;color:#f3e8d5;font-family:'Songti SC',
 #sep{font:42px NotoSansSC;color:#c88f76;position:relative;line-height:1}
 #sep:before,#sep:after{content:"";height:147px;width:1px;background:linear-gradient(transparent,#b8886d);position:absolute;left:50%;bottom:42px}
 #sep:after{top:42px;transform:scaleY(-1)}
-</style></head>
+</style><link rel="stylesheet" href="../theme.css">
+</head>
 <body><canvas id="film" width="1920" height="1080"></canvas>
 <div id="print"><div id="name"></div><div id="sep">·</div><div id="sub"></div></div>
 
@@ -219,29 +220,64 @@ function draw(t){
  document.getElementById('name').textContent=P.title;document.getElementById('sub').textContent=P.subtitle;
  type.style.opacity=smooth(2.16,4.12,t);type.style.transform='translateY('+(25*(1-smooth(2.16,4.25,t)))+'px)';
 }
-window.__timelines = { main: { duration: 5.5, seek(t) {
-  time=Math.min(5.5,Math.max(0,Number(t)||0));
-  draw(time);
-} } };
+let paused = new URLSearchParams(location.search).get('render') === '1';
+const main = {
+  duration: 5.5,
+  pause() { paused = true; },
+  seek(t) {
+    time = Math.min(main.duration, Math.max(0, Number(t) || 0));
+    draw(time);
+  }
+};
+window.__timelines = { main };
 draw(0);
-window.ready=Promise.all([
+window.sceneReady = window.ready=Promise.all([
   fetch('./params.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
   document.fonts.load("64px NotoSansSC").catch(()=>[])
 ]).then(([edits])=>{
-  P={...defaults,...edits};
-  draw(time);
-  window.__ready=true;
+  main.applyParams = next => {
+    P = { ...P, ...next };
+    draw(time);
+  };
+  main.applyParams(edits);
+  window.__ready = true;
+  let start;
+  function loop(now) {
+    if (paused || window.__RENDER_MODE__) return;
+    if (start === undefined) start = now;
+    main.seek(((now - start) / 1000) % main.duration);
+    requestAnimationFrame(loop);
+  }
+  if (!paused && !window.__RENDER_MODE__) requestAnimationFrame(loop);
 });
 </script>
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body></html>

@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-01-retro-street-mission",
   "revision": 0,
-  "rootInstanceId": "98c10919-0af1-5dca-825f-fdc0e1342984",
+  "rootInstanceId": "824f3806-fe7e-42b4-a9bf-2c980efd7552",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "98c10919-0af1-5dca-825f-fdc0e1342984": {
+    "824f3806-fe7e-42b4-a9bf-2c980efd7552": {
       "componentId": "b5-01-retro-street-mission-scene",
       "values": {
         "title": "任务达成",

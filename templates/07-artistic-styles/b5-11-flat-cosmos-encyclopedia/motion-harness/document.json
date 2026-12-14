@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-11-flat-cosmos-encyclopedia",
   "revision": 0,
-  "rootInstanceId": "93ec4ec4-7346-5e52-80b1-64fb82c2bab4",
+  "rootInstanceId": "be93f43a-9207-4b30-aacc-12e82697bc90",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,28 +10,14 @@
     "duration": 5.5
   },
   "instances": {
-    "93ec4ec4-7346-5e52-80b1-64fb82c2bab4": {
+    "be93f43a-9207-4b30-aacc-12e82697bc90": {
       "componentId": "b5-11-flat-cosmos-encyclopedia-scene",
       "values": {
-        "question": [
-          "地月之间",
-          "放得下",
-          "七颗行星吗？"
-        ],
+        "question": "[\"地月之间\",\"放得下\",\"七颗行星吗？\"]",
         "middle": "把它们排成一列……",
         "answer": "月球在远地点时，放得下。",
         "note": "按平均直径排列   ·   不计行星环   ·   还余约 17,400 km",
-        "names": [
-          "地球",
-          "水星",
-          "金星",
-          "火星",
-          "木星",
-          "土星",
-          "天王星",
-          "海王星",
-          "月球"
-        ],
+        "names": "[\"地球\",\"水星\",\"金星\",\"火星\",\"木星\",\"土星\",\"天王星\",\"海王星\",\"月球\"]",
         "accent": "#74f5ed"
       },
       "tracks": {},

@@ -13,5 +13,7 @@
   "license": "MIT",
   "commercialPolicy": "commercial",
   "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
-  "hasStyleBible": true
+  "hasStyleBible": true,
+  "paramCount": 8,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-12-bw-line-growth-philosophy <target-dir>"
 }

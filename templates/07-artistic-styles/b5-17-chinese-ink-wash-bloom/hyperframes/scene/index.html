@@ -7,7 +7,7 @@
 <style>
 @font-face {
   font-family: 'NotoSansSC';
-  src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+  src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -24,9 +24,44 @@ html, body {
   height: 1080px;
 }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (async function () {
   const DEFAULTS = {
@@ -51,12 +86,12 @@ html, body {
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
   const W = 1920, H = 1080;
-  const DUR = Number(P.duration) || 5.5;
+  const duration = () => Number(P.duration) || 5.5;
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
 
   // Deterministic PRNG
-  let seed = (Number(P.seed) || 1709) >>> 0;
+  let seed;
   function rnd() {
     seed = (seed + 0x6D2B79F5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -74,11 +109,28 @@ html, body {
   const paperCanvas = document.createElement('canvas');
   paperCanvas.width = W; paperCanvas.height = H;
   const pctx = paperCanvas.getContext('2d');
-  {
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+  const paperColor = original => shade(P.paperColor, DEFAULTS.paperColor, original);
+  const inkDark = original => shade(P.inkDark, DEFAULTS.inkDark, original);
+  const inkMid = original => shade(P.inkMid, DEFAULTS.inkMid, original);
+
+  function bakePaper() {
+    seed = (Number(P.seed) || DEFAULTS.seed) >>> 0;
+    pctx.clearRect(0, 0, W, H);
     const pg = pctx.createRadialGradient(W * 0.5, H * 0.45, 140, W * 0.5, H * 0.5, 1300);
-    pg.addColorStop(0, '#F9F5EB');
-    pg.addColorStop(0.64, '#F2EBDC');
-    pg.addColorStop(1, '#E4D8C1');
+    pg.addColorStop(0, paperColor('#F9F5EB'));
+    pg.addColorStop(0.64, paperColor('#F2EBDC'));
+    pg.addColorStop(1, paperColor('#E4D8C1'));
     pctx.fillStyle = pg;
     pctx.fillRect(0, 0, W, H);
 
@@ -184,6 +236,9 @@ html, body {
   ];
 
   function updateInkDiffusion(t) {
+    const paper = rgb(paperColor(DEFAULTS.paperColor));
+    const dark = rgb(inkDark('#111418'));
+    const mid = rgb(inkMid('#4C5256'));
     const aspect = IW / IH;
     const active = blooms.map(b => {
       const p = easeOut3((t - b.t0) / b.dur);
@@ -224,15 +279,15 @@ html, body {
 
         const p4 = idx * 4;
         if (totalInk < 0.004) {
-          inkData[p4] = 244;
-          inkData[p4 + 1] = 239;
-          inkData[p4 + 2] = 226;
+          inkData[p4] = paper[0];
+          inkData[p4 + 1] = paper[1];
+          inkData[p4 + 2] = paper[2];
           inkData[p4 + 3] = 0;
         } else {
           const tint = clamp(totalInk, 0, 0.94);
-          inkData[p4] = Math.round(lerp(76, 17, tint));
-          inkData[p4 + 1] = Math.round(lerp(82, 20, tint));
-          inkData[p4 + 2] = Math.round(lerp(86, 24, tint));
+          inkData[p4] = Math.round(lerp(mid[0], dark[0], tint));
+          inkData[p4 + 1] = Math.round(lerp(mid[1], dark[1], tint));
+          inkData[p4 + 2] = Math.round(lerp(mid[2], dark[2], tint));
           inkData[p4 + 3] = Math.round(tint * 234);
         }
       }
@@ -248,7 +303,8 @@ html, body {
   const brushCanvas = document.createElement('canvas');
   brushCanvas.width = W; brushCanvas.height = H;
   const bctx = brushCanvas.getContext('2d');
-  {
+  function bakeBrush() {
+    bctx.clearRect(0, 0, W, H);
     const ridgeY = (x) => {
       const u = clamp((x - 70) / 1780, 0, 1);
       // Expressive asymmetric Chinese shanshui ridge (steep craggy left peak, sweeping mist valley, tall right hero peak)
@@ -268,10 +324,10 @@ html, body {
     bctx.lineTo(1860, H);
     bctx.closePath();
     const bodyG = bctx.createLinearGradient(0, 650, 0, H);
-    bodyG.addColorStop(0.0, 'rgba(20, 24, 28, 0.56)');
-    bodyG.addColorStop(0.35, 'rgba(34, 40, 46, 0.28)');
-    bodyG.addColorStop(0.75, 'rgba(60, 68, 74, 0.08)');
-    bodyG.addColorStop(1.0, 'rgba(244, 239, 226, 0.0)');
+    bodyG.addColorStop(0.0, `rgba(${rgb(inkDark('#14181C'))}, 0.56)`);
+    bodyG.addColorStop(0.35, `rgba(${rgb(inkMid('#22282E'))}, 0.28)`);
+    bodyG.addColorStop(0.75, `rgba(${rgb(inkMid('#3C444A'))}, 0.08)`);
+    bodyG.addColorStop(1.0, `rgba(${rgb(paperColor('#F4EFE2'))}, 0.0)`);
     bctx.fillStyle = bodyG;
     bctx.fill();
     bctx.clip();
@@ -286,7 +342,7 @@ html, body {
         const sy = ry + 6 + rnd() * (height * 0.48);
         const len = 35 + rnd() * 95;
         const ang = 0.72 + (rnd() - 0.5) * 0.45;
-        bctx.strokeStyle = `rgba(18, 22, 26, ${0.12 + rnd() * 0.34})`;
+        bctx.strokeStyle = `rgba(${rgb(inkDark('#12161A'))}, ${0.12 + rnd() * 0.34})`;
         bctx.lineWidth = 2.5 + rnd() * 8.5;
         bctx.lineCap = 'round';
         bctx.beginPath();
@@ -316,7 +372,7 @@ html, body {
       const startX = 75 + rnd() * 90;
       const endX = 1835 - rnd() * 95;
 
-      bctx.strokeStyle = `rgba(14, 17, 20, ${0.22 + rnd() * 0.68})`;
+      bctx.strokeStyle = `rgba(${rgb(inkDark('#0E1114'))}, ${0.22 + rnd() * 0.68})`;
       bctx.lineWidth = 0.9 + rnd() * 3.2;
 
       let penDown = false;
@@ -347,13 +403,15 @@ html, body {
       const ry = ridgeY(x);
       const y = ry + (rnd() - 0.62) * 165;
       const r = 1.2 + rnd() * 5.2;
-      bctx.fillStyle = `rgba(18, 22, 26, ${0.28 + rnd() * 0.58})`;
+      bctx.fillStyle = `rgba(${rgb(inkDark('#12161A'))}, ${0.28 + rnd() * 0.58})`;
       bctx.beginPath();
       bctx.ellipse(x, y, r, r * (0.65 + rnd() * 0.5), rnd() * Math.PI, 0, Math.PI * 2);
       bctx.fill();
     }
     bctx.restore();
   }
+  bakePaper();
+  bakeBrush();
 
   // Offscreen scratch buffer for soft-feathered horizontal reveal of the dry-brush mountain
   const revealCanvas = document.createElement('canvas');
@@ -408,22 +466,22 @@ html, body {
     };
 
     const sway = Math.sin(t * 1.1) * 5;
-    drawCulm([[1930, 38], [1810, 118], [1695, 224 + sway * 0.5], [1575, 355 + sway]], 7.2, '#1A1F23');
-    drawCulm([[1810, 118], [1700, 128], [1568, 175 + sway * 0.7]], 4.0, '#2A3036');
-    drawCulm([[1695, 224 + sway * 0.5], [1610, 228 + sway * 0.6], [1518, 268 + sway]], 3.0, '#3D444B');
+    drawCulm([[1930, 38], [1810, 118], [1695, 224 + sway * 0.5], [1575, 355 + sway]], 7.2, inkDark('#1A1F23'));
+    drawCulm([[1810, 118], [1700, 128], [1568, 175 + sway * 0.7]], 4.0, inkMid('#2A3036'));
+    drawCulm([[1695, 224 + sway * 0.5], [1610, 228 + sway * 0.6], [1518, 268 + sway]], 3.0, inkMid('#3D444B'));
 
     // Crisp calligraphic "个/介" bamboo leaf clusters
     const leaves = [
-      [1575, 355 + sway, 2.55, 96, 13.5, '#14181B'],
-      [1580, 350 + sway, 2.08, 86, 11.5, '#1D2226'],
-      [1590, 344 + sway, 2.98, 76, 10.5, '#2E353B'],
-      [1568, 175 + sway * 0.7, 2.68, 92, 12.5, '#181C20'],
-      [1576, 172 + sway * 0.7, 2.22, 80, 11.0, '#2C3238'],
-      [1582, 168 + sway * 0.7, 3.05, 68, 9.5, '#464E56'],
-      [1518, 268 + sway, 2.48, 78, 10.5, '#252B30'],
-      [1524, 265 + sway, 1.98, 66, 9.0, '#3C434A'],
-      [1705, 132, 2.38, 72, 10.0, '#1D2226'],
-      [1712, 130, 1.88, 62, 8.8, '#383F46']
+      [1575, 355 + sway, 2.55, 96, 13.5, inkDark('#14181B')],
+      [1580, 350 + sway, 2.08, 86, 11.5, inkDark('#1D2226')],
+      [1590, 344 + sway, 2.98, 76, 10.5, inkMid('#2E353B')],
+      [1568, 175 + sway * 0.7, 2.68, 92, 12.5, inkDark('#181C20')],
+      [1576, 172 + sway * 0.7, 2.22, 80, 11.0, inkMid('#2C3238')],
+      [1582, 168 + sway * 0.7, 3.05, 68, 9.5, inkMid('#464E56')],
+      [1518, 268 + sway, 2.48, 78, 10.5, inkMid('#252B30')],
+      [1524, 265 + sway, 1.98, 66, 9.0, inkMid('#3C434A')],
+      [1705, 132, 2.38, 72, 10.0, inkDark('#1D2226')],
+      [1712, 130, 1.88, 62, 8.8, inkMid('#383F46')]
     ];
     leaves.forEach(([lx, ly, ang, len, wid, col], i) => {
       const lp = smooth(0.32 + i * 0.09, 1.15 + i * 0.09, t);
@@ -478,7 +536,7 @@ html, body {
       ctx.fillText(text, 0, 2);
     }
 
-    ctx.fillStyle = 'rgba(244, 239, 226, 0.38)';
+    ctx.fillStyle = `rgba(${rgb(paperColor('#F4EFE2'))}, 0.38)`;
     for (let i = 0; i < 24; i++) {
       const fx = -half + ((i * 23) % size);
       const fy = -half + ((i * 37) % size);
@@ -490,8 +548,10 @@ html, body {
   // =========================================================================
   // 5. Main Deterministic renderAt(t)
   // =========================================================================
+  let currentTime = 0;
   function renderAt(t) {
-    t = clamp(Number(t) || 0, 0, DUR);
+    currentTime = Math.max(0, Number(t) || 0);
+    t = Math.min(currentTime, duration());
 
     // 1. Raw Xuan Paper Base
     ctx.drawImage(paperCanvas, 0, 0);
@@ -540,14 +600,14 @@ html, body {
       ctx.font = `700 142px 'KaiTi', 'STKaiti', 'SimSun', 'STSong', 'NotoSansSC', serif`;
 
       ctx.globalAlpha = cp * 0.16;
-      ctx.fillStyle = '#2B3136';
-      ctx.shadowColor = 'rgba(20, 24, 28, 0.45)';
+      ctx.fillStyle = inkMid('#2B3136');
+      ctx.shadowColor = `rgba(${rgb(inkDark('#14181C'))}, 0.45)`;
       ctx.shadowBlur = 18;
       ctx.fillText(ch, 0, 0);
 
       ctx.shadowBlur = 0;
       ctx.globalAlpha = cp * 0.96;
-      ctx.fillStyle = '#131619';
+      ctx.fillStyle = inkDark('#131619');
       ctx.fillText(ch, 0, 0);
       ctx.restore();
     });
@@ -558,7 +618,7 @@ html, body {
       const lineLen = 112 * subA;
       ctx.save();
       ctx.globalAlpha = subA;
-      ctx.strokeStyle = 'rgba(30, 35, 40, 0.38)';
+      ctx.strokeStyle = `rgba(${rgb(inkMid('#1E2328'))}, 0.38)`;
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(W * 0.5 - 255 - lineLen, subY);
@@ -567,11 +627,11 @@ html, body {
       ctx.lineTo(W * 0.5 + 255 + lineLen, subY);
       ctx.stroke();
 
-      ctx.fillStyle = '#2F363C';
+      ctx.fillStyle = inkMid('#2F363C');
       ctx.font = `600 28px 'SimSun', 'STSong', 'FangSong', 'NotoSansSC', serif`;
       ctx.fillText(P.subtitle, W * 0.5, subY + 1);
 
-      ctx.fillStyle = 'rgba(68, 74, 80, 0.65)';
+      ctx.fillStyle = `rgba(${rgb(inkMid('#444A50'))}, 0.65)`;
       ctx.font = `600 13px monospace`;
       ctx.fillText(P.enSubtitle, W * 0.5, subY + 38);
       ctx.restore();
@@ -589,13 +649,13 @@ html, body {
   const startMs = performance.now();
   function loop(now) {
     if (!playing || window.__RENDER_MODE__) return;
-    renderAt(((now - startMs) / 1000) % DUR);
+    renderAt(((now - startMs) / 1000) % duration());
     rafId = requestAnimationFrame(loop);
   }
 
   window.__timelines = {
     main: {
-      duration: DUR,
+      get duration() { return duration(); },
       seek(t) {
         playing = false;
         if (rafId) cancelAnimationFrame(rafId);
@@ -607,19 +667,15 @@ html, body {
       }
     }
   };
-  if (playing) rafId = requestAnimationFrame(loop);
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
+  connectScene((next) => {
+    Object.assign(P, next);
+    if (['paperColor', 'inkDark', 'inkMid', 'seed'].some(key => key in next)) {
+      bakePaper();
+      bakeBrush();
     }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+    renderAt(currentTime);
+  });
+  if (playing) rafId = requestAnimationFrame(loop);
 })();
 </script>
 </body>

@@ -1,6 +1,9 @@
-/* 东方木刻浮世绘海浪版画动效 (b5-18-woodblock-wave-print) · 焕影双轨模板主题变量 */
+/* b5-18-woodblock-wave-print 主题变量（由 hyperframes/scene/index.html 自动加载） */
 :root {
-  --template-slug: 'b5-18-woodblock-wave-print';
-  --canvas-width: 1920px;
-  --canvas-height: 1080px;
+  --template-id: "b5-18-woodblock-wave-print";
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+  --stage-bg: #08090c;
+  --font-display: "Noto Sans SC", "SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
 }

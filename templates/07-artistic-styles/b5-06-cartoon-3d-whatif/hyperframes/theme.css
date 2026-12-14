@@ -1,6 +1,9 @@
-/* 3D卡通脑洞原理拆解动画 (b5-06-cartoon-3d-whatif) · 焕影双轨模板主题变量 */
+/* b5-06-cartoon-3d-whatif 主题变量（由 hyperframes/scene/index.html 自动加载） */
 :root {
-  --template-slug: 'b5-06-cartoon-3d-whatif';
-  --canvas-width: 1920px;
-  --canvas-height: 1080px;
+  --template-id: "b5-06-cartoon-3d-whatif";
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+  --stage-bg: #08090c;
+  --font-display: "Noto Sans SC", "SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
 }

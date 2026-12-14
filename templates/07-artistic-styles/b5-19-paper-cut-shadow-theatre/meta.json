@@ -13,5 +13,7 @@
   "license": "MIT",
   "commercialPolicy": "commercial",
   "upstreamAuthor": "焕影工作室原创自研 (STYLE_BIBLE 双轨)",
-  "hasStyleBible": true
+  "hasStyleBible": true,
+  "paramCount": 6,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-19-paper-cut-shadow-theatre <target-dir>"
 }

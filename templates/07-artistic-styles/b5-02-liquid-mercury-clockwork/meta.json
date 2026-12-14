@@ -13,5 +13,7 @@
   "license": "MIT",
   "commercialPolicy": "commercial",
   "upstreamAuthor": "焕影工作室 × Codex 6.3 原创主创 (STYLE_BIBLE 双轨)",
-  "hasStyleBible": true
+  "hasStyleBible": true,
+  "paramCount": 7,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-02-liquid-mercury-clockwork <target-dir>"
 }

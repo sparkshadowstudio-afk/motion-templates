@@ -1,6 +1,9 @@
-/* 彩色圆柱积木像素定格拼装 (b5-28-studded-brick-pixel-build) · 焕影双轨模板主题变量 */
+/* b5-28-studded-brick-pixel-build 主题变量（由 hyperframes/scene/index.html 自动加载） */
 :root {
-  --template-slug: 'b5-28-studded-brick-pixel-build';
-  --canvas-width: 1920px;
-  --canvas-height: 1080px;
+  --template-id: "b5-28-studded-brick-pixel-build";
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+  --stage-bg: #08090c;
+  --font-display: "Noto Sans SC", "SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
 }

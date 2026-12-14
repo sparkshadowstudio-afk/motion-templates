@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-style: normal;
   }
@@ -338,6 +338,7 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 22px rgba(109, 240, 149, 0.35);
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="stage">
@@ -399,7 +400,7 @@
   </div>
 </div>
 
-<script src="../../../../shared/lib/three.min.js"></script>
+<script src="./lib/three.min.js"></script>
 <script>
 (() => {
   const DURATION = 5.5;
@@ -671,8 +672,34 @@
   addSidewalk(22, 24, 26, 20);
 
   // Painted wet neon puddle reflections on the street (classic 6th-gen fake planar neon bloom!)
+  // Keep the V2 shades until the corresponding palette control changes.
+  const neonUpdates = [];
+  function bindNeon(base, repaint) {
+    const key = {
+      '#ff3b7f': 'neonPrimary', '#ff4d94': 'neonPrimary',
+      '#00e5ff': 'neonSecondary', '#ffb32c': 'neonWarm',
+      '#ffae42': 'neonWarm', '#ffdfa0': 'neonWarm'
+    }[base];
+    if (!key) return;
+    const initial = params[key];
+    let last = initial;
+    neonUpdates.push(() => {
+      const value = params[key];
+      if (value === last) return;
+      repaint(value === initial ? base : value);
+      last = value;
+    });
+  }
+  function repaintTexture(tex, draw) {
+    const canvas = tex.image;
+    const ctx = canvas.getContext('2d');
+    ctx.reset();
+    draw(ctx, canvas.width, canvas.height);
+    tex.needsUpdate = true;
+  }
+
   function addRoadReflection(x, z, w, d, colorHex, opacity = 0.42) {
-    const t = makeCanvasTex(128, 256, (g, cw, ch) => {
+    function paint(g, cw, ch) {
       const grad = g.createRadialGradient(cw / 2, ch / 2, 4, cw / 2, ch / 2, cw * 0.55);
       grad.addColorStop(0, colorHex);
       grad.addColorStop(0.55, colorHex + '66');
@@ -684,6 +711,11 @@
       for (let y = 0; y < ch; y += 9) {
         g.fillRect(0, y, cw, 3);
       }
+    }
+    const t = makeCanvasTex(128, 256, paint);
+    bindNeon(colorHex, value => {
+      colorHex = value;
+      repaintTexture(t, paint);
     });
     const m = new THREE.Mesh(
       new THREE.PlaneGeometry(w, d),
@@ -710,7 +742,7 @@
 
   // Urban buildings with procedural windows & Chinese storefronts
   function makeBuildingTex(baseColor, accentColor, shopTitle, neonHex) {
-    return makeCanvasTex(256, 512, (g, w, h) => {
+    const tex = makeCanvasTex(256, 512, (g, w, h) => {
       g.fillStyle = baseColor;
       g.fillRect(0, 0, w, h);
       // Subtle concrete/brick horizontal courses
@@ -746,34 +778,43 @@
           g.fillRect(wx, wy + 15, 32, 2);
         }
       }
-      // Ground floor storefront
-      g.fillStyle = '#171628';
-      g.fillRect(0, h - 122, w, 122);
-      g.fillStyle = accentColor;
-      g.fillRect(0, h - 126, w, 12);
-      // Shop glass window
-      const sg = g.createLinearGradient(0, h - 98, 0, h - 16);
-      sg.addColorStop(0, '#ffd98a');
-      sg.addColorStop(1, '#5d3247');
-      g.fillStyle = sg;
-      g.fillRect(16, h - 92, w - 32, 74);
-      // Awning stripes
-      for (let x = 0; x < w; x += 24) {
-        g.fillStyle = (x / 24) % 2 === 0 ? neonHex : '#1c1b30';
-        g.fillRect(x, h - 114, 24, 22);
+      // Preserve the seeded windows above the storefront.
+      function storefront(accentColor, neonHex) {
+        // Ground floor storefront
+        g.fillStyle = '#171628';
+        g.fillRect(0, h - 122, w, 122);
+        g.fillStyle = accentColor;
+        g.fillRect(0, h - 126, w, 12);
+        // Shop glass window
+        const sg = g.createLinearGradient(0, h - 98, 0, h - 16);
+        sg.addColorStop(0, '#ffd98a');
+        sg.addColorStop(1, '#5d3247');
+        g.fillStyle = sg;
+        g.fillRect(16, h - 92, w - 32, 74);
+        // Awning stripes
+        for (let x = 0; x < w; x += 24) {
+          g.fillStyle = (x / 24) % 2 === 0 ? neonHex : '#1c1b30';
+          g.fillRect(x, h - 114, 24, 22);
+        }
+        // Shop header sign
+        g.fillStyle = '#120e22';
+        g.fillRect(14, h - 156, w - 28, 34);
+        g.strokeStyle = neonHex;
+        g.lineWidth = 3;
+        g.strokeRect(14, h - 156, w - 28, 34);
+        g.fillStyle = '#ffffff';
+        g.font = 'bold 21px NotoSansSC, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(shopTitle, w / 2, h - 139);
       }
-      // Shop header sign
-      g.fillStyle = '#120e22';
-      g.fillRect(14, h - 156, w - 28, 34);
-      g.strokeStyle = neonHex;
-      g.lineWidth = 3;
-      g.strokeRect(14, h - 156, w - 28, 34);
-      g.fillStyle = '#ffffff';
-      g.font = 'bold 21px NotoSansSC, sans-serif';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText(shopTitle, w / 2, h - 139);
+      storefront(accentColor, neonHex);
+      bindNeon(neonHex, value => {
+        storefront(value, value);
+        tex.needsUpdate = true;
+      });
     });
+    return tex;
   }
 
   const buildingDefs = [
@@ -803,7 +844,7 @@
 
   // Glowing protruding vertical Chinese neon signs + lights
   function addNeonSign(text, x, y, z, colorHex, faceDir = 1) {
-    const signTex = makeCanvasTex(128, 320, (g, w, h) => {
+    function paint(g, w, h) {
       g.fillStyle = '#120d21';
       g.fillRect(0, 0, w, h);
       g.strokeStyle = colorHex;
@@ -820,7 +861,8 @@
       chars.forEach((ch, idx) => {
         g.fillText(ch, w / 2, 34 + idx * step + step / 2);
       });
-    });
+    }
+    const signTex = makeCanvasTex(128, 320, paint);
     const box = new THREE.Mesh(
       new THREE.BoxGeometry(0.45, 5.2, 2.0),
       new THREE.MeshBasicMaterial({ map: signTex })
@@ -839,6 +881,11 @@
     sp.position.set(x + faceDir * 0.4, y, z);
     sp.scale.set(6.5, 9.5, 1);
     scene.add(sp);
+    bindNeon(colorHex, value => {
+      colorHex = value;
+      repaintTexture(signTex, paint);
+      sp.material.color.set(value);
+    });
   }
 
   addNeonSign('夜色酒店', -9.2, 6.8, -16, '#ff3b7f', 1);
@@ -855,6 +902,8 @@
   const neonWashAmber = new THREE.PointLight('#ffae42', 32, 42, 1.0);
   neonWashAmber.position.set(4, 7.8, 8);
   scene.add(neonWashAmber);
+  bindNeon('#ff4d94', value => neonWashPink.color.set(value));
+  bindNeon('#ffae42', value => neonWashAmber.color.set(value));
 
   // Sodium Street Lamps
   const lampMat = new THREE.MeshStandardMaterial({ color: '#262b3d', roughness: 0.45, metalness: 0.7 });
@@ -891,6 +940,8 @@
     glow.position.set(lx + dir * 2.0, 7.1, lz);
     glow.scale.set(5.5, 5.5, 1);
     scene.add(glow);
+    bindNeon('#ffdfa0', value => head.material.color.set(value));
+    bindNeon('#ffae42', value => glow.material.color.set(value));
   });
 
   // Car Builder (Retro early-2000s coupe / patrol cruiser)
@@ -979,7 +1030,7 @@
     }
 
     // License plate
-    const plateTex = makeCanvasTex(128, 48, (g, w, h) => {
+    function paintPlate(g, w, h) {
       g.fillStyle = '#f5d25d';
       g.fillRect(0, 0, w, h);
       g.strokeStyle = '#181a24';
@@ -990,7 +1041,21 @@
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText(plate, w / 2, h / 2 + 1);
-    });
+    }
+    const plateTex = makeCanvasTex(128, 48, paintPlate);
+    // Keep the pre-font-load V2 glyphs when restoring the original plate.
+    const originalPlate = plate;
+    const plateCtx = plateTex.image.getContext('2d');
+    const originalPixels = !isPatrol && plateCtx.getImageData(0, 0, 128, 48);
+    function updatePlate(text) {
+      plate = text;
+      if (originalPixels && plate === originalPlate) {
+        plateCtx.putImageData(originalPixels, 0, 0);
+        plateTex.needsUpdate = true;
+      } else {
+        repaintTexture(plateTex, paintPlate);
+      }
+    }
     const plateMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(0.68, 0.24),
       new THREE.MeshBasicMaterial({ map: plateTex })
@@ -1117,7 +1182,7 @@
       wheels.push({ g: wg, front: idx < 2 });
     });
 
-    return { root, body, wheels, tailLights, sirenRed, sirenBlue, sirenLight, bodyMat, accentMat };
+    return { root, body, wheels, tailLights, sirenRed, sirenBlue, sirenLight, bodyMat, accentMat, updatePlate };
   }
 
   const heroCar = buildCar({
@@ -1407,12 +1472,16 @@
     payoffReward.textContent = params.rewardText;
     heroCar.bodyMat.color.set(params.heroCarColor);
     heroCar.accentMat.color.set(params.heroAccentColor);
+    heroCar.updatePlate(params.plateText);
+    neonUpdates.forEach(update => update());
   }
   applyStaticParams();
 
   // Deterministic seek(t)
-  function seek(rawT) {
-    const t = clamp(rawT, 0, DURATION);
+  let currentTime = 0;
+  function seek(rawT, refresh = false) {
+    const t = clamp(Number(rawT) || 0, 0, DURATION);
+    currentTime = t;
 
     // 1. Vehicles
     const h = evalHero(t);
@@ -1617,7 +1686,8 @@
     }
 
     // Draw radar & render WebGL
-    drawRadar(t, h, p1, p2);
+    // The radar depends only on time. Keep its antialiased edge on live edits.
+    if (!refresh) drawRadar(t, h, p1, p2);
     renderer.render(scene, camera);
   }
 
@@ -1639,16 +1709,18 @@
   seek(0.15);
 
   // Load params.json override
-  fetch('./params.json')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      if (data && typeof data === 'object') {
-        Object.assign(params, data);
+  window.sceneReady = fetch('./params.json')
+    .then(r => r.ok ? r.json() : {})
+    .catch(() => ({}))
+    .then(data => {
+      function update(next, refresh) {
+        Object.assign(params, next);
         applyStaticParams();
-        seek(0.15);
+        seek(currentTime, refresh);
       }
-    })
-    .catch(() => {});
+      window.__timelines.main.applyParams = next => update(next, true);
+      update(data, false);
+    });
 
   // Preview playback outside render mode
   if (!paused) {
@@ -1667,13 +1739,31 @@
 
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body>

@@ -1,12 +1,13 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>多模型擂台参数对决战报片</title>
 <style>
-@font-face{font-family:SC;src:url('../../../../shared/fonts/NotoSansSC.ttf');font-weight:100 900}
+@font-face{font-family:SC;src:url('../../../../../shared/fonts/NotoSansSC.ttf');font-weight:100 900}
 body{margin:0;background:#050914;overflow:hidden}
 canvas{position:absolute;inset:0;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);margin:auto}
-</style></head><body>
+</style><link rel="stylesheet" href="../theme.css">
+</head><body>
 <canvas width="1920" height="1080"></canvas>
-<script src="../../../../shared/lib/three.min.js"></script>
+<script src="./lib/three.min.js"></script>
 <script>
 (()=>{
 'use strict';
@@ -37,8 +38,8 @@ const camera=new T.PerspectiveCamera(29,16/9,.1,100);
 scene.background=new T.Color(0x030713);
 scene.fog=new T.FogExp2(0x061124,.033);
 const basic=color=>new T.MeshBasicMaterial({color});
-function ring(r,y,w,col,x=0,z=0,arc=tau,start=0){
- let m=mesh(new T.RingGeometry(r,r+w,192,1,start,arc),basic(col));
+function ring(r,y,w,col,x=0,z=0,arc=tau,start=0,parent=scene){
+ let m=mesh(new T.RingGeometry(r,r+w,192,1,start,arc),basic(col),parent);
  m.rotation.x=-pi/2;m.material.side=T.DoubleSide;m.position.set(x,y,z);return m
 }
 // Concentric tiers, floating lighting bridges and a fluted perimeter.
@@ -73,23 +74,27 @@ function shader(code,uniforms,extra={}){
  `+code,...extra})
 }
 const clock={value:0},win={value:0},pulse={value:0};
+const slots={value:4},spacing={value:3.6},scaleXZ={value:1};
 let floor=mesh(new T.CircleGeometry(19,160),shader(`
  uniform float t,win,pulse;
+ uniform int slots;
+ uniform float spacing,scaleXZ;
  void main(){
  vec2 p=pos.xz;float d=length(p);float g=noiseAt(gl_FragCoord.xy);
  vec3 col=vec3(.022,.048,.088)+.05*g;
  col+=vec3(.14,.24,.34)*smoothstep(.92,1.,sin(d*5.))*.37;
  col*=.53+.47*smoothstep(0.,.047,abs(sin(atan(p.y,p.x)*18.)));
- for(int i=0;i<4;i++){
- float x=float(i)*3.6-5.4;vec2 v=p-vec2(x,0);
+ for(int i=0;i<slots;i++){
+ float x=slots==4?float(i)*3.6-5.4:(float(i)-.5*float(slots-1))*spacing;
+ vec2 v=p-vec2(x,0);
  vec3 tint=mix(vec3(.22,.66,1.),vec3(1.,.52,.12),1.-step(.1,abs(x-win)));
- float a=length(v)-1.32;
+ float a=length(v)-1.32*scaleXZ;
  float dx=v.x-(cameraPosition.x-x)*p.y/cameraPosition.z;
  col+=tint*(.56*exp(-abs(a)*4.)+(.08+g*.42)*exp(-abs(dx)*1.5-abs(p.y)*.34));
  }
  float wave=abs(length(p-vec2(win,0.))-pulse*13.);
  col+=vec3(1.,.63,.21)*exp(-wave*6.)*(1.-pulse);
- gl_FragColor=vec4(col,1.);}`,{t:clock,win,pulse}));
+ gl_FragColor=vec4(col,1.);}`,{t:clock,win,pulse,slots,spacing,scaleXZ}));
 floor.rotation.x=-pi/2;
 for(let r of [7.4,7.52,8.8,10.3,11])ring(r,.02,.022,'#4276a5')
 function bevel(size,b){
@@ -98,8 +103,9 @@ function bevel(size,b){
  return new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}).rotateX(-pi/2)
 }
 const pillars=[];
-for(let i=0;i<4;i++){
- const x=i*3.6-5.4,tint={value:0},u={t:clock,gold:tint};
+function addPillar(){
+ const group=new T.Group(),tint={value:0},u={t:clock,gold:tint};
+ scene.add(group);
  let metal=shader(`
  uniform float t,gold;
  void main(){
@@ -120,21 +126,21 @@ for(let i=0;i<4;i++){
  if(n.y>.9)rgb=col*.63+vec3(.35);
  gl_FragColor=vec4(rgb,1.);
  }`,u);
- function block(g,m,y,h){let o=mesh(g,m);o.position.set(x,y,0);o.scale.y=h;return o}
+ function block(g,m,y,h){let o=mesh(g,m,group);o.position.y=y;o.scale.y=h;return o}
  let body=block(bevel(1.74,.19),metal,.36,1);
  let light=basic('#95ecff');
  let top=block(bevel(1.88,.21),metal,1,.15),lip=block(bevel(1.84,.2),light,1,.042);
  let trim=[];
  for(let j of [-1,1]){
   for(let k of [-1,1])trim.push(block(new T.BoxGeometry(.023,1,.023),light,0,1));
-  let bar=trim.at(-2);bar.position.set(x+j*.672,0,.874);
-  trim.at(-1).position.set(x+j*.872,0,.68);
+  let bar=trim.at(-2);bar.position.set(j*.672,0,.874);
+  trim.at(-1).position.set(j*.872,0,.68);
  }
  for(let j=0;j<3;j++){
   block(new T.CylinderGeometry(1.47-j*.12,1.5-j*.12,1,72),j===1?light:metal,.085+j*.122,j===1?.068:.17)
  }
- ring(1.53,.03,.024,0x839cb9,x);
- let haloRing=ring(1.42,.03,.038,0xffffff,x);haloRing.material=light;
+ ring(1.53,.03,.024,0x839cb9,0,0,tau,0,group);
+ let haloRing=ring(1.42,.03,.038,0xffffff,0,0,tau,0,group);haloRing.material=light;
  let beam=mesh(new T.CylinderGeometry(.29,1.52,12,36,1,true),shader(`
  uniform float gold,t;
  void main(){
@@ -142,28 +148,54 @@ for(let i=0;i<4;i++){
  float stripe=.73+.13*sin(89.*st.x+t)+.14*sin(184.*st.x-t);
  vec3 color=mix(vec3(.27,.64,1.),vec3(1.,.52,.07),gold);
  gl_FragColor=vec4(color,pow(1.-a,2.)*stripe*(.26+.35*gold));
- }`,u,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
- beam.position.set(x,6,0);
- pillars.push({x,tint,body,light,top,lip,trim,beam})
+ }`,u,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}),group);
+ beam.position.set(0,6,0);
+ pillars.push({group,tint,body,light,top,lip,trim,beam})
+}
+function layout(count){
+ while(pillars.length<count)addPillar();
+ slots.value=count;
+ scaleXZ.value=Math.min(1,4/count);
+ spacing.value=3.6*scaleXZ.value;
+ pillars.forEach(({group},i)=>{
+  group.visible=i<count;
+  group.position.x=count===4?i*3.6-5.4:(i-(count-1)/2)*spacing.value;
+  group.scale.set(scaleXZ.value,1,scaleXZ.value);
+ });
 }
 function draw(t){
- let list=P.contenders.map(v=>({...v,score:v.scores.reduce((a,b)=>a+b,0)/v.scores.length})).sort((a,b)=>b.score-a.score);
- let order=[list[3],list[1],list[0],list[2]],k=ease(2.62,3.64,t),flash=exp(-((t-3.12)**2)*20);
- clock.value=t;win.value=1.8;pulse.value=ease(2.84,4.35,t);
+ const entrants=Array.isArray(P.contenders)&&P.contenders.length?P.contenders:defaults.contenders;
+ const list=entrants.map(v=>{
+  const scores=Array.isArray(v.scores)?v.scores:[];
+  const total=scores.reduce((sum,value)=>sum+(Number(value)||0),0);
+  return {...v,score:total/Math.max(1,scores.length)};
+ }).sort((a,b)=>b.score-a.score);
+ // Fill from the champion outwards, alternating left and right (4,2,1,3 for four).
+ const count=list.length,center=Math.floor(count/2),order=new Array(count);
+ list.forEach((v,rank)=>{
+  const offset=Math.ceil(rank/2);
+  order[center+(rank%2?-offset:offset)]=v;
+ });
+ if(pillars.length===0||slots.value!==count)layout(count);
+ const low=list[count-1].score,range=Math.max(.1,list[0].score-low);
+ let k=ease(2.62,3.64,t),flash=exp(-((t-3.12)**2)*20);
+ clock.value=t;win.value=count===4?1.8:pillars[center].group.position.x;pulse.value=ease(2.84,4.35,t);
  let a=mix(-.64,.10,ease(-.65,3.4,t))+.17*ease(3.1,6,t),r=20.7+2.4*sin(ease(0,3,t)*pi)-1.35*k;
  let target=-1.02*k;
  camera.position.set(target+r*sin(a),6.8-3.05*ease(0,3.5,t)+.38*sin(t*1.2),r*cos(a));
  camera.lookAt(target,2.34+.28*k,0);
  let info=[];
- pillars.forEach(({x,tint,body,light,top,lip,trim,beam},i)=>{
-  let v=order[i],champ=i===2,gold=champ?k:0;
+ order.forEach((v,i)=>{
+  const {group,tint,body,light,top,lip,trim,beam}=pillars[i];
+  const x=group.position.x,gold=i===center?k:0;
   tint.value=gold;
-  let lift=ease(.12+i*.18,1.68+i*.25,t);
-  let h=1.03+.28*sin(i+1)+lift*(.86+(v.score-list[3].score)/Math.max(.1,list[0].score-list[3].score)*2.45)+.62*gold;
+  const delay=count>4?i*3/(count-1):i;
+  let lift=ease(.12+delay*.18,1.68+delay*.25,t);
+  let h=1.03+.28*sin(i+1)+lift*(.86+(v.score-low)/range*2.45)+.62*gold;
   body.scale.y=h;top.position.y=h+.47;lip.position.y=h+.39;
   for(let m of trim){m.scale.y=h;m.position.y=.36+h/2}
   light.color.set('#93e6ff').lerp(new T.Color('#ffdb76'),gold);
-  beam.rotation.z=.045*sin(t*2+i*1.5)*(1-gold);beam.position.x=x-6*sin(beam.rotation.z);
+  beam.rotation.z=.045*sin(t*2+i*1.5)*(1-gold);beam.position.x=-6*sin(beam.rotation.z);
   info.push({x,h,gold,v})
  })
  renderer.render(scene,camera);c.drawImage(renderer.domElement,0,0);
@@ -173,7 +205,7 @@ function draw(t){
   halo(u,y,238,gold>.4?'#ff941890':'#3cafff50',.62);halo(u,y,242,gold>.4?'#ffcc6980':'#69dfff60',.028);
   halo(l,b,222,gold>.4?'#ff951a66':'#1b80ee44',.33)
  }
- let [X,Y]=project(1.8,info[2].h+.6,0);
+ let [X,Y]=project(win.value,info[center].h+.6,0);
  c.globalAlpha=k;halo(X,Y,300,'#ff97094c',2.9);
  c.globalAlpha=flash;halo(X,Y,720,'#ffbe5eb0',.69);halo(X,Y,950,'#fff7bb',.042);
  c.globalAlpha=1;let rd=rng(18);
@@ -195,12 +227,18 @@ function draw(t){
  c.shadowBlur=15;c.shadowColor='#000';
  info.forEach(({x,h,v},i)=>{
   let [u,b]=project(x,.05,1.72);
-  c.globalAlpha=(1-ease(2.45,2.98,t))*(i===2?1:.93);
-  label(v.name,u,b+39,32,'#ecfaff',650,'center');
-  label(v.score.toFixed(1),u,b+89,39,'#92daff',800,'center');
+  c.globalAlpha=(1-ease(2.45,2.98,t))*(i===center?1:.93);
+  label(v.name,u,b+39,32*scaleXZ.value,'#ecfaff',650,'center');
+  label(v.score.toFixed(1),u,b+89,39*scaleXZ.value,'#92daff',800,'center');
  });
  c.globalAlpha=1-ease(2.45,2.98,t);label(P.title,96,143,72,'#ffffff',850,'left',3);
  label(P.round,101,201,25,'#94d7ff',550,'left',5);
+ // V2 uses the compact round caption for the stock four dimensions.
+ const dimensions=Array.isArray(P.dimensions)?P.dimensions:[];
+ if(dimensions.length && (dimensions.length!==defaults.dimensions.length ||
+    dimensions.some((name,i)=>name!==defaults.dimensions[i]))){
+  label(dimensions.join('  ·  '),101,247,24,'#94d7ff',550,'left',2);
+ }
  c.globalAlpha=ease(3.13,3.75,t);let left=85-(1-k)*60;
  line(left,333,left+62,333,'#ffca69',5);label(P.championLabel,left+84,345,34,'#ffce7f',650,'left',9);
  label(list[0].name,left-6,513,132,'#fff7e3',900,'left',-4);
@@ -211,7 +249,8 @@ function draw(t){
 
 let last=0,playing=false,origin;
 function seek(t){last=Math.min(5.5,Math.max(0,+t||0));c.reset();draw(last)}
-function pause(){playing=false}
+let paused=false;
+function pause(){paused=true;playing=false}
 function loop(ms){
  if(!playing||window.__RENDER_MODE__)return;
  if(origin===undefined)origin=ms-last*1000;
@@ -223,20 +262,42 @@ window.sceneReady=Promise.all([
  fetch('./params.json').then(r=>r.ok?r.json():defaults).catch(()=>defaults),
  document.fonts.load('700 64px SC').catch(()=>[])
 ]).then(([data])=>{
- P={...defaults,...data};seek(last);
- if(!new URLSearchParams(location.search).has('render')&&!window.__RENDER_MODE__){playing=true;requestAnimationFrame(loop)}
+ window.__timelines.main.applyParams = next => {
+   P = {...P, ...next};
+   seek(last);
+ };
+ window.__timelines.main.applyParams(data);
+ if(!paused&&!new URLSearchParams(location.search).has('render')&&!window.__RENDER_MODE__){playing=true;requestAnimationFrame(loop)}
 });
 })();
 </script>
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body></html>

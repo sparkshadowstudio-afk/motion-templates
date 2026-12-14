@@ -2,11 +2,46 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><title>复古港风霓虹雨夜胶片招牌街</title>
 <link rel="icon" href="data:,">
 <style>
-@font-face { font-family: 'NotoSansSC'; src: url('../../../../shared/fonts/NotoSansSC.ttf'); }
+@font-face { font-family: 'NotoSansSC'; src: url('../../../../../shared/fonts/NotoSansSC.ttf'); }
 html,body,canvas{width:1920px;height:1080px;overflow:hidden;margin:0}
 body{background:#020609;font-family:NotoSansSC}canvas{position:absolute;inset:0}
-</style></head><body>
-<script src="../../../../shared/lib/three.min.js"></script>
+</style><link rel="stylesheet" href="../theme.css">
+</head><body>
+<script src="./lib/three.min.js"></script>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 'use strict';
 const defaults={
@@ -120,7 +155,7 @@ function specks(count,seed,vs,fs,values){
 }
 const city=target(W,H,true,4),mirror=target(960,540,true),refCam=camera.clone();
 let road,rain;
-const signs=[],boxes=[],rnd=rng(21831);
+const signs=[],repaintSigns=[],boxes=[],rnd=rng(21831);
 function box(...args){boxes.push(args)}
 const fog=`
 // Integrate a Gaussian envelope around each luminous sign along the visible ray.
@@ -209,24 +244,32 @@ function street(){
 function neon(text,side,z,y,width,height,hue,edge,index){
   let x=side*(3.67-width*.5),vertical=height>width, w=vertical?384:1408,h=vertical?1408:432;
   const c=context(w,h);
-  c.fillStyle='#100d1b';c.fillRect(0,0,w,h);
-  function line(color,n,inset,rad){
-    c.beginPath();c.roundRect(inset,inset,w-2*inset,h-2*inset,rad);c.strokeStyle=color;c.lineWidth=n;c.stroke();
+  function paint(value){
+    c.clearRect(0,0,w,h);
+    c.fillStyle='#100d1b';c.fillRect(0,0,w,h);
+    function line(color,n,inset,rad){
+      c.beginPath();c.roundRect(inset,inset,w-2*inset,h-2*inset,rad);c.strokeStyle=color;c.lineWidth=n;c.stroke();
+    }
+    c.shadowColor=edge;c.shadowBlur=34;
+    for(let j of [17,36]){
+      let bevel=index===1||index===4?166:30;
+      line(edge,12,j,bevel);line('#fff6cf',3.5,j,bevel)
+    }
+    let chars=Array.from(value), step=((vertical?h:w)-114)/chars.length,size=Math.min(step*.87,(vertical?w:h)*.78);
+    c.font='900 '+size+'px NotoSansSC';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
+    chars.forEach((a,i)=>{
+      let xx=vertical?w/2:57+step*(i+.5),yy=vertical?57+step*(i+.5):h/2;
+      c.shadowColor=hue;c.shadowBlur=34;c.strokeStyle=hue;c.lineWidth=15;c.strokeText(a,xx,yy);
+      c.shadowBlur=14;c.lineWidth=5;c.strokeStyle='#fff4d9';c.strokeText(a,xx,yy);
+      c.shadowBlur=0;c.fillStyle=hue+'38';c.fillText(a,xx,yy);
+    });
   }
-  c.shadowColor=edge;c.shadowBlur=34;
-  for(let j of [17,36]){
-    let bevel=index===1||index===4?166:30;
-    line(edge,12,j,bevel);line('#fff6cf',3.5,j,bevel)
-  }
-  let chars=Array.from(text), step=((vertical?h:w)-114)/chars.length,size=Math.min(step*.87,(vertical?w:h)*.78);
-  c.font='900 '+size+'px NotoSansSC';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';
-  chars.forEach((a,i)=>{
-    let xx=vertical?w/2:57+step*(i+.5),yy=vertical?57+step*(i+.5):h/2;
-    c.shadowColor=hue;c.shadowBlur=34;c.strokeStyle=hue;c.lineWidth=15;c.strokeText(a,xx,yy);
-    c.shadowBlur=14;c.lineWidth=5;c.strokeStyle='#fff4d9';c.strokeText(a,xx,yy);
-    c.shadowBlur=0;c.fillStyle=hue+'38';c.fillText(a,xx,yy);
-  });
+  paint(text);
   const tex=new T.CanvasTexture(c.canvas);tex.anisotropy=4;
+  repaintSigns.push(()=>{
+    paint(p.signs[index]||defaults.signs[index]);
+    tex.needsUpdate=true;
+  });
   const m=shader(`varying vec2 st;varying vec3 world;
     void main(){st=uv;vec4 w=modelMatrix*vec4(position,1.);world=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fog+`uniform sampler2D art;uniform float power;varying vec2 st;varying vec3 world;
@@ -335,6 +378,7 @@ function frame(t){
   camera.fov=59-5*u;camera.updateProjectionMatrix();
   signs.forEach((a,i)=>a.value=1.09+.034*Math.sin(43*t+i*9)+.04*Math.sin(6*t+i*4)-.41*gauss((t-.56-(i*1.73)%4)/.047));
   rain.time.value=t;road.material.uniforms.time.value=t;
+  rain.amount.value=p.rain;road.material.uniforms.rainPower.value=p.rain;
   refCam.copy(camera);refCam.position.y*=-1;refCam.rotation.x*=-1;
   road.visible=false;draw(scene,refCam,mirror);road.visible=true;
   draw(scene,camera,city);bloom(city.texture);grade(null,{time:t,gain:p.bloom,grain:p.grain});
@@ -349,37 +393,40 @@ function frame(t){
   label(c,p.subtitle+'　／　'+p.dateStamp,960,949,26,5,'#fff1cd');c.restore();
 }
 
-function seek(t){
-  current=Math.max(0,Math.min(5.5,Number(t)||0));
-  if(ready)frame(current);
+// Map elapsed seconds to the original 5.5 s choreography, including shader time.
+function duration(){
+  const d=Number(p.duration);
+  return Number.isFinite(d)&&d>0?d:defaults.duration;
 }
-window.__timelines = { main: { duration: 5.5, seek(t) { seek(t) } } };
+let paused=false;
+function seek(t){
+  const dur=duration();
+  current=Math.max(0,Number(t)||0);
+  const elapsed=Math.min(current,dur);
+  if(ready)frame(dur===defaults.duration?elapsed:(elapsed/dur)*defaults.duration);
+}
+window.__timelines = { main: { get duration() { return duration() }, seek, pause() { paused=true } } };
 const rendering=new URLSearchParams(location.search).get('render')==='1';
 Promise.all([
   fetch('./params.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
   document.fonts.load('48px NotoSansSC','焕影').catch(()=>[])
 ]).then(([settings])=>{
   p={...defaults,...settings};
-  init();ready=true;seek(current);window.__sceneReady=true;
+  init();ready=true;seek(current);
+  connectScene((next) => {
+    Object.assign(p, next);
+    if (next.signs) repaintSigns.forEach(paint => paint());
+    seek(current);
+  });
+  window.__sceneReady=true;
   if(!rendering){
     let origin;
     function preview(ms){
-      if(window.__RENDER_MODE__)return;
-      origin??=ms;seek(((ms-origin)/1000)%5.5);requestAnimationFrame(preview);
+      if(paused||window.__RENDER_MODE__)return;
+      origin??=ms;seek(((ms-origin)/1000)%duration());requestAnimationFrame(preview);
     }
     requestAnimationFrame(preview);
   }
 });
-</script>
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
-})();
 </script>
 </body></html>

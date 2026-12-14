@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-07-cel-boil-handdrawn",
   "revision": 0,
-  "rootInstanceId": "a3f2730e-91c4-573e-b5de-424ef30ac56f",
+  "rootInstanceId": "02b118ac-cfa3-4b9b-af1b-58a45d2ce987",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "a3f2730e-91c4-573e-b5de-424ef30ac56f": {
+    "02b118ac-cfa3-4b9b-af1b-58a45d2ce987": {
       "componentId": "b5-07-cel-boil-handdrawn-scene",
       "values": {
         "titleLine1": "赛璐璐",

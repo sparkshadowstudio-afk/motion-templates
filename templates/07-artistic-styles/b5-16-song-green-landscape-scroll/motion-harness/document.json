@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-16-song-green-landscape-scroll",
   "revision": 0,
-  "rootInstanceId": "d7d0e0cb-7b50-575c-b798-eee627198edc",
+  "rootInstanceId": "e96cb5f3-0aab-42b4-a6c1-d7b3c131fd5b",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "d7d0e0cb-7b50-575c-b798-eee627198edc": {
+    "e96cb5f3-0aab-42b4-a6c1-d7b3c131fd5b": {
       "componentId": "b5-16-song-green-landscape-scroll-scene",
       "values": {
         "title": "千里青绿",

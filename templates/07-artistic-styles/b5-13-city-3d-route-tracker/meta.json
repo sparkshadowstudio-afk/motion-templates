@@ -13,5 +13,7 @@
   "license": "MIT",
   "commercialPolicy": "commercial",
   "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
-  "hasStyleBible": true
+  "hasStyleBible": true,
+  "paramCount": 13,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-13-city-3d-route-tracker <target-dir>"
 }

@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-19-paper-cut-shadow-theatre",
   "revision": 0,
-  "rootInstanceId": "d9a66e1a-6eb2-58fb-91db-9eb28eb54c35",
+  "rootInstanceId": "f5cf463d-469d-4d55-aef0-24f58d539e2d",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "d9a66e1a-6eb2-58fb-91db-9eb28eb54c35": {
+    "f5cf463d-469d-4d55-aef0-24f58d539e2d": {
       "componentId": "b5-19-paper-cut-shadow-theatre-scene",
       "values": {
         "title": "光影纸境",
@@ -18,18 +18,7 @@
         "sealText": "非遗匠心",
         "tagLine": "一灯透五层 · 刀笔裁山河",
         "duration": 5.5,
-        "coverTime": 3.9,
-        "palette": {
-          "glowCore": "#FFF6D1",
-          "glowMid": "#FFB347",
-          "glowEdge": "#B93D1A",
-          "layer1": "#D97B38",
-          "layer2": "#B83520",
-          "layer3": "#F7E9CA",
-          "layer4": "#6E1514",
-          "frame": "#25090A",
-          "gold": "#E9C063"
-        }
+        "palette": "{\"glowCore\":\"#FFF6D1\",\"glowMid\":\"#FFB347\",\"glowEdge\":\"#B93D1A\",\"layer1\":\"#D97B38\",\"layer2\":\"#B83520\",\"layer3\":\"#F7E9CA\",\"layer4\":\"#6E1514\",\"frame\":\"#25090A\",\"gold\":\"#E9C063\"}"
       },
       "tracks": {},
       "timing": {

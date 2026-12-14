@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 将 shared/fonts/NotoSansSC.ttf 按需补齐到指定或全部 Motion Harness 模板的 assets/ 目录。
+ * 将 shared/fonts/NotoSansSC.ttf 按需补齐到指定或全部模板的 Motion Harness 与 HyperFrames 目录。
  * 用法：
  *   node scripts/restore-fonts.mjs --slug <template-slug>
  *   node scripts/restore-fonts.mjs --all
@@ -19,13 +19,29 @@ async function walkTemplates(dir, out = []) {
     const full = path.join(dir, ent.name);
     const dedup = path.join(full, 'motion-harness', 'FONT_DEDUP.json');
     try {
-      await fs.access(dedup);
-      out.push({ slug: ent.name, mhDir: path.join(full, 'motion-harness') });
+      const raw = await fs.readFile(dedup, 'utf8');
+      const meta = JSON.parse(raw);
+      out.push({ slug: ent.name, mhDir: path.join(full, 'motion-harness'), meta });
     } catch {
       await walkTemplates(full, out);
     }
   }
   return out;
+}
+
+async function ensureFont(dest) {
+  await fs.mkdir(path.dirname(dest), { recursive: true });
+  try {
+    await fs.access(dest);
+    return false;
+  } catch {
+    try {
+      await fs.link(SHARED_FONT, dest);
+    } catch {
+      await fs.copyFile(SHARED_FONT, dest);
+    }
+    return true;
+  }
 }
 
 async function main() {
@@ -38,23 +54,17 @@ async function main() {
     process.exit(0);
   }
   const list = await walkTemplates(TEMPLATES_DIR);
-  const matched = doAll ? list : list.filter(x => x.slug === targetSlug || x.slug.includes(targetSlug));
+  const matched = doAll ? list : list.filter((x) => x.slug === targetSlug || x.slug.includes(targetSlug));
   let restored = 0;
   for (const item of matched) {
-    const dest = path.join(item.mhDir, 'assets', 'NotoSansSC.ttf');
-    await fs.mkdir(path.dirname(dest), { recursive: true });
-    try {
-      await fs.access(dest);
-    } catch {
-      try {
-        await fs.link(SHARED_FONT, dest);
-      } catch {
-        await fs.copyFile(SHARED_FONT, dest);
-      }
-      restored++;
+    const mhDest = path.join(item.mhDir, item.meta?.restoreTarget || 'assets/NotoSansSC.ttf');
+    if (await ensureFont(mhDest)) restored++;
+    if (item.meta?.hyperframesRestoreTarget) {
+      const hfDest = path.resolve(item.mhDir, item.meta.hyperframesRestoreTarget);
+      if (await ensureFont(hfDest)) restored++;
     }
   }
-  console.log(`已为 ${restored} 个模板补齐 NotoSansSC.ttf（匹配 ${matched.length} 个）。`);
+  console.log(`已为 ${matched.length} 个模板检查并补齐 ${restored} 处 NotoSansSC.ttf。`);
 }
 
-main().catch(err => { console.error(err); process.exit(1); });
+main().catch((err) => { console.error(err); process.exit(1); });

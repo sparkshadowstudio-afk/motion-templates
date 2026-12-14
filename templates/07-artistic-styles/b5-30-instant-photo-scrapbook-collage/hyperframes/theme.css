@@ -1,0 +1,9 @@
+/* b5-30-instant-photo-scrapbook-collage 主题变量（由 hyperframes/scene/index.html 自动加载） */
+:root {
+  --template-id: "b5-30-instant-photo-scrapbook-collage";
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+  --stage-bg: #08090c;
+  --font-display: "Noto Sans SC", "SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
+}

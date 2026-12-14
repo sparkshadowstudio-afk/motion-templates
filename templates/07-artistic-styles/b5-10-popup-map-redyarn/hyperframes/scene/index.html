@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -35,15 +35,16 @@
     display: block;
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="wrap">
   <canvas id="gl" width="1920" height="1080"></canvas>
   <canvas id="hud" width="1920" height="1080"></canvas>
 </div>
-<script src="../../../../shared/lib/three.min.js"></script>
+<script src="./lib/three.min.js"></script>
 <script>
-(async function () {
+window.sceneReady = (async function () {
   const W = 1920, H = 1080, DURATION = 5.5;
   const glCanvas = document.getElementById('gl');
   const hudCanvas = document.getElementById('hud');
@@ -104,6 +105,21 @@
     const g = c.getContext('2d');
     if (fn) fn(g, w, h);
     return c;
+  }
+
+  // Redraw only textures whose input fields changed.
+  const refreshTextures = [];
+  function paramTexture(keys, w, h, draw) {
+    const canvas = makeCanvas(w, h, draw);
+    const tex = new THREE.CanvasTexture(canvas);
+    refreshTextures.push(previous => {
+      if (!keys.some(key => previous[key] !== P[key])) return;
+      const g = canvas.getContext('2d');
+      g.reset();
+      draw(g, w, h);
+      tex.needsUpdate = true;
+    });
+    return tex;
   }
 
   // ===========================================================================
@@ -175,7 +191,7 @@
   // 2. 3D FOLDED TOPOGRAPHIC CONTOUR MAP
   // ===========================================================================
   const mapW = 11.4, mapD = 7.2;
-  const mapCanvas = makeCanvas(2048, 1296, (g, w, h) => {
+  const mapTex = paramTexture(['mapOrigin', 'mapDest', 'mapRegion', 'accentYellow'], 2048, 1296, (g, w, h) => {
     // Warm archival parchment base
     g.fillStyle = '#EFE6D2';
     g.fillRect(0, 0, w, h);
@@ -283,7 +299,7 @@
     };
     drawMapTag(P.mapOrigin, w * 0.13, h * 0.56, '#1C1A18', '#F4EDE0', 40);
     drawMapTag(P.mapDest, w * 0.87, h * 0.56, '#1C1A18', '#F4EDE0', 40);
-    drawMapTag(P.mapRegion, w * 0.50, h * 0.72, '#2B2622', '#FFE100', 42);
+    drawMapTag(P.mapRegion, w * 0.50, h * 0.72, '#2B2622', P.accentYellow, 42);
 
     // Coordinate stamps in corners
     g.font = '700 24px NotoSansSC, sans-serif';
@@ -294,7 +310,7 @@
     g.fillText('比例尺 1 : 12,000,000', w - 74, h - 66);
   });
 
-  const mapTex = new THREE.CanvasTexture(mapCanvas);
+
   mapTex.anisotropy = 8;
 
   const mapGeo = new THREE.PlaneGeometry(mapW, mapD, 64, 40);
@@ -337,8 +353,9 @@
   // ===========================================================================
   // 3. ARCHIVAL NEWSPRINT CLIPPINGS ON DESK CORNERS
   // ===========================================================================
-  function makeClipping(w, h, titleText, barsSeed, accent = null) {
-    const tex = new THREE.CanvasTexture(makeCanvas(512, 340, (g, cw, ch) => {
+  function makeClipping(w, h, key, barsSeed, marked = false) {
+    const tex = paramTexture([key, 'accentYellow'], 512, 340, (g, cw, ch) => {
+      const titleText = P[key], accent = marked && P.accentYellow;
       g.fillStyle = '#F6EFE0';
       g.fillRect(0, 0, cw, ch);
       g.strokeStyle = '#252220';
@@ -361,7 +378,7 @@
           g.fillRect(cx, 122 + row * 26, bw, 11);
         }
       }
-    }));
+    });
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(w, 0.03, h),
       new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })
@@ -371,12 +388,12 @@
     return mesh;
   }
 
-  const clipLeft = makeClipping(2.8, 1.75, P.clippingLeft, 41, P.accentYellow);
+  const clipLeft = makeClipping(2.8, 1.75, 'clippingLeft', 41, true);
   clipLeft.position.set(-4.65, 0.24, 2.55);
   clipLeft.rotation.y = 0.22;
   scene.add(clipLeft);
 
-  const clipRight = makeClipping(2.8, 1.75, P.clippingRight, 87, null);
+  const clipRight = makeClipping(2.8, 1.75, 'clippingRight', 87);
   clipRight.position.set(4.65, 0.24, 2.52);
   clipRight.rotation.y = -0.20;
   scene.add(clipRight);
@@ -551,10 +568,18 @@
     g.lineWidth = 2;
     g.beginPath(); g.moveTo(436, 76); g.lineTo(cw - 58, 76); g.stroke();
 
-    // Yellow fluorescent highlighter swipe behind Line 2!
-    if (q > 0.01) {
+    // A matching phrase selects a span. A new phrase replaces the marked line.
+    const word = String(P.highlightWord ?? '');
+    const title = String(P.titleLine2);
+    const custom = word && word !== DEFAULTS.highlightWord;
+    const line = custom && !title.includes(word) ? word : title;
+    const start = custom ? line.indexOf(word) : 0;
+    g.font = '900 112px NotoSansSC, sans-serif';
+    if (word && q > 0.01) {
       g.save();
-      const hx = 68, hy = 276, hw = 1040 * q, hh = 112;
+      const hx = 68 + g.measureText(line.slice(0, start)).width;
+      const width = custom ? g.measureText(word).width + 24 : 1040;
+      const hy = 276, hw = Math.min(cw - hx - 36, width) * q, hh = 112;
       g.fillStyle = P.accentYellow;
       g.beginPath();
       g.moveTo(hx, hy + 8);
@@ -573,7 +598,7 @@
     g.font = '900 104px NotoSansSC, sans-serif';
     g.fillText(P.titleLine1, 74, 188);
     g.font = '900 112px NotoSansSC, sans-serif';
-    g.fillText(P.titleLine2, 74, 334);
+    g.fillText(line, 74, 334);
 
     headTex.needsUpdate = true;
   }
@@ -602,7 +627,7 @@
   // ===========================================================================
   // 6. YELLOW EVIDENCE STRIP SLAPPING ON IN FOREGROUND
   // ===========================================================================
-  const stripTex = new THREE.CanvasTexture(makeCanvas(1100, 170, (g, cw, ch) => {
+  const stripTex = paramTexture(['accentYellow', 'evidenceLabel'], 1100, 170, (g, cw, ch) => {
     g.fillStyle = P.accentYellow;
     g.fillRect(0, 0, cw, ch);
     g.strokeStyle = '#1B1917';
@@ -613,7 +638,7 @@
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText(P.evidenceLabel, cw / 2, ch / 2 + 3);
-  }));
+  });
   const evidenceStrip = new THREE.Mesh(
     new THREE.BoxGeometry(5.2, 0.05, 0.82),
     new THREE.MeshStandardMaterial({ map: stripTex, roughness: 0.72 })
@@ -627,6 +652,7 @@
   // ===========================================================================
   // 7. 3D RED PUSH PINS & DYNAMIC PHYSICAL RED YARN ROUTE + PAPER AIRLINER
   // ===========================================================================
+  const pinMaterials = [];
   function makePushPin(color = P.yarnRed) {
     const g = new THREE.Group();
     const needle = new THREE.Mesh(
@@ -647,6 +673,7 @@
     );
     collar.position.y = 0.30;
     collar.castShadow = true;
+    pinMaterials.push(head.material, collar.material);
     g.add(needle, collar, head);
     return g;
   }
@@ -675,7 +702,7 @@
   }
 
   // Crisp 3D Paper Cutout Airliner flying along the red yarn!
-  const planeTex = new THREE.CanvasTexture(makeCanvas(256, 256, (g, w, h) => {
+  const planeTex = paramTexture(['yarnRed'], 256, 256, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     g.translate(w / 2, h / 2);
     const drawPlaneShape = () => {
@@ -708,7 +735,7 @@
     // Tiny red stripe accent
     g.fillStyle = P.yarnRed;
     g.fillRect(-52, -4, 98, 8);
-  }));
+  });
   const airliner = new THREE.Mesh(
     new THREE.PlaneGeometry(1.15, 1.15),
     new THREE.MeshStandardMaterial({ map: planeTex, alphaTest: 0.4, roughness: 0.8, side: THREE.DoubleSide })
@@ -720,9 +747,22 @@
   // ===========================================================================
   // DETERMINISTIC RENDER FUNCTION
   // ===========================================================================
+
+  function updateParams(next) {
+    const previous = P;
+    P = { ...P, ...next };
+    refreshTextures.forEach(refresh => refresh(previous));
+    sunMesh.material.color.set(P.accentYellow);
+    yarnMat.color.set(P.yarnRed);
+    pinMaterials.forEach(mat => mat.color.set(P.yarnRed));
+    lastSwipe = -1;
+    render(currentTime);
+  }
   let lastSwell = -999;
+  let currentTime = 0;
   function render(t) {
     t = clamp(t, 0, DURATION);
+    currentTime = t;
     const st = onTwos(t); // 12fps stepped time for tactile paper stop-motion!
 
     // 1. Plateau dome swells right before pop-up mountains snap open
@@ -857,19 +897,21 @@
     hctx.stroke();
   }
 
+  let paused = false;
   render(0);
   window.__timelines = {
     main: {
       duration: DURATION,
       seek(sec) { render(clamp(Number(sec) || 0, 0, DURATION)); },
-      pause() {}
+      applyParams: updateParams,
+      pause() { paused = true; }
     }
   };
 
   if (!window.__RENDER_MODE__ && !location.search.includes('render=1')) {
     let start = performance.now();
     function tick(now) {
-      if (window.__RENDER_MODE__) return;
+      if (paused || window.__RENDER_MODE__) return;
       render(((now - start) / 1000) % DURATION);
       requestAnimationFrame(tick);
     }
@@ -880,13 +922,31 @@
 
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body>

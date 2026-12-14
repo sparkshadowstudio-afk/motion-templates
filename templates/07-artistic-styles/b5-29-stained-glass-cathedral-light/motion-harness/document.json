@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-29-stained-glass-cathedral-light",
   "revision": 0,
-  "rootInstanceId": "1e6bb5b7-bd0a-59ee-b2b2-31f0999c24ba",
+  "rootInstanceId": "5b76e3e5-be49-4040-adf7-0d9251d715a0",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "1e6bb5b7-bd0a-59ee-b2b2-31f0999c24ba": {
+    "5b76e3e5-be49-4040-adf7-0d9251d715a0": {
       "componentId": "b5-29-stained-glass-cathedral-light-scene",
       "values": {
         "titleMain": "光影圣殿",
@@ -21,8 +21,7 @@
         "rays": 1,
         "dust": 1,
         "bloom": 1,
-        "duration": 5.5,
-        "coverTime": 4.2
+        "duration": 5.5
       },
       "tracks": {},
       "timing": {

@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-12-bw-line-growth-philosophy",
   "revision": 0,
-  "rootInstanceId": "eb1ac88e-0910-590b-878e-bb5eedf8a49c",
+  "rootInstanceId": "8b6de4e4-727a-47ce-ac01-4b5d49f3a459",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "eb1ac88e-0910-590b-878e-bb5eedf8a49c": {
+    "8b6de4e4-727a-47ce-ac01-4b5d49f3a459": {
       "componentId": "b5-12-bw-line-growth-philosophy-scene",
       "values": {
         "line1": "一次微小的选择",

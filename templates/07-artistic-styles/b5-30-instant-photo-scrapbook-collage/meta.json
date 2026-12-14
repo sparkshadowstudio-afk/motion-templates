@@ -1,0 +1,19 @@
+{
+  "rank": 150,
+  "slug": "b5-30-instant-photo-scrapbook-collage",
+  "title_zh": "手账拍立得胶带贴纸拼贴回忆板",
+  "subtitleTag": "手账拍立得板",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 4,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "焕影工作室原创自研 (STYLE_BIBLE 双轨)",
+  "hasStyleBible": true,
+  "paramCount": 9,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-30-instant-photo-scrapbook-collage <target-dir>"
+}

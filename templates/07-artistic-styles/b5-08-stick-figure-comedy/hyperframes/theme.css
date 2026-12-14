@@ -1,6 +1,9 @@
-/* 幽默黑线火柴人节奏小剧场 (b5-08-stick-figure-comedy) · 焕影双轨模板主题变量 */
+/* b5-08-stick-figure-comedy 主题变量（由 hyperframes/scene/index.html 自动加载） */
 :root {
-  --template-slug: 'b5-08-stick-figure-comedy';
-  --canvas-width: 1920px;
-  --canvas-height: 1080px;
+  --template-id: "b5-08-stick-figure-comedy";
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+  --stage-bg: #08090c;
+  --font-display: "Noto Sans SC", "SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
 }

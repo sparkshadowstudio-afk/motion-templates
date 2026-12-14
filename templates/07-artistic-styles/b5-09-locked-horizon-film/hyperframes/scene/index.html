@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -22,11 +22,12 @@
   }
   canvas { display: block; width: 1920px; height: 1080px; }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <canvas id="stage" width="1920" height="1080"></canvas>
 <script>
-(async function () {
+window.sceneReady = (async function () {
   const W = 1920, H = 1080, DURATION = 5.5;
   const canvas = document.getElementById('stage');
   const ctx = canvas.getContext('2d');
@@ -59,7 +60,12 @@
     } catch (_) {}
   }
 
-  const HY = Math.round(H * (P.horizonRatio || 0.55)); // Locked 594px!
+  let HY = Math.round(H * (P.horizonRatio || 0.55));
+  function updateParams(next) {
+    P = { ...P, ...next };
+    HY = Math.round(H * (P.horizonRatio || 0.55));
+    render(currentTime);
+  }
   const TAU = Math.PI * 2;
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, k) => a + (b - a) * k;
@@ -735,8 +741,10 @@
   // World hard-cut schedule (strict hard cuts, accelerating rhythm, long serene finale for cover!)
   const CUTS = [0.0, 1.05, 2.00, 2.85, 3.55, 5.55];
 
+  let currentTime = 0;
   function render(t) {
     t = clamp(t, 0, DURATION);
+    currentTime = t;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
 
     // Determine active world index (hard cut!)
@@ -790,7 +798,7 @@
     const ox = -Math.floor(hash(frame * 13 + 5) * 256);
     const oy = -Math.floor(hash(frame * 29 + 11) * 256);
     ctx.save();
-    ctx.globalAlpha = P.filmGrain || 0.11;
+    ctx.globalAlpha = P.filmGrain ?? 0.11;
     ctx.globalCompositeOperation = 'overlay';
     for (let gx = ox; gx < W; gx += 512) {
       for (let gy = oy; gy < H; gy += 512) {
@@ -800,19 +808,21 @@
     ctx.restore();
   }
 
+  let paused = false;
   render(0);
   window.__timelines = {
     main: {
       duration: DURATION,
       seek(sec) { render(clamp(Number(sec) || 0, 0, DURATION)); },
-      pause() {}
+      applyParams: updateParams,
+      pause() { paused = true; }
     }
   };
 
   if (!window.__RENDER_MODE__ && !location.search.includes('render=1')) {
     let start = performance.now();
     function tick(now) {
-      if (window.__RENDER_MODE__) return;
+      if (paused || window.__RENDER_MODE__) return;
       render(((now - start) / 1000) % DURATION);
       requestAnimationFrame(tick);
     }
@@ -823,13 +833,31 @@
 
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body>

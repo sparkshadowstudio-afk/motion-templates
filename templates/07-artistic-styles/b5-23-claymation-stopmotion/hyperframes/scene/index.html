@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-display: block;
   }
@@ -38,16 +38,74 @@
     pointer-events: none;
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="wrap">
   <canvas id="gl" width="1920" height="1080"></canvas>
   <canvas id="hud" width="1920" height="1080"></canvas>
 </div>
-<script src="../../../../shared/lib/three.min.js"></script>
+<script src="./lib/three.min.js"></script>
+<script>
+// Buffer host edits and seeks while params and fonts load.
+const connectScene = (() => {
+  const pending = [];
+  let apply;
+  window.__hfSeek = (t) => {
+    if (!apply) return pending.push(() => window.__hfSeek(t));
+    const timeline = window.__timelines.main;
+    timeline.pause?.();
+    timeline.seek(t);
+  };
+  if (!window.renderAt) window.renderAt = window.__hfSeek;
+  window.__applyParams = (next) => {
+    if (!next || typeof next !== 'object' || Array.isArray(next)) return;
+    if (!apply) return pending.push(() => window.__applyParams(next));
+    apply(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
+  return (update) => {
+    apply = update;
+    for (const run of pending.splice(0)) run();
+  };
+})();
+</script>
 <script>
 (() => {
   const W = 1920, H = 1080;
+
+  // Keep the original lighting offsets relative to the editable swatch.
+  function rgb(hex) {
+    const value = parseInt(hex.slice(1), 16);
+    return [value >> 16, (value >> 8) & 255, value & 255];
+  }
+  function shade(color, base, original) {
+    if (!/^#[0-9a-f]{6}$/i.test(color) || color === base) return original;
+    const from = rgb(base), to = rgb(color);
+    const channels = rgb(original).map((v, i) => Math.max(0, Math.min(255, v + to[i] - from[i])));
+    return '#' + channels.map(v => v.toString(16).padStart(2, '0')).join('');
+  }
+
+  const paletteDefaults = {
+    terracotta: '#E26A4F',
+    butter: '#F5CA5C',
+    sage: '#74A882',
+    indigo: '#4B6D9A',
+    cream: '#F4E9D7',
+    rose: '#E695A2'
+  };
+  let palette;
+  const tint = (key, original) => shade(palette[key], paletteDefaults[key], original);
 
   function mulberry32(seed) {
     let a = seed >>> 0;
@@ -157,9 +215,9 @@
 
     // Warm cream sculpted clay slab background
     const bg = g.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, '#FAF0DF');
-    bg.addColorStop(0.5, '#F3E4CC');
-    bg.addColorStop(1, '#E6D0B0');
+    bg.addColorStop(0, tint('cream', '#FAF0DF'));
+    bg.addColorStop(0.5, tint('cream', '#F3E4CC'));
+    bg.addColorStop(1, tint('cream', '#E6D0B0'));
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
 
@@ -172,7 +230,7 @@
     }
 
     // Hand-rolled terracotta clay border coil around slab
-    g.strokeStyle = '#DE674C';
+    g.strokeStyle = tint('terracotta', '#DE674C');
     g.lineWidth = 18;
     g.lineJoin = 'round';
     g.strokeRect(20, 20, w - 40, h - 40);
@@ -181,7 +239,7 @@
     g.strokeRect(15, 15, w - 30, h - 30);
 
     // Cute colorful clay pin-dots in corners
-    const pinColors = ['#E26A4F', '#F5CA5C', '#74A882', '#4B6D9A'];
+    const pinColors = [palette.terracotta, palette.butter, palette.sage, palette.indigo];
     const pins = [[56, 56], [w - 56, 56], [56, h - 56], [w - 56, h - 56]];
     pins.forEach(([px, py], idx) => {
       g.fillStyle = 'rgba(80, 42, 24, 0.25)';
@@ -194,7 +252,7 @@
 
     // Chunky sculpted multi-color clay letters for「手作定格」
     const chars = (cfg.title || '手作定格').split('');
-    const letterCols = ['#DE6449', '#5A956B', '#E5B23A', '#446896'];
+    const letterCols = [tint('terracotta', '#DE6449'), tint('sage', '#5A956B'), tint('butter', '#E5B23A'), tint('indigo', '#446896')];
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.font = "900 144px 'NotoSansSC', sans-serif";
@@ -258,6 +316,9 @@
       if (res.ok) cfg = { ...cfg, ...(await res.json()) };
     } catch (_) {}
 
+    cfg.palette = { ...paletteDefaults, ...cfg.palette };
+    palette = cfg.palette;
+
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
     const glCanvas = document.getElementById('gl');
@@ -310,14 +371,19 @@
 
     // Shared procedural fingerprint clay bumpMap
     const clayBump = createClayBumpTexture();
-    function makeClayMat(hex, bumpScale = 0.055, roughness = 0.80) {
-      return new THREE.MeshStandardMaterial({
+    const dyedMaterials = [];
+    const dye = (key, original) => ({ key, original });
+    function makeClayMat(color, bumpScale = 0.055, roughness = 0.80) {
+      const hex = typeof color === 'string' ? color : tint(color.key, color.original);
+      const material = new THREE.MeshStandardMaterial({
         color: new THREE.Color(hex),
         roughness,
         metalness: 0.02,
         bumpMap: clayBump,
         bumpScale
       });
+      if (typeof color !== 'string') dyedMaterials.push({ material, ...color });
+      return material;
     }
 
     // 1. Studio Cyclorama & Sculpted Clay Hill Stage (always full & warm from t=0!)
@@ -339,7 +405,7 @@
 
     // Sculpted sage-green clay hill mound in center (low & broad so mushrooms & title plaque sit cleanly ON TOP!)
     const hillGeo = pinchGeometry(new THREE.SphereGeometry(6.8, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.42), 0.12, 1.4, 7);
-    const hill = new THREE.Mesh(hillGeo, makeClayMat('#8AB38A', 0.06, 0.82));
+    const hill = new THREE.Mesh(hillGeo, makeClayMat(dye('sage', '#8AB38A'), 0.06, 0.82));
     hill.scale.set(1.26, 0.14, 0.82);
     hill.position.set(0, -0.64, -0.4);
     hill.receiveShadow = true;
@@ -398,7 +464,7 @@
       const grp = new THREE.Group();
       const stem = new THREE.Mesh(
         pinchGeometry(new THREE.CylinderGeometry(0.16, 0.23, 0.56, 12, 5), 0.022, 5, seed),
-        makeClayMat('#F7EBDA', 0.04, 0.82)
+        makeClayMat(dye('cream', '#F7EBDA'), 0.04, 0.82)
       );
       stem.position.y = 0.28;
       stem.castShadow = true; stem.receiveShadow = true;
@@ -413,7 +479,7 @@
       grp.add(cap);
 
       // Tiny cream clay spots pinched onto cap
-      const spotMat = makeClayMat('#FFF6E8', 0.03, 0.8);
+      const spotMat = makeClayMat(dye('cream', '#FFF6E8'), 0.03, 0.8);
       const spotCoords = [[0.24, 0.72, 0.18], [-0.22, 0.70, 0.2], [0.02, 0.86, 0.15], [-0.08, 0.68, -0.28]];
       for (const [sx, sy, sz] of spotCoords) {
         const sp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), spotMat);
@@ -428,18 +494,18 @@
     }
 
     const props = [
-      makeClayTree(-5.2, -1.6, 1.18, '#689A74', 11),
-      makeClayTree(-4.1, -2.8, 0.92, '#83B389', 12),
-      makeClayTree(5.3, -1.4, 1.15, '#6A9B76', 13),
-      makeClayTree(4.2, -2.7, 0.90, '#90BC8E', 14),
-      makeClayMushroom(-4.2, 1.55, 1.12, '#E26A4F', 21),
-      makeClayMushroom(-3.25, 2.25, 0.78, '#E896A0', 22),
-      makeClayMushroom(4.35, 1.45, 1.08, '#E26A4F', 23),
-      makeClayMushroom(3.35, 2.15, 0.74, '#F2BE4E', 24)
+      makeClayTree(-5.2, -1.6, 1.18, dye('sage', '#689A74'), 11),
+      makeClayTree(-4.1, -2.8, 0.92, dye('sage', '#83B389'), 12),
+      makeClayTree(5.3, -1.4, 1.15, dye('sage', '#6A9B76'), 13),
+      makeClayTree(4.2, -2.7, 0.90, dye('sage', '#90BC8E'), 14),
+      makeClayMushroom(-4.2, 1.55, 1.12, dye('terracotta', '#E26A4F'), 21),
+      makeClayMushroom(-3.25, 2.25, 0.78, dye('rose', '#E896A0'), 22),
+      makeClayMushroom(4.35, 1.45, 1.08, dye('terracotta', '#E26A4F'), 23),
+      makeClayMushroom(3.35, 2.15, 0.74, dye('butter', '#F2BE4E'), 24)
     ];
 
     // Tiny colorful scattered clay pebbles & clay flowers perched visibly ON the meadow!
-    const pebbleCols = ['#E26A4F', '#F5CA5C', '#74A882', '#4B6D9A', '#E695A2'];
+    const pebbleCols = [dye('terracotta', '#E26A4F'), dye('butter', '#F5CA5C'), dye('sage', '#74A882'), dye('indigo', '#4B6D9A'), dye('rose', '#E695A2')];
     const pRand = mulberry32(2388);
     for (let i = 0; i < 20; i++) {
       const peb = new THREE.Mesh(
@@ -456,10 +522,10 @@
 
     // 3. Four-Band Hand-Rolled Clay Rainbow Arch (molded progressively from bouncing clay balls!)
     const archSpecs = [
-      { radius: 3.15, tube: 0.34, color: '#E26A4F', z: -0.95, delay: 0.05, ballStartX: -4.8 },
-      { radius: 2.52, tube: 0.33, color: '#F5CA5C', z: -0.88, delay: 0.28, ballStartX: -4.2 },
-      { radius: 1.90, tube: 0.32, color: '#74A882', z: -0.81, delay: 0.50, ballStartX: 4.3 },
-      { radius: 1.30, tube: 0.30, color: '#4B6D9A', z: -0.74, delay: 0.72, ballStartX: 4.9 }
+      { radius: 3.15, tube: 0.34, color: dye('terracotta', '#E26A4F'), z: -0.95, delay: 0.05, ballStartX: -4.8 },
+      { radius: 2.52, tube: 0.33, color: dye('butter', '#F5CA5C'), z: -0.88, delay: 0.28, ballStartX: -4.2 },
+      { radius: 1.90, tube: 0.32, color: dye('sage', '#74A882'), z: -0.81, delay: 0.50, ballStartX: 4.3 },
+      { radius: 1.30, tube: 0.30, color: dye('indigo', '#4B6D9A'), z: -0.74, delay: 0.72, ballStartX: 4.9 }
     ];
 
     const archObjs = archSpecs.map((sp, idx) => {
@@ -485,7 +551,7 @@
     // 4. Sculpted Puffy Clay Clouds flanking rainbow base
     function buildClayCloud(x, y, z, sc, seed) {
       const grp = new THREE.Group();
-      const mat = makeClayMat('#FAF3E6', 0.055, 0.80);
+      const mat = makeClayMat(dye('cream', '#FAF3E6'), 0.055, 0.80);
       const puffs = [
         [0, 0.15, 0, 0.72],
         [-0.62, -0.04, 0.08, 0.54],
@@ -516,7 +582,7 @@
     const sunGroup = new THREE.Group();
     const sunCore = new THREE.Mesh(
       pinchGeometry(new THREE.SphereGeometry(0.76, 20, 16), 0.045, 3.5, 91),
-      makeClayMat('#F8C548', 0.055, 0.74)
+      makeClayMat(dye('butter', '#F8C548'), 0.055, 0.74)
     );
     sunCore.scale.set(1, 1, 0.58);
     sunCore.castShadow = true;
@@ -524,7 +590,7 @@
 
     // Cute clay dot eyes & rosy cheeks on sun
     const eyeMat = makeClayMat('#3A251B', 0.02, 0.65);
-    const cheekMat = makeClayMat('#E87D74', 0.02, 0.78);
+    const cheekMat = makeClayMat(dye('rose', '#E87D74'), 0.02, 0.78);
     for (const sx of [-0.22, 0.22]) {
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), eyeMat);
       eye.position.set(sx, 0.1, 0.43);
@@ -544,7 +610,7 @@
     sunGroup.add(smile);
 
     // 10 pinched clay sun rays
-    const rayMat = makeClayMat('#F2A63C', 0.05, 0.76);
+    const rayMat = makeClayMat(dye('butter', '#F2A63C'), 0.05, 0.76);
     const sunRays = new THREE.Group();
     for (let i = 0; i < 10; i++) {
       const a = (i / 10) * Math.PI * 2;
@@ -565,12 +631,12 @@
     const buddyGroup = new THREE.Group();
     const bBody = new THREE.Mesh(
       pinchGeometry(new THREE.SphereGeometry(0.46, 18, 14), 0.035, 4.2, 120),
-      makeClayMat('#E893A0', 0.055, 0.76)
+      makeClayMat(dye('rose', '#E893A0'), 0.055, 0.76)
     );
     bBody.scale.set(1.0, 0.92, 1.08);
     bBody.castShadow = true;
     buddyGroup.add(bBody);
-    const bBeak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 10), makeClayMat('#F5C146', 0.03, 0.75));
+    const bBeak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 10), makeClayMat(dye('butter', '#F5C146'), 0.03, 0.75));
     bBeak.rotation.x = Math.PI / 2;
     bBeak.position.set(0, 0.02, 0.52);
     buddyGroup.add(bBeak);
@@ -578,7 +644,7 @@
       const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), eyeMat);
       eye.position.set(ex, 0.14, 0.41);
       buddyGroup.add(eye);
-      const wing = new THREE.Mesh(pinchGeometry(new THREE.SphereGeometry(0.22, 12, 10), 0.02, 4, 125), makeClayMat('#DE7B8B', 0.04, 0.78));
+      const wing = new THREE.Mesh(pinchGeometry(new THREE.SphereGeometry(0.22, 12, 10), 0.02, 4, 125), makeClayMat(dye('rose', '#DE7B8B'), 0.04, 0.78));
       wing.scale.set(0.55, 0.8, 1.1);
       wing.position.set(ex * 2.75, -0.02, 0);
       buddyGroup.add(wing);
@@ -588,8 +654,11 @@
 
     // 7. 3D Sculpted Clay Title Tablet Plaque (pops up cleanly in center foreground!)
     const plaqueGroup = new THREE.Group();
+    // Reuse the exact first raster when edits are reverted, even after web fonts load.
+    const titleKey = () => JSON.stringify([cfg.title, cfg.subtitle, cfg.palette]);
+    const initialTitleKey = titleKey();
     const titleTex = createClayTitleTextures(cfg);
-    const plaqueSideMat = makeClayMat('#E4CEAE', 0.055, 0.80);
+    const plaqueSideMat = makeClayMat(dye('cream', '#E4CEAE'), 0.055, 0.80);
     const plaqueFrontMat = new THREE.MeshStandardMaterial({
       map: titleTex,
       roughness: 0.76,
@@ -633,7 +702,7 @@
       const px = W - pw - 54, py = 46;
       hctx.save();
       hctx.fillStyle = 'rgba(250, 241, 224, 0.88)';
-      hctx.strokeStyle = '#DE674C';
+      hctx.strokeStyle = tint('terracotta', '#DE674C');
       hctx.lineWidth = 3;
       hctx.beginPath();
       hctx.roundRect(px, py, pw, ph, 26);
@@ -655,9 +724,11 @@
       hctx.restore();
     }
 
+    let currentTime = 0;
     function renderAt(tRaw) {
       const dur = cfg.duration || 5.5;
-      const t = clamp(tRaw, 0, dur);
+      currentTime = Math.max(0, Number(tRaw) || 0);
+      const t = Math.min(currentTime, dur);
 
       // HARD 12 FPS STOP-MOTION QUANTIZATION!
       const stepIdx = Math.floor(t * 12);
@@ -763,11 +834,25 @@
     let rafId = null;
     window.__timelines = {
       main: {
-        duration: cfg.duration || 5.5,
+        get duration() { return cfg.duration || 5.5; },
         seek(sec) { renderAt(sec); },
         pause() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
       }
     };
+
+    connectScene((next) => {
+      if (next.palette) next = { ...next, palette: { ...cfg.palette, ...next.palette } };
+      Object.assign(cfg, next);
+      palette = cfg.palette;
+      if (next.palette) {
+        for (const { material, key, original } of dyedMaterials) material.color.set(tint(key, original));
+      }
+      if (next.palette || 'title' in next || 'subtitle' in next) {
+        if (plaqueFrontMat.map !== titleTex) plaqueFrontMat.map.dispose();
+        plaqueFrontMat.map = titleKey() === initialTitleKey ? titleTex : createClayTitleTextures(cfg);
+      }
+      renderAt(currentTime);
+    });
 
     const isRender = new URLSearchParams(location.search).get('render') === '1';
     if (!isRender) {
@@ -782,18 +867,6 @@
   }
 
   init();
-})();
-</script>
-
-<script>
-(function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
-  }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
 })();
 </script>
 </body>

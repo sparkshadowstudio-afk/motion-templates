@@ -1,6 +1,9 @@
-/* 古籍线装书雕版活字印刷开篇 (b5-22-ancient-woodblock-book) · 焕影双轨模板主题变量 */
+/* b5-22-ancient-woodblock-book 主题变量（由 hyperframes/scene/index.html 自动加载） */
 :root {
-  --template-slug: 'b5-22-ancient-woodblock-book';
-  --canvas-width: 1920px;
-  --canvas-height: 1080px;
+  --template-id: "b5-22-ancient-woodblock-book";
+  --stage-width: 1920px;
+  --stage-height: 1080px;
+  --stage-bg: #08090c;
+  --font-display: "Noto Sans SC", "SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --font-mono: "JetBrains Mono", "Consolas", monospace;
 }

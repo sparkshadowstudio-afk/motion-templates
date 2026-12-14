@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-08-stick-figure-comedy",
   "revision": 0,
-  "rootInstanceId": "678492ce-f80f-54b0-911b-7c61cfbfa2af",
+  "rootInstanceId": "240ad2f2-fb67-462e-a5a5-fb9a0f2d1fbc",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,7 +10,7 @@
     "duration": 5.5
   },
   "instances": {
-    "678492ce-f80f-54b0-911b-7c61cfbfa2af": {
+    "240ad2f2-fb67-462e-a5a5-fb9a0f2d1fbc": {
       "componentId": "b5-08-stick-figure-comedy-scene",
       "values": {
         "inkColor": "#191e20",

@@ -1,24 +1,81 @@
-import React, { useEffect, useRef } from 'react';
-import { useCurrentTime } from '@motionharness/sdk';
+import { useEffect, useMemo, useRef } from 'react';
+import { defineComponent, field, useTime } from '@motionharness/sdk';
 
-export const TemplateScene: React.FC = () => {
-  const time = useCurrentTime();
-  const frameRef = useRef<HTMLIFrameElement>(null);
+const JSON_PARAM_KEYS = new Set<string>(["dimensions","contenders"]);
+const SCENE_URL = new URL('../../hyperframes/scene/index.html?render=1', import.meta.url).href;
 
-  useEffect(() => {
-    const win = frameRef.current?.contentWindow as any;
-    if (!win) return;
-    if (win.__timelines?.main?.seek) win.__timelines.main.seek(time);
-    else if (typeof win.renderAt === 'function') win.renderAt(time);
-    else if (typeof win.__hfSeek === 'function') win.__hfSeek(time);
-  }, [time]);
+function decodeParams(raw: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (JSON_PARAM_KEYS.has(key) && typeof value === 'string') {
+      try {
+        out[key] = JSON.parse(value);
+      } catch {
+        out[key] = value;
+      }
+    } else {
+      out[key] = value;
+    }
+  }
+  return out;
+}
 
-  return (
-    <iframe
-      ref={frameRef}
-      src="../../hyperframes/scene/index.html?render=1"
-      style={{ width: 1920, height: 1080, border: 'none', display: 'block' }}
-      title="Dual-Track Scene"
-    />
-  );
-};
+export const templateComponent = defineComponent({
+  id: "b5-15-model-arena-showdown-scene",
+  parameters: {
+    "title": field.text({ label: "title", default: "四强对决" }),
+    "round": field.text({ label: "round", default: "四项均分  /  百分制" }),
+    "championLabel": field.text({ label: "championLabel", default: "综合冠军" }),
+    "unit": field.text({ label: "unit", default: "分" }),
+    "dimensions": field.text({ label: "dimensions (JSON)", default: "[\"推理\",\"多模态\",\"上下文\",\"效率\"]" }),
+    "contenders": field.text({ label: "contenders (JSON)", default: "[{\"name\":\"星枢-V4\",\"scores\":[97.4,95.8,96.2,92.6]},{\"name\":\"灵矩-Pro\",\"scores\":[94.2,90.6,89.4,88.8]},{\"name\":\"光核-Max\",\"scores\":[88.5,94.9,86,84.2]},{\"name\":\"迅影-Air\",\"scores\":[83.6,84.8,82.5,96.8]}]" }),
+  },
+  component(props) {
+    const time = useTime();
+    const frameRef = useRef<HTMLIFrameElement>(null);
+    const readyRef = useRef(false);
+    const decodedParams = useMemo(() => decodeParams(props as Record<string, unknown>), [props]);
+    const latestRef = useRef({ time, params: decodedParams });
+    latestRef.current = { time, params: decodedParams };
+
+    const syncFrame = (nextParams: Record<string, unknown>, nextTime: number) => {
+      const win = frameRef.current?.contentWindow as
+        | (Window & {
+            __applyParams?: (p: Record<string, unknown>) => void;
+            __hfSeek?: (t: number) => void;
+            renderAt?: (t: number) => void;
+          })
+        | null
+        | undefined;
+      if (!win) return;
+      try {
+        win.postMessage({ type: 'mh:params', params: nextParams }, '*');
+        win.postMessage({ type: 'mh:seek', time: nextTime }, '*');
+        if (typeof win.__applyParams === 'function') win.__applyParams(nextParams);
+        if (typeof win.__hfSeek === 'function') win.__hfSeek(nextTime);
+        else if (typeof win.renderAt === 'function') win.renderAt(nextTime);
+      } catch {
+        // Cross-origin guard: postMessage above already delivered state
+      }
+    };
+
+    useEffect(() => {
+      if (!readyRef.current) return;
+      syncFrame(decodedParams, time);
+    }, [decodedParams, time]);
+
+    return (
+      <iframe
+        ref={frameRef}
+        src={SCENE_URL}
+        onLoad={() => {
+          readyRef.current = true;
+          const { params, time: cur } = latestRef.current;
+          syncFrame(params, cur);
+        }}
+        style={{ width: 1920, height: 1080, border: 0, display: 'block', background: '#08090c' }}
+        title="多模型擂台参数对决战报片"
+      />
+    );
+  },
+});

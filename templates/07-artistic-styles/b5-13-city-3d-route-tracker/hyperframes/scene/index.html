@@ -7,7 +7,7 @@
 <style>
 @font-face {
   font-family: 'NotoSansSC';
-  src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+  src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
   font-weight: 100 900;
   font-display: swap;
 }
@@ -278,7 +278,8 @@ html, body {
   background: #A0B0C6;
 }
 </style>
-<script src="../../../../shared/lib/three.min.js"></script>
+<script src="./lib/three.min.js"></script>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="root">
@@ -341,7 +342,7 @@ html, body {
 </div>
 
 <script>
-(async function () {
+window.sceneReady = (async function () {
   const DEFAULTS = {
     title: '城市智行 · 3D 街区导航',
     subtitle: 'SPATIAL ROUTE VISUALIZATION',
@@ -365,24 +366,28 @@ html, body {
   } catch (_) {}
 
   const W = 1920, H = 1080;
-  const DUR = Number(P.duration) || 5.5;
-  const ACC = P.accent || '#FF5A36';
-  document.documentElement.style.setProperty('--accent', ACC);
+  let DUR, ACC;
+  function updateOverlay() {
+    DUR = Number(P.duration) || DEFAULTS.duration;
+    ACC = P.accent || DEFAULTS.accent;
+    document.querySelector('.tb-kicker').lastChild.textContent = P.subtitle;
+    document.documentElement.style.setProperty('--accent', ACC);
 
-  document.getElementById('tb-title').textContent = P.title;
-  document.getElementById('tb-from').textContent = '起点：' + P.startName;
-  document.getElementById('tb-to').textContent = '终点：' + P.destination;
-  document.getElementById('dest-name').textContent = P.destination;
-  document.getElementById('dest-meta').textContent = `全程 ${Number(P.distanceKm).toFixed(1)} ${P.unit} · 预计 ${P.minutes} 分钟`;
-  (P.places || []).slice(0, 5).forEach((txt, i) => {
-    const el = document.getElementById('l' + i);
-    if (el) el.textContent = txt || '';
-  });
+    document.getElementById('tb-title').textContent = P.title;
+    document.getElementById('tb-from').textContent = '起点：' + P.startName;
+    document.getElementById('tb-to').textContent = '终点：' + P.destination;
+    document.getElementById('dest-name').textContent = P.destination;
+    document.getElementById('dest-meta').textContent = `全程 ${Number(P.distanceKm).toFixed(1)} ${P.unit} · 预计 ${P.minutes} 分钟`;
+    for (let i = 0; i < 5; i++) {
+      document.getElementById('l' + i).textContent = P.places?.[i] || '';
+    }
+  }
+  updateOverlay();
 
   if (document.fonts && document.fonts.ready) await document.fonts.ready;
 
   // Deterministic PRNG (Mulberry32)
-  let seed = (Number(P.seed) || 42) >>> 0;
+  let seed;
   function rnd() {
     seed = (seed + 0x6D2B79F5) | 0;
     let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
@@ -539,169 +544,184 @@ html, body {
   }
 
   // City blocks: pavement pads, parks, varied buildings + signature navy towers
-  const padMat = new THREE.MeshStandardMaterial({ color: 0xe4e8ef, roughness: 0.95 });
-  const parkMat = new THREE.MeshStandardMaterial({ color: 0xcbe3c2, roughness: 0.96 });
-  const boxGeo = new THREE.BoxGeometry(1, 1, 1);
-  boxGeo.translate(0, 0.5, 0);
+  const city = new THREE.Group();
+  scene.add(city);
+  function buildCity() {
+    const resources = new Set();
+    for (const mesh of city.children) {
+      resources.add(mesh.geometry);
+      resources.add(mesh.material);
+      if (mesh.material.map) resources.add(mesh.material.map);
+      if (mesh.isInstancedMesh) resources.add(mesh);
+    }
+    city.clear();
+    resources.forEach(resource => resource.dispose());
+    seed = (Number(P.seed) || 42) >>> 0;
+    const padMat = new THREE.MeshStandardMaterial({ color: 0xe4e8ef, roughness: 0.95 });
+    const parkMat = new THREE.MeshStandardMaterial({ color: 0xcbe3c2, roughness: 0.96 });
+    const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+    boxGeo.translate(0, 0.5, 0);
 
-  const whiteLots = [];
-  const navyLots = [];
-  const roofCaps = [];
-  const trees = [];
+    const whiteLots = [];
+    const navyLots = [];
+    const roofCaps = [];
+    const trees = [];
 
-  const PARK_KEYS = new Set([
-    '-4,-6', '-3,-6', '-3,-7', '-2,-7',
-    '2,-2', '3,-2', '3,-1',
-    '-5,1', '-4,1',
-    '4,-9', '5,-9', '4,-10',
-    '-1,-11', '0,-11'
-  ]);
-  const LANDMARK_KEYS = new Set(['-1,-3', '1,-7', '4,-5', '-3,-1', '0,-8', '1,-10']);
+    const PARK_KEYS = new Set([
+      '-4,-6', '-3,-6', '-3,-7', '-2,-7',
+      '2,-2', '3,-2', '3,-1',
+      '-5,1', '-4,1',
+      '4,-9', '5,-9', '4,-10',
+      '-1,-11', '0,-11'
+    ]);
+    const LANDMARK_KEYS = new Set(['-1,-3', '1,-7', '4,-5', '-3,-1', '0,-8', '1,-10']);
 
-  for (let i = KX[0]; i < KX[1]; i++) {
-    for (let j = KZ[0]; j < KZ[1]; j++) {
-      const cx = i * CELL + CELL / 2;
-      const cz = j * CELL + CELL / 2;
-      if (Math.abs(cz - riverZ(cx)) < RIVER_HW + 2.25) continue;
+    for (let i = KX[0]; i < KX[1]; i++) {
+      for (let j = KZ[0]; j < KZ[1]; j++) {
+        const cx = i * CELL + CELL / 2;
+        const cz = j * CELL + CELL / 2;
+        if (Math.abs(cz - riverZ(cx)) < RIVER_HW + 2.25) continue;
 
-      const key = `${i},${j}`;
-      const isPark = PARK_KEYS.has(key) || (rnd() < 0.055 && !LANDMARK_KEYS.has(key));
-      const pad = new THREE.Mesh(
-        new THREE.BoxGeometry(BLK + 0.22, 0.06, BLK + 0.22),
-        isPark ? parkMat : padMat
-      );
-      pad.position.set(cx, 0.03, cz);
-      pad.receiveShadow = true;
-      scene.add(pad);
+        const key = `${i},${j}`;
+        const isPark = PARK_KEYS.has(key) || (rnd() < 0.055 && !LANDMARK_KEYS.has(key));
+        const pad = new THREE.Mesh(
+          new THREE.BoxGeometry(BLK + 0.22, 0.06, BLK + 0.22),
+          isPark ? parkMat : padMat
+        );
+        pad.position.set(cx, 0.03, cz);
+        pad.receiveShadow = true;
+        city.add(pad);
 
-      if (isPark) {
-        const nT = 6 + Math.floor(rnd() * 6);
-        for (let t = 0; t < nT; t++) {
-          trees.push([
-            cx + (rnd() - 0.5) * (BLK - 0.65),
-            cz + (rnd() - 0.5) * (BLK - 0.65),
-            0.30 + rnd() * 0.28
-          ]);
+        if (isPark) {
+          const nT = 6 + Math.floor(rnd() * 6);
+          for (let t = 0; t < nT; t++) {
+            trees.push([
+              cx + (rnd() - 0.5) * (BLK - 0.65),
+              cz + (rnd() - 0.5) * (BLK - 0.65),
+              0.30 + rnd() * 0.28
+            ]);
+          }
+          continue;
         }
-        continue;
-      }
 
-      // Split block into 1, 2 or 4 lots
-      const r = rnd(), inset = 0.16, s = BLK - inset * 2;
-      let parts;
-      if (LANDMARK_KEYS.has(key) || r < 0.24) {
-        parts = [[0, 0, s * 0.92, s * 0.92]];
-      } else if (r < 0.58) {
-        parts = rnd() < 0.5
-          ? [[-s / 4 - 0.06, 0, s / 2 - 0.14, s], [s / 4 + 0.06, 0, s / 2 - 0.14, s]]
-          : [[0, -s / 4 - 0.06, s, s / 2 - 0.14], [0, s / 4 + 0.06, s, s / 2 - 0.14]];
-      } else {
-        const q = s / 2 - 0.14;
-        parts = [
-          [-s / 4 - 0.06, -s / 4 - 0.06, q, q],
-          [s / 4 + 0.06, -s / 4 - 0.06, q, q],
-          [-s / 4 - 0.06, s / 4 + 0.06, q, q],
-          [s / 4 + 0.06, s / 4 + 0.06, q, q]
-        ];
-      }
-
-      for (const [dx, dz, w, d] of parts) {
-        const isLandmark = LANDMARK_KEYS.has(key) || rnd() < 0.085;
-        if (isLandmark) {
-          const h = 2.6 + rnd() * 2.5;
-          navyLots.push([cx + dx, cz + dz, w * 0.94, d * 0.94, h]);
-          // Setback penthouse tier
-          navyLots.push([cx + dx, cz + dz, w * 0.62, d * 0.62, h + 0.55 + rnd() * 0.55]);
+        // Split block into 1, 2 or 4 lots
+        const r = rnd(), inset = 0.16, s = BLK - inset * 2;
+        let parts;
+        if (LANDMARK_KEYS.has(key) || r < 0.24) {
+          parts = [[0, 0, s * 0.92, s * 0.92]];
+        } else if (r < 0.58) {
+          parts = rnd() < 0.5
+            ? [[-s / 4 - 0.06, 0, s / 2 - 0.14, s], [s / 4 + 0.06, 0, s / 2 - 0.14, s]]
+            : [[0, -s / 4 - 0.06, s, s / 2 - 0.14], [0, s / 4 + 0.06, s, s / 2 - 0.14]];
         } else {
-          const tall = rnd() < 0.14;
-          const h = tall ? 1.85 + rnd() * 1.45 : 0.48 + rnd() * 1.15;
-          whiteLots.push([cx + dx, cz + dz, w, d, h]);
-          if (h > 1.15 && rnd() < 0.6) {
-            roofCaps.push([cx + dx, cz + dz, w * 0.55, d * 0.55, h, 0.14 + rnd() * 0.18]);
+          const q = s / 2 - 0.14;
+          parts = [
+            [-s / 4 - 0.06, -s / 4 - 0.06, q, q],
+            [s / 4 + 0.06, -s / 4 - 0.06, q, q],
+            [-s / 4 - 0.06, s / 4 + 0.06, q, q],
+            [s / 4 + 0.06, s / 4 + 0.06, q, q]
+          ];
+        }
+
+        for (const [dx, dz, w, d] of parts) {
+          const isLandmark = LANDMARK_KEYS.has(key) || rnd() < 0.085;
+          if (isLandmark) {
+            const h = 2.6 + rnd() * 2.5;
+            navyLots.push([cx + dx, cz + dz, w * 0.94, d * 0.94, h]);
+            // Setback penthouse tier
+            navyLots.push([cx + dx, cz + dz, w * 0.62, d * 0.62, h + 0.55 + rnd() * 0.55]);
+          } else {
+            const tall = rnd() < 0.14;
+            const h = tall ? 1.85 + rnd() * 1.45 : 0.48 + rnd() * 1.15;
+            whiteLots.push([cx + dx, cz + dz, w, d, h]);
+            if (h > 1.15 && rnd() < 0.6) {
+              roofCaps.push([cx + dx, cz + dz, w * 0.55, d * 0.55, h, 0.14 + rnd() * 0.18]);
+            }
           }
         }
       }
     }
+
+    // Facade subtle window texture for navy landmark towers
+    const towerCanvas = document.createElement('canvas');
+    towerCanvas.width = 128; towerCanvas.height = 256;
+    const tctx = towerCanvas.getContext('2d');
+    tctx.fillStyle = '#283F60';
+    tctx.fillRect(0, 0, 128, 256);
+    for (let y = 10; y < 248; y += 16) {
+      tctx.fillStyle = 'rgba(175, 212, 248, 0.24)';
+      tctx.fillRect(8, y, 112, 7);
+    }
+    const towerTex = new THREE.CanvasTexture(towerCanvas);
+    towerTex.colorSpace = THREE.SRGBColorSpace;
+    towerTex.wrapS = towerTex.wrapT = THREE.RepeatWrapping;
+
+    const m4 = new THREE.Matrix4(), col = new THREE.Color();
+
+    // Instanced White Architectural Blocks
+    const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0.04 });
+    const whiteInst = new THREE.InstancedMesh(boxGeo, whiteMat, whiteLots.length);
+    whiteLots.forEach(([x, z, w, d, h], i) => {
+      m4.makeScale(w, h, d);
+      m4.setPosition(x, 0.06, z);
+      whiteInst.setMatrixAt(i, m4);
+      const v = 0.92 + rnd() * 0.075;
+      whiteInst.setColorAt(i, col.setRGB(v, v * 1.005, v * 1.015));
+    });
+    whiteInst.castShadow = true;
+    whiteInst.receiveShadow = true;
+    city.add(whiteInst);
+
+    // Instanced Roof Mechanical / Penthouse Caps
+    const capMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ec, roughness: 0.85 });
+    const capInst = new THREE.InstancedMesh(boxGeo, capMat, roofCaps.length);
+    roofCaps.forEach(([x, z, w, d, baseH, ch], i) => {
+      m4.makeScale(w, ch, d);
+      m4.setPosition(x, 0.06 + baseH, z);
+      capInst.setMatrixAt(i, m4);
+    });
+    capInst.castShadow = true;
+    capInst.receiveShadow = true;
+    city.add(capInst);
+
+    // Instanced Navy Landmark Towers
+    const navyMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: towerTex,
+      roughness: 0.36,
+      metalness: 0.32
+    });
+    const navyInst = new THREE.InstancedMesh(boxGeo, navyMat, navyLots.length);
+    navyLots.forEach(([x, z, w, d, h], i) => {
+      m4.makeScale(w, h, d);
+      m4.setPosition(x, 0.06, z);
+      navyInst.setMatrixAt(i, m4);
+      const tint = 0.85 + rnd() * 0.25;
+      navyInst.setColorAt(i, col.setRGB(tint * 0.92, tint * 0.98, tint * 1.08));
+    });
+    navyInst.castShadow = true;
+    navyInst.receiveShadow = true;
+    city.add(navyInst);
+
+    // Instanced Park Trees (canopy + trunk)
+    const treeGeo = new THREE.IcosahedronGeometry(1, 2);
+    const treeInst = new THREE.InstancedMesh(
+      treeGeo,
+      new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82 }),
+      trees.length
+    );
+    const treePalette = [0x5faa6a, 0x76bf7c, 0x4f985b, 0x84ca86];
+    trees.forEach(([x, z, r], i) => {
+      m4.makeScale(r, r * 0.92, r);
+      m4.setPosition(x, r * 0.95 + 0.08, z);
+      treeInst.setMatrixAt(i, m4);
+      treeInst.setColorAt(i, col.setHex(treePalette[Math.floor(rnd() * treePalette.length)]));
+    });
+    treeInst.castShadow = true;
+    treeInst.receiveShadow = true;
+    city.add(treeInst);
   }
-
-  // Facade subtle window texture for navy landmark towers
-  const towerCanvas = document.createElement('canvas');
-  towerCanvas.width = 128; towerCanvas.height = 256;
-  const tctx = towerCanvas.getContext('2d');
-  tctx.fillStyle = '#283F60';
-  tctx.fillRect(0, 0, 128, 256);
-  for (let y = 10; y < 248; y += 16) {
-    tctx.fillStyle = 'rgba(175, 212, 248, 0.24)';
-    tctx.fillRect(8, y, 112, 7);
-  }
-  const towerTex = new THREE.CanvasTexture(towerCanvas);
-  towerTex.colorSpace = THREE.SRGBColorSpace;
-  towerTex.wrapS = towerTex.wrapT = THREE.RepeatWrapping;
-
-  const m4 = new THREE.Matrix4(), col = new THREE.Color();
-
-  // Instanced White Architectural Blocks
-  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0.04 });
-  const whiteInst = new THREE.InstancedMesh(boxGeo, whiteMat, whiteLots.length);
-  whiteLots.forEach(([x, z, w, d, h], i) => {
-    m4.makeScale(w, h, d);
-    m4.setPosition(x, 0.06, z);
-    whiteInst.setMatrixAt(i, m4);
-    const v = 0.92 + rnd() * 0.075;
-    whiteInst.setColorAt(i, col.setRGB(v, v * 1.005, v * 1.015));
-  });
-  whiteInst.castShadow = true;
-  whiteInst.receiveShadow = true;
-  scene.add(whiteInst);
-
-  // Instanced Roof Mechanical / Penthouse Caps
-  const capMat = new THREE.MeshStandardMaterial({ color: 0xdbe2ec, roughness: 0.85 });
-  const capInst = new THREE.InstancedMesh(boxGeo, capMat, roofCaps.length);
-  roofCaps.forEach(([x, z, w, d, baseH, ch], i) => {
-    m4.makeScale(w, ch, d);
-    m4.setPosition(x, 0.06 + baseH, z);
-    capInst.setMatrixAt(i, m4);
-  });
-  capInst.castShadow = true;
-  capInst.receiveShadow = true;
-  scene.add(capInst);
-
-  // Instanced Navy Landmark Towers
-  const navyMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff,
-    map: towerTex,
-    roughness: 0.36,
-    metalness: 0.32
-  });
-  const navyInst = new THREE.InstancedMesh(boxGeo, navyMat, navyLots.length);
-  navyLots.forEach(([x, z, w, d, h], i) => {
-    m4.makeScale(w, h, d);
-    m4.setPosition(x, 0.06, z);
-    navyInst.setMatrixAt(i, m4);
-    const tint = 0.85 + rnd() * 0.25;
-    navyInst.setColorAt(i, col.setRGB(tint * 0.92, tint * 0.98, tint * 1.08));
-  });
-  navyInst.castShadow = true;
-  navyInst.receiveShadow = true;
-  scene.add(navyInst);
-
-  // Instanced Park Trees (canopy + trunk)
-  const treeGeo = new THREE.IcosahedronGeometry(1, 2);
-  const treeInst = new THREE.InstancedMesh(
-    treeGeo,
-    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.82 }),
-    trees.length
-  );
-  const treePalette = [0x5faa6a, 0x76bf7c, 0x4f985b, 0x84ca86];
-  trees.forEach(([x, z, r], i) => {
-    m4.makeScale(r, r * 0.92, r);
-    m4.setPosition(x, r * 0.95 + 0.08, z);
-    treeInst.setMatrixAt(i, m4);
-    treeInst.setColorAt(i, col.setHex(treePalette[Math.floor(rnd() * treePalette.length)]));
-  });
-  treeInst.castShadow = true;
-  treeInst.receiveShadow = true;
-  scene.add(treeInst);
+  buildCity();
 
   // =========================================================================
   // Route along exact street centerlines (multiples of CELL = 4.2)
@@ -896,12 +916,28 @@ html, body {
   const T_DRAW0 = 0.0;
   const T_DRAW1 = 3.05;
   const T_PIN = 2.78;
-  const KM = Number(P.distanceKm) || 3.6;
-  const MIN = Number(P.minutes) || 12;
-  const BASE_SPD = Number(P.speedKmh) || 18.4;
+  function applyRouteColors() {
+    // V2 used the route's solid accent for its default glow.
+    const glow = P.accentGlow === DEFAULTS.accentGlow ? ACC : P.accentGlow;
+    for (const mesh of [routeGlow, startPulse, headPulse, pinRipple]) mesh.material.color.set(glow);
+    routeLine.material.color.set(ACC);
+    headInner.material.color.set(ACC);
+  }
+  applyRouteColors();
 
+  function updateParams(next) {
+    const oldSeed = P.seed;
+    P = { ...P, ...next };
+    updateOverlay();
+    if (oldSeed !== P.seed) buildCity();
+    applyRouteColors();
+    renderAt(currentTime);
+  }
+
+  let currentTime = 0;
   function renderAt(t) {
     t = clamp(Number(t) || 0, 0, DUR);
+    currentTime = t;
 
     // Subtle river water flow
     waterTex.offset.x = -t * 0.22;
@@ -1001,6 +1037,9 @@ html, body {
     });
 
     // Update telemetry capsule
+    const KM = Number(P.distanceKm) || 3.6;
+    const MIN = Number(P.minutes) || 12;
+    const BASE_SPD = Number(P.speedKmh) || 18.4;
     const doneKm = KM * pr;
     const remKm = Math.max(0, KM - doneKm);
     const arrived = pr >= 0.995;
@@ -1037,7 +1076,8 @@ html, body {
 
   window.__timelines = {
     main: {
-      duration: DUR,
+      get duration() { return DUR; },
+      applyParams: updateParams,
       seek(t) {
         playing = false;
         if (rafId) cancelAnimationFrame(rafId);
@@ -1055,13 +1095,31 @@ html, body {
 
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body>

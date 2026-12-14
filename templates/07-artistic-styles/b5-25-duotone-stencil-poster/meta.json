@@ -1,0 +1,19 @@
+{
+  "rank": 145,
+  "slug": "b5-25-duotone-stencil-poster",
+  "title_zh": "双色孔版错版印刷先锋海报",
+  "subtitleTag": "孔版错版印刷",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 3.8,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "焕影工作室原创自研 (STYLE_BIBLE 双轨)",
+  "hasStyleBible": true,
+  "paramCount": 12,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-25-duotone-stencil-poster <target-dir>"
+}

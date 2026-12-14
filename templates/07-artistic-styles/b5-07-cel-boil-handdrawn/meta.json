@@ -13,5 +13,7 @@
   "license": "MIT",
   "commercialPolicy": "commercial",
   "upstreamAuthor": "mg-styles-15 焕影中文化定制 (MIT)",
-  "hasStyleBible": true
+  "hasStyleBible": true,
+  "paramCount": 9,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-07-cel-boil-handdrawn <target-dir>"
 }

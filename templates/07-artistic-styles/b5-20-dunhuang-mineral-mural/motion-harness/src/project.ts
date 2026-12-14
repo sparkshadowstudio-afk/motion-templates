@@ -1,9 +1,9 @@
 import { defineComposition } from '@motionharness/sdk';
-import { TemplateScene } from './Scene';
+import { templateComponent } from './Scene';
 
 export default defineComposition({
-  id: 'b5-20-dunhuang-mineral-mural',
-  component: TemplateScene,
+  id: "b5-20-dunhuang-mineral-mural",
+  component: templateComponent,
   width: 1920,
   height: 1080,
   fps: 30,

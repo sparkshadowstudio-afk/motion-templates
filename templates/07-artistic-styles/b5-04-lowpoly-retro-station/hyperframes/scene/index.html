@@ -8,7 +8,7 @@
 <style>
   @font-face {
     font-family: 'NotoSansSC';
-    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    src: url('../../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
     font-weight: 100 900;
     font-style: normal;
   }
@@ -151,6 +151,7 @@
     font-size: 24px;
   }
 </style>
+<link rel="stylesheet" href="../theme.css">
 </head>
 <body>
 <div id="stage">
@@ -173,7 +174,7 @@
   </div>
 </div>
 
-<script src="../../../../shared/lib/three.min.js"></script>
+<script src="./lib/three.min.js"></script>
 <script>
 (() => {
   const DURATION = 5.5;
@@ -412,7 +413,7 @@
     g.fillRect(w - 19, 0, 3, h);
   });
 
-  const signTex = makePixTex(128, 48, (g, w, h) => {
+  function paintSign(g, w, h) {
     g.fillStyle = '#f2f6ff';
     g.fillRect(0, 0, w, h);
     g.fillStyle = '#286448';
@@ -428,7 +429,13 @@
     g.font = 'bold 9px NotoSansSC, sans-serif';
     g.fillStyle = '#2a3c58';
     g.fillText(`◀ ${params.prevStation}       ${params.nextStation} ▶`, w / 2, 42);
-  });
+  }
+  const signTex = makePixTex(128, 48, paintSign);
+  // The V2 canvas was painted before the web font finished loading.
+  const signKey = () => JSON.stringify([params.stationName, params.prevStation, params.nextStation]);
+  const initialSign = signKey();
+  const signCtx = signTex.image.getContext('2d');
+  const initialPixels = signCtx.getImageData(0, 0, 128, 48);
 
   const vendTex = makePixTex(48, 64, (g, w, h) => {
     g.fillStyle = '#d4dce8';
@@ -715,6 +722,9 @@
   const recSq = document.getElementById('recSq');
 
   function applyParams() {
+    if (signKey() === initialSign) signCtx.putImageData(initialPixels, 0, 0);
+    else paintSign(signCtx, signTex.image.width, signTex.image.height);
+    signTex.needsUpdate = true;
     dateStamp.textContent = params.dateStamp;
     routeTag.textContent = `◀ ${params.prevStation} · [ ${params.stationName} ] · ${params.nextStation} ▶`;
     speakerChip.textContent = params.speakerTag;
@@ -723,8 +733,10 @@
   }
   applyParams();
 
-  function seek(rawT) {
-    const t = clamp(rawT, 0, DURATION);
+  let currentTime = 0;
+  function seek(rawT, refresh = false) {
+    const t = clamp(Number(rawT) || 0, 0, DURATION);
+    currentTime = t;
 
     // 1. Train arrival -> brief dwell -> departure
     // Lead car front is at trainZ + 5.7, rear car end is at trainZ - 29.3
@@ -756,7 +768,8 @@
       const py = 7.0 - ((f.y0 + t * f.spd) % 7.0);
       const px = f.x0 + Math.sin(t * 1.4 + f.ph) * 0.45 + f.drift * t * 0.2;
       f.mesh.position.set(px, py, f.z0);
-      f.mesh.lookAt(camera.position);
+      // A parameter refresh must keep this frame's original billboard orientation.
+      if (!refresh) f.mesh.lookAt(camera.position);
     });
 
     // 4. Slow nostalgic handheld-drifting low-angle platform camera
@@ -813,16 +826,19 @@
 
   seek(0.15);
 
-  fetch('./params.json')
-    .then((r) => (r.ok ? r.json() : null))
-    .then((d) => {
-      if (d && typeof d === 'object') {
-        Object.assign(params, d);
+  window.sceneReady = fetch('./params.json')
+    .then(r => r.ok ? r.json() : {})
+    .catch(() => ({}))
+    .then(data => {
+      Object.assign(params, data);
+      applyParams();
+      seek(currentTime);
+      window.__timelines.main.applyParams = next => {
+        Object.assign(params, next);
         applyParams();
-        seek(0.15);
-      }
-    })
-    .catch(() => {});
+        seek(currentTime, true);
+      };
+    });
 
   if (!paused) {
     let start = null;
@@ -839,13 +855,31 @@
 
 <script>
 (function(){
-  function seekBridge(t){
-    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
-      window.__timelines.main.seek(t);
-    }
+  function seekBridge(t) {
+    const main = window.__timelines?.main;
+    if (!main) return window.sceneReady.then(() => seekBridge(t));
+    main.pause();
+    main.seek(t);
   }
-  if(!window.renderAt) window.renderAt = seekBridge;
-  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+  if (!window.renderAt) window.renderAt = seekBridge;
+  window.__hfSeek = seekBridge;
+  window.__applyParams = function applyParams(next) {
+    if (!next || typeof next !== 'object') return;
+    const main = window.__timelines?.main;
+    if (!main?.applyParams) return window.sceneReady.then(() => applyParams(next));
+    main.applyParams(next);
+  };
+  window.addEventListener('hf-seek', (e) => {
+    const d = e.detail || {};
+    const t = typeof d.time === 'number' ? d.time : (typeof d.frame === 'number' ? d.frame / 30 : 0);
+    if (typeof window.__hfSeek === 'function') window.__hfSeek(t);
+  });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || typeof m !== 'object') return;
+    if (m.type === 'mh:params' && m.params && typeof window.__applyParams === 'function') window.__applyParams(m.params);
+    if (m.type === 'mh:seek' && typeof m.time === 'number' && typeof window.__hfSeek === 'function') window.__hfSeek(m.time);
+  });
 })();
 </script>
 </body>

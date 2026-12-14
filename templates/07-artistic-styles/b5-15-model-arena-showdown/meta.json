@@ -13,5 +13,7 @@
   "license": "MIT",
   "commercialPolicy": "commercial",
   "upstreamAuthor": "motion-graphics-skills 焕影脱敏重构 (MIT)",
-  "hasStyleBible": true
+  "hasStyleBible": true,
+  "paramCount": 6,
+  "standaloneExport": "node scripts/export-standalone.mjs b5-15-model-arena-showdown <target-dir>"
 }

@@ -1,8 +1,8 @@
 {
-  "version": 2,
+  "version": 1,
   "compositionId": "b5-23-claymation-stopmotion",
   "revision": 0,
-  "rootInstanceId": "7c331c88-3d5e-5fba-ab7f-22b5c1daadd5",
+  "rootInstanceId": "41eabcd0-49ec-4c24-a595-f68b3232edf5",
   "settings": {
     "width": 1920,
     "height": 1080,
@@ -10,22 +10,14 @@
     "duration": 5.5
   },
   "instances": {
-    "7c331c88-3d5e-5fba-ab7f-22b5c1daadd5": {
+    "41eabcd0-49ec-4c24-a595-f68b3232edf5": {
       "componentId": "b5-23-claymation-stopmotion-scene",
       "values": {
         "title": "手作定格",
         "subtitle": "12帧软陶粘土微缩剧场 · 匠心塑形",
         "badge": "12 FPS · 粘土定格",
         "duration": 5.5,
-        "coverTime": 3.8,
-        "palette": {
-          "terracotta": "#E26A4F",
-          "butter": "#F5CA5C",
-          "sage": "#74A882",
-          "indigo": "#4B6D9A",
-          "cream": "#F4E9D7",
-          "rose": "#E695A2"
-        }
+        "palette": "{\"terracotta\":\"#E26A4F\",\"butter\":\"#F5CA5C\",\"sage\":\"#74A882\",\"indigo\":\"#4B6D9A\",\"cream\":\"#F4E9D7\",\"rose\":\"#E695A2\"}"
       },
       "tracks": {},
       "timing": {
