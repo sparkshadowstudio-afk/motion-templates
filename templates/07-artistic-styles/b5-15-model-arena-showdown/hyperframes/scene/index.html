@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>多模型擂台参数对决战报片</title>
+<style>
+@font-face{font-family:SC;src:url('../../../../shared/fonts/NotoSansSC.ttf');font-weight:100 900}
+body{margin:0;background:#050914;overflow:hidden}
+canvas{position:absolute;inset:0;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);margin:auto}
+</style></head><body>
+<canvas width="1920" height="1080"></canvas>
+<script src="../../../../shared/lib/three.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const defaults={"title":"四强对决","round":"四项均分  /  百分制","championLabel":"综合冠军","unit":"分","dimensions":["推理","多模态","上下文","效率"],"contenders":[{"name":"星枢-V4","scores":[97.4,95.8,96.2,92.6]},{"name":"灵矩-Pro","scores":[94.2,90.6,89.4,88.8]},{"name":"光核-Max","scores":[88.5,94.9,86,84.2]},{"name":"迅影-Air","scores":[83.6,84.8,82.5,96.8]}]};
+let P=defaults;
+const W=1920,H=1080,canvas=document.querySelector('canvas'),c=canvas.getContext('2d');
+const pi=Math.PI,tau=2*pi,{sin,cos,pow,exp,sqrt,abs}=Math;
+const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,k)=>a+(b-a)*k;
+function ease(a,b,t){const u=clamp((t-a)/(b-a));return u*u*(3-2*u)}
+function rng(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
+function layer(w=W,h=H){let el=document.createElement('canvas');el.width=w;el.height=h;return el}
+function label(str,x,y,size,color,weight=500,align='left',spacing=0){
+ c.save();c.font=weight+' '+size+'px SC';c.letterSpacing=spacing+'px';c.fillStyle=color;c.textAlign=align;c.fillText(str,x,y);c.restore()
+}
+function line(x,y,u,v,color,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=color;c.stroke()}
+function halo(x,y,r,col,sy=1){
+ c.save();c.translate(x,y);c.scale(1,sy);let g=c.createRadialGradient(0,0,0,0,0,r);
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore()
+}
+const T=THREE,renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
+renderer.setSize(W,H,false);
+const scene=new T.Scene(),V=T.Vector3;
+function mesh(geo,mat,parent=scene){
+ const m=new T.Mesh(geo,mat);parent.add(m);return m
+}
+function project(x,y,z){let v=new V(x,y,z).project(camera);return [(1+v.x)*960,(1-v.y)*540]}
+const camera=new T.PerspectiveCamera(29,16/9,.1,100);
+scene.background=new T.Color(0x030713);
+scene.fog=new T.FogExp2(0x061124,.033);
+const basic=color=>new T.MeshBasicMaterial({color});
+function ring(r,y,w,col,x=0,z=0,arc=tau,start=0){
+ let m=mesh(new T.RingGeometry(r,r+w,192,1,start,arc),basic(col));
+ m.rotation.x=-pi/2;m.material.side=T.DoubleSide;m.position.set(x,y,z);return m
+}
+// Concentric tiers, floating lighting bridges and a fluted perimeter.
+let R=rng(704);
+for(let i=0;i<126;i++){
+ let a=i*tau/126,h=7+R()*6;
+ if(cos(a)<-.1)continue;
+ let m=mesh(new T.BoxGeometry(.55,h,.4),basic(i%5?'#102441':'#23496f'));
+ m.position.set(16*sin(a),h/2,-16*cos(a));m.rotation.y=-a;
+ if(i%3===0){
+  let l=mesh(new T.BoxGeometry(.047,h*.83,.04),basic(i%2?'#559bc9':'#214986'));
+  l.position.set(15.7*sin(a),h/2,-15.7*cos(a))
+ }
+}
+for(let i=0;i<8;i++){
+ let r=14-i*.22;
+ ring(r,1.3-i*.18,.21,'#162543');ring(r,1.32-i*.18,.025,i%3?'#35628b':'#c8eaff');
+ ring(r-1,8.4+i*.21,.16,i%2?'#366697':'#0b1c34')
+}
+for(let i=0;i<80;i++){
+ let a=i*tau/80;
+ ring(9.7,7.94,.18,'#b6edff',0,0,.056,a);
+ ring(8.2,.027,i%5?.11:.36,'#6990b0',0,0,.003,a)
+}
+const commonVertex=`
+varying vec3 pos;varying vec3 n;varying vec2 st;
+void main(){vec4 p=modelMatrix*vec4(position,1.);pos=p.xyz;st=uv;n=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*p;}`;
+function shader(code,uniforms,extra={}){
+ return new T.ShaderMaterial({uniforms,vertexShader:commonVertex,fragmentShader:`
+ varying vec3 pos;varying vec3 n;varying vec2 st;
+ float noiseAt(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711,.00583))));}
+ `+code,...extra})
+}
+const clock={value:0},win={value:0},pulse={value:0};
+let floor=mesh(new T.CircleGeometry(19,160),shader(`
+ uniform float t,win,pulse;
+ void main(){
+ vec2 p=pos.xz;float d=length(p);float g=noiseAt(gl_FragCoord.xy);
+ vec3 col=vec3(.022,.048,.088)+.05*g;
+ col+=vec3(.14,.24,.34)*smoothstep(.92,1.,sin(d*5.))*.37;
+ col*=.53+.47*smoothstep(0.,.047,abs(sin(atan(p.y,p.x)*18.)));
+ for(int i=0;i<4;i++){
+ float x=float(i)*3.6-5.4;vec2 v=p-vec2(x,0);
+ vec3 tint=mix(vec3(.22,.66,1.),vec3(1.,.52,.12),1.-step(.1,abs(x-win)));
+ float a=length(v)-1.32;
+ float dx=v.x-(cameraPosition.x-x)*p.y/cameraPosition.z;
+ col+=tint*(.56*exp(-abs(a)*4.)+(.08+g*.42)*exp(-abs(dx)*1.5-abs(p.y)*.34));
+ }
+ float wave=abs(length(p-vec2(win,0.))-pulse*13.);
+ col+=vec3(1.,.63,.21)*exp(-wave*6.)*(1.-pulse);
+ gl_FragColor=vec4(col,1.);}`,{t:clock,win,pulse}));
+floor.rotation.x=-pi/2;
+for(let r of [7.4,7.52,8.8,10.3,11])ring(r,.02,.022,'#4276a5')
+function bevel(size,b){
+ let s=new T.Shape(),a=size/2;
+ s.moveTo(a-b,a);s.lineTo(-a+b,a);s.lineTo(-a,a-b);s.lineTo(-a,b-a);s.lineTo(b-a,-a);s.lineTo(a-b,-a);s.lineTo(a,b-a);s.lineTo(a,a-b);s.closePath();
+ return new T.ExtrudeGeometry(s,{depth:1,bevelEnabled:false}).rotateX(-pi/2)
+}
+const pillars=[];
+for(let i=0;i<4;i++){
+ const x=i*3.6-5.4,tint={value:0},u={t:clock,gold:tint};
+ let metal=shader(`
+ uniform float t,gold;
+ void main(){
+ vec3 view=normalize(cameraPosition-pos);
+ vec3 re=reflect(-view,n);
+ float f=1.-max(0.,dot(n,view));
+ vec3 blue=vec3(.29,.73,1.),amber=vec3(1.,.60,.17);
+ vec3 col=mix(blue,amber,gold);
+ float b=noiseAt(vec2(floor(pos.y*560.),floor(pos.x*5.)));
+ float l=sin(12.*re.x+3.*re.z+t*.6+pos.y*.37)*.5+.5;
+ float h=sin(4.*re.x+7.*re.y+1.4*t)*.5+.5;
+ float spec=.024+.16*l+.47*pow(l,15.)+.28*pow(h,9.)+.12*b+.52*f*f;
+ float axis=abs(n.x)>.9?pos.z:pos.x;
+ float grooves=smoothstep(.33,.5,abs(fract(axis*14.)-.5));
+ spec*=1.-.36*grooves;
+ spec+=gold*(.13+.32*st.y)+.35*pow(abs(2.*n.x*n.z),4.);
+ vec3 rgb=col*spec+vec3(1.,.92,.81)*pow(l,55.)*.37;
+ if(n.y>.9)rgb=col*.63+vec3(.35);
+ gl_FragColor=vec4(rgb,1.);
+ }`,u);
+ function block(g,m,y,h){let o=mesh(g,m);o.position.set(x,y,0);o.scale.y=h;return o}
+ let body=block(bevel(1.74,.19),metal,.36,1);
+ let light=basic('#95ecff');
+ let top=block(bevel(1.88,.21),metal,1,.15),lip=block(bevel(1.84,.2),light,1,.042);
+ let trim=[];
+ for(let j of [-1,1]){
+  for(let k of [-1,1])trim.push(block(new T.BoxGeometry(.023,1,.023),light,0,1));
+  let bar=trim.at(-2);bar.position.set(x+j*.672,0,.874);
+  trim.at(-1).position.set(x+j*.872,0,.68);
+ }
+ for(let j=0;j<3;j++){
+  block(new T.CylinderGeometry(1.47-j*.12,1.5-j*.12,1,72),j===1?light:metal,.085+j*.122,j===1?.068:.17)
+ }
+ ring(1.53,.03,.024,0x839cb9,x);
+ let haloRing=ring(1.42,.03,.038,0xffffff,x);haloRing.material=light;
+ let beam=mesh(new T.CylinderGeometry(.29,1.52,12,36,1,true),shader(`
+ uniform float gold,t;
+ void main(){
+ float a=1.-abs(dot(normalize(cameraPosition-pos),n));
+ float stripe=.73+.13*sin(89.*st.x+t)+.14*sin(184.*st.x-t);
+ vec3 color=mix(vec3(.27,.64,1.),vec3(1.,.52,.07),gold);
+ gl_FragColor=vec4(color,pow(1.-a,2.)*stripe*(.26+.35*gold));
+ }`,u,{transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+ beam.position.set(x,6,0);
+ pillars.push({x,tint,body,light,top,lip,trim,beam})
+}
+function draw(t){
+ let list=P.contenders.map(v=>({...v,score:v.scores.reduce((a,b)=>a+b,0)/v.scores.length})).sort((a,b)=>b.score-a.score);
+ let order=[list[3],list[1],list[0],list[2]],k=ease(2.62,3.64,t),flash=exp(-((t-3.12)**2)*20);
+ clock.value=t;win.value=1.8;pulse.value=ease(2.84,4.35,t);
+ let a=mix(-.64,.10,ease(-.65,3.4,t))+.17*ease(3.1,6,t),r=20.7+2.4*sin(ease(0,3,t)*pi)-1.35*k;
+ let target=-1.02*k;
+ camera.position.set(target+r*sin(a),6.8-3.05*ease(0,3.5,t)+.38*sin(t*1.2),r*cos(a));
+ camera.lookAt(target,2.34+.28*k,0);
+ let info=[];
+ pillars.forEach(({x,tint,body,light,top,lip,trim,beam},i)=>{
+  let v=order[i],champ=i===2,gold=champ?k:0;
+  tint.value=gold;
+  let lift=ease(.12+i*.18,1.68+i*.25,t);
+  let h=1.03+.28*sin(i+1)+lift*(.86+(v.score-list[3].score)/Math.max(.1,list[0].score-list[3].score)*2.45)+.62*gold;
+  body.scale.y=h;top.position.y=h+.47;lip.position.y=h+.39;
+  for(let m of trim){m.scale.y=h;m.position.y=.36+h/2}
+  light.color.set('#93e6ff').lerp(new T.Color('#ffdb76'),gold);
+  beam.rotation.z=.045*sin(t*2+i*1.5)*(1-gold);beam.position.x=x-6*sin(beam.rotation.z);
+  info.push({x,h,gold,v})
+ })
+ renderer.render(scene,camera);c.drawImage(renderer.domElement,0,0);
+ c.save();c.globalCompositeOperation='screen';
+ for(let {x,h,gold} of info){
+  let [u,y]=project(x,h+.56,0),[l,b]=project(x,.3,0);
+  halo(u,y,238,gold>.4?'#ff941890':'#3cafff50',.62);halo(u,y,242,gold>.4?'#ffcc6980':'#69dfff60',.028);
+  halo(l,b,222,gold>.4?'#ff951a66':'#1b80ee44',.33)
+ }
+ let [X,Y]=project(1.8,info[2].h+.6,0);
+ c.globalAlpha=k;halo(X,Y,300,'#ff97094c',2.9);
+ c.globalAlpha=flash;halo(X,Y,720,'#ffbe5eb0',.69);halo(X,Y,950,'#fff7bb',.042);
+ c.globalAlpha=1;let rd=rng(18);
+ for(let j=0;j<510;j++){
+  let hot=j<250,x=hot?X+(rd()-.5)*530:rd()*W,y=hot?870-((rd()*950+t*rd()*320)%950):((rd()*H+t*rd()*46)%H);
+  c.globalAlpha=rd()*(hot?k:.54);c.fillStyle=hot?'#ffcc61':'#98ccff';c.fillRect(x,y,rd()*3,1+rd()*(hot?8:2))
+ }
+ c.restore();
+ c.save();c.globalCompositeOperation='screen';
+ for(let j=0;j<6;j++){
+  let x=230+j*298+30*sin(t+j),u=x+(.5-j/5)*600+86*sin(.94*t+j);
+  let g=c.createLinearGradient(x,-75,u,724);
+  g.addColorStop(0,'#92d6ff30');g.addColorStop(1,'#4279b300');
+  c.fillStyle=g;c.beginPath();c.moveTo(x-25,-20);c.lineTo(x+25,-20);c.lineTo(u+138,724);c.lineTo(u-148,724);c.fill();
+ }
+ c.restore();
+ let fade=c.createLinearGradient(0,0,795,0);fade.addColorStop(0,'#020714f7');fade.addColorStop(.64,'#020714df');fade.addColorStop(1,'#02071400');
+ c.globalAlpha=k;c.fillStyle=fade;c.fillRect(0,0,900,H);c.globalAlpha=1;
+ c.shadowBlur=15;c.shadowColor='#000';
+ info.forEach(({x,h,v},i)=>{
+  let [u,b]=project(x,.05,1.72);
+  c.globalAlpha=(1-ease(2.45,2.98,t))*(i===2?1:.93);
+  label(v.name,u,b+39,32,'#ecfaff',650,'center');
+  label(v.score.toFixed(1),u,b+89,39,'#92daff',800,'center');
+ });
+ c.globalAlpha=1-ease(2.45,2.98,t);label(P.title,96,143,72,'#ffffff',850,'left',3);
+ label(P.round,101,201,25,'#94d7ff',550,'left',5);
+ c.globalAlpha=ease(3.13,3.75,t);let left=85-(1-k)*60;
+ line(left,333,left+62,333,'#ffca69',5);label(P.championLabel,left+84,345,34,'#ffce7f',650,'left',9);
+ label(list[0].name,left-6,513,132,'#fff7e3',900,'left',-4);
+ label(list[0].score.toFixed(1),left-5,665,109,'#ffcc73',800);
+ label(P.unit,left+255,659,32,'#eddabd',550);
+ c.globalAlpha=1;
+}
+
+let last=0,playing=false,origin;
+function seek(t){last=Math.min(5.5,Math.max(0,+t||0));c.reset();draw(last)}
+function pause(){playing=false}
+function loop(ms){
+ if(!playing||window.__RENDER_MODE__)return;
+ if(origin===undefined)origin=ms-last*1000;
+ seek(((ms-origin)/1000)%5.5);requestAnimationFrame(loop)
+}
+window.__timelines={main:{duration:5.5,seek,pause}};
+seek(0);
+window.sceneReady=Promise.all([
+ fetch('./params.json').then(r=>r.ok?r.json():defaults).catch(()=>defaults),
+ document.fonts.load('700 64px SC').catch(()=>[])
+]).then(([data])=>{
+ P={...defaults,...data};seek(last);
+ if(!new URLSearchParams(location.search).has('render')&&!window.__RENDER_MODE__){playing=true;requestAnimationFrame(loop)}
+});
+})();
+</script>
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body></html>

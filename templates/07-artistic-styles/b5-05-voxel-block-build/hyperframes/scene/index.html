@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>体素方块逐格拼装微缩建筑</title>
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #86d2ff;
+    font-family: 'NotoSansSC', sans-serif;
+    user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+  }
+  #gl {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    display: block;
+  }
+
+  /* Top-left crisp Voxel Architectural Counter HUD */
+  .hud-tl {
+    position: absolute;
+    top: 40px;
+    left: 48px;
+    z-index: 12;
+    width: 340px;
+    padding: 18px 22px;
+    background: rgba(20, 30, 44, 0.82);
+    border: 4px solid #ffffff;
+    box-shadow: 8px 8px 0 rgba(16, 26, 40, 0.38);
+    color: #ffffff;
+  }
+  .hud-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .phase-chip {
+    font-size: 18px;
+    font-weight: 900;
+    padding: 4px 12px;
+    background: #4cd964;
+    color: #0e2a14;
+    letter-spacing: 1px;
+  }
+  .block-count {
+    font-size: 22px;
+    font-weight: 900;
+    color: #ffe378;
+    font-variant-numeric: tabular-nums;
+  }
+  .prog-track {
+    width: 100%;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.18);
+    border: 2px solid rgba(255, 255, 255, 0.65);
+    padding: 2px;
+  }
+  .prog-fill {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, #52e373, #b5ff6b);
+  }
+  .build-tag {
+    margin-top: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #cde6ff;
+    letter-spacing: 1.5px;
+  }
+
+  /* Top-right voxel miniature compass / blueprint badge */
+  .hud-tr {
+    position: absolute;
+    top: 40px;
+    right: 48px;
+    z-index: 12;
+    padding: 14px 24px;
+    background: rgba(255, 252, 242, 0.90);
+    border: 4px solid #2b3a4a;
+    box-shadow: 8px 8px 0 rgba(20, 32, 46, 0.3);
+    color: #1f2d3d;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+
+  /* Completion Title Card (bottom-center clear of cottage) */
+  .title-card {
+    position: absolute;
+    bottom: 46px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .title-box {
+    padding: 18px 54px 20px;
+    background: rgba(20, 30, 44, 0.88);
+    border: 5px solid #ffe478;
+    box-shadow: 10px 10px 0 rgba(15, 24, 38, 0.55), 0 16px 38px rgba(0, 0, 0, 0.35);
+    text-align: center;
+  }
+  .title-main {
+    font-size: 76px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 8px;
+    line-height: 1.1;
+    text-shadow: 0 5px 0 #1b2838;
+    padding-left: 8px;
+  }
+  .title-sub {
+    margin-top: 8px;
+    font-size: 26px;
+    font-weight: 800;
+    color: #ffe478;
+    letter-spacing: 3px;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+
+  <div class="hud-tl">
+    <div class="hud-row">
+      <span class="phase-chip" id="phaseChip">地基铺设</span>
+      <span class="block-count" id="blockCount">0 / 200 块</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div class="build-tag" id="buildTag">逐格落位 · 匠心筑造</div>
+  </div>
+
+  <div class="hud-tr" id="hudTr">体素蓝图 · 16×16 原生像素</div>
+
+  <div class="title-card" id="titleCard">
+    <div class="title-box">
+      <div class="title-main" id="doneTitle">体素工坊 · 落成</div>
+      <div class="title-sub" id="doneSub">原生像素方块 · 微缩创客木屋</div>
+    </div>
+  </div>
+</div>
+
+<script src="../../../../shared/lib/three.min.js"></script>
+<script>
+(() => {
+  const DURATION = 5.5;
+  const params = {
+    buildTag: '逐格落位 · 匠心筑造',
+    doneTitle: '体素工坊 · 落成',
+    doneSub: '原生像素方块 · 微缩创客木屋',
+    phaseLabels: ['地基铺设', '原木墙体', '斜顶红瓦', '烟囱点亮'],
+    skyColor: '#86d2ff',
+    roofColor: '#c9593c',
+    windowGlowColor: '#ffcf66',
+  };
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rng = mulberry32(20260505);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutBack = (x) => {
+    const t = clamp(x, 0, 1);
+    const c1 = 1.65, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+
+  const canvas = document.getElementById('gl');
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: true,
+  });
+  renderer.setSize(1280, 720, false);
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#8cd4ff');
+  scene.fog = new THREE.Fog('#b5e6ff', 32, 82);
+
+  const camera = new THREE.PerspectiveCamera(36, 1920 / 1080, 0.2, 160);
+
+  // Crisp 16x16 Voxel Pixel Texture Factory (NearestFilter!)
+  function makeVoxelTex(fn) {
+    const c = document.createElement('canvas');
+    c.width = 16; c.height = 16;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    fn(g);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    return tex;
+  }
+
+  function fillNoise(g, palette, x0 = 0, y0 = 0, w = 16, h = 16) {
+    for (let y = y0; y < y0 + h; y++) {
+      for (let x = x0; x < x0 + w; x++) {
+        g.fillStyle = palette[Math.floor(rng() * palette.length)];
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+  }
+
+  const texGrassTop = makeVoxelTex((g) => fillNoise(g, ['#59b848', '#64c450', '#4da83e', '#72cf5d']));
+  const texDirt = makeVoxelTex((g) => fillNoise(g, ['#8b5e3c', '#7a5032', '#996a45', '#6e472b']));
+  const texGrassSide = makeVoxelTex((g) => {
+    fillNoise(g, ['#8b5e3c', '#7a5032', '#996a45', '#6e472b']);
+    for (let x = 0; x < 16; x++) {
+      const drop = 3 + Math.floor(rng() * 3);
+      for (let y = 0; y < drop; y++) {
+        g.fillStyle = y === 0 ? '#68c954' : '#4fa840';
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+  });
+  const texStone = makeVoxelTex((g) => {
+    fillNoise(g, ['#8d949e', '#7b828c', '#9ea5af', '#6b727c']);
+    g.fillStyle = '#5a6069';
+    g.fillRect(0, 7, 16, 1);
+    g.fillRect(0, 15, 16, 1);
+    g.fillRect(7, 0, 1, 8);
+    g.fillRect(14, 8, 1, 8);
+  });
+  const texLogSide = makeVoxelTex((g) => {
+    for (let x = 0; x < 16; x++) {
+      const col = x % 3 === 0 ? '#5c3c22' : x % 2 === 0 ? '#6f4a2b' : '#7d5533';
+      for (let y = 0; y < 16; y++) {
+        g.fillStyle = rng() > 0.8 ? '#4d311a' : col;
+        g.fillRect(x, y, 1, 1);
+      }
+    }
+  });
+  const texLogTop = makeVoxelTex((g) => {
+    g.fillStyle = '#5c3c22'; g.fillRect(0, 0, 16, 16);
+    g.fillStyle = '#c49866'; g.fillRect(2, 2, 12, 12);
+    g.fillStyle = '#9e7346'; g.fillRect(4, 4, 8, 8);
+    g.fillStyle = '#d4ab78'; g.fillRect(6, 6, 4, 4);
+  });
+  const texPlank = makeVoxelTex((g) => {
+    fillNoise(g, ['#d4a46a', '#c8965b', '#deb076', '#be8a4f']);
+    g.fillStyle = '#8f6234';
+    [3, 7, 11, 15].forEach((y) => g.fillRect(0, y, 16, 1));
+    g.fillRect(5, 0, 1, 4);
+    g.fillRect(12, 4, 1, 4);
+    g.fillRect(3, 8, 1, 4);
+    g.fillRect(10, 12, 1, 4);
+  });
+  const texRoof = makeVoxelTex((g) => {
+    fillNoise(g, ['#c9593c', '#b84b30', '#d8684a', '#a64128']);
+    g.fillStyle = '#85311d';
+    [4, 9, 14].forEach((y) => g.fillRect(0, y, 16, 1));
+    for (let x = 0; x < 16; x += 4) {
+      g.fillRect(x, 0, 1, 5);
+      g.fillRect((x + 2) % 16, 5, 1, 5);
+      g.fillRect(x, 10, 1, 6);
+    }
+  });
+  const texLeaves = makeVoxelTex((g) => fillNoise(g, ['#3d9c44', '#4cb551', '#318238', '#5ec45e', '#2a7030']));
+  const texDoor = makeVoxelTex((g) => {
+    fillNoise(g, ['#7a4b2a', '#6b4022', '#8a5733']);
+    g.fillStyle = '#4a2b16';
+    g.fillRect(0, 0, 16, 1); g.fillRect(0, 15, 16, 1);
+    g.fillRect(0, 0, 1, 16); g.fillRect(15, 0, 1, 16);
+    g.fillStyle = '#a8d8f0';
+    g.fillRect(4, 3, 8, 5);
+    g.fillStyle = '#ffd452';
+    g.fillRect(12, 9, 2, 2);
+  });
+  const texWindowOff = makeVoxelTex((g) => {
+    g.fillStyle = '#634125'; g.fillRect(0, 0, 16, 16);
+    g.fillStyle = '#8fd4f5'; g.fillRect(2, 2, 12, 12);
+    g.fillStyle = '#ffffff'; g.fillRect(3, 3, 3, 2); g.fillRect(3, 5, 2, 2);
+    g.fillStyle = '#634125'; g.fillRect(7, 2, 2, 12); g.fillRect(2, 7, 12, 2);
+  });
+  const texWindowOn = makeVoxelTex((g) => {
+    g.fillStyle = '#5c3b20'; g.fillRect(0, 0, 16, 16);
+    g.fillStyle = '#ffe27a'; g.fillRect(2, 2, 12, 12);
+    g.fillStyle = '#fff9d6'; g.fillRect(4, 4, 8, 8);
+    g.fillStyle = '#5c3b20'; g.fillRect(7, 2, 2, 12); g.fillRect(2, 7, 12, 2);
+  });
+
+  // Materials
+  const matGrass = [
+    new THREE.MeshStandardMaterial({ map: texGrassSide, roughness: 0.85 }),
+    new THREE.MeshStandardMaterial({ map: texGrassSide, roughness: 0.85 }),
+    new THREE.MeshStandardMaterial({ map: texGrassTop, roughness: 0.85 }),
+    new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({ map: texGrassSide, roughness: 0.85 }),
+    new THREE.MeshStandardMaterial({ map: texGrassSide, roughness: 0.85 }),
+  ];
+  const matDirt = new THREE.MeshStandardMaterial({ map: texDirt, roughness: 0.9 });
+  const matStone = new THREE.MeshStandardMaterial({ map: texStone, roughness: 0.85 });
+  const matLog = [
+    new THREE.MeshStandardMaterial({ map: texLogSide, roughness: 0.82 }),
+    new THREE.MeshStandardMaterial({ map: texLogSide, roughness: 0.82 }),
+    new THREE.MeshStandardMaterial({ map: texLogTop, roughness: 0.82 }),
+    new THREE.MeshStandardMaterial({ map: texLogTop, roughness: 0.82 }),
+    new THREE.MeshStandardMaterial({ map: texLogSide, roughness: 0.82 }),
+    new THREE.MeshStandardMaterial({ map: texLogSide, roughness: 0.82 }),
+  ];
+  const matPlank = new THREE.MeshStandardMaterial({ map: texPlank, roughness: 0.78 });
+  const matRoof = new THREE.MeshStandardMaterial({ map: texRoof, roughness: 0.75 });
+  const matLeaves = new THREE.MeshStandardMaterial({ map: texLeaves, roughness: 0.85 });
+  const matDoor = new THREE.MeshStandardMaterial({ map: texDoor, roughness: 0.72 });
+  const matWindow = new THREE.MeshStandardMaterial({
+    map: texWindowOff,
+    emissive: '#ffae2b',
+    emissiveMap: texWindowOn,
+    emissiveIntensity: 0.0,
+    roughness: 0.35,
+  });
+  const matLantern = new THREE.MeshStandardMaterial({
+    color: '#ffe585',
+    emissive: '#ffaa22',
+    emissiveIntensity: 0.9,
+    roughness: 0.3,
+  });
+
+  // Lighting
+  const hemi = new THREE.HemisphereLight('#dff4ff', '#5d8a4b', 1.38);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight('#fff6dc', 2.15);
+  sun.position.set(14, 22, 16);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 2;
+  sun.shadow.camera.far = 65;
+  sun.shadow.camera.left = -16;
+  sun.shadow.camera.right = 16;
+  sun.shadow.camera.top = 16;
+  sun.shadow.camera.bottom = -16;
+  sun.shadow.bias = -0.0006;
+  scene.add(sun);
+
+  // Warm interior window light (fades in when cottage finishes!)
+  const warmHouseLight = new THREE.PointLight('#ffbb44', 0, 14, 1.0);
+  warmHouseLight.position.set(0, 2.2, 3.8);
+  scene.add(warmHouseLight);
+
+  const unitBox = new THREE.BoxGeometry(1, 1, 1);
+
+  // 1. STATIC ENVIRONMENT: Terraced Voxel Grass Hillside, Trees, Flowers, Path & Clouds
+  const envGroup = new THREE.Group();
+  scene.add(envGroup);
+
+  function addStaticBlock(x, y, z, mat) {
+    const m = new THREE.Mesh(unitBox, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    envGroup.add(m);
+  }
+
+  // Lush terraced grass island (-8..8 in x, -7..7 in z)
+  for (let x = -7; x <= 7; x++) {
+    for (let z = -6; z <= 6; z++) {
+      const dist = Math.hypot(x * 0.85, z);
+      if (dist > 7.4) continue;
+      const isUpper = dist < 5.5;
+      const topY = isUpper ? 0 : -1;
+      const isPath = (x === 0 || x === 1) && z >= 3 && z <= 5 && isUpper;
+      addStaticBlock(x, topY, z, isPath ? matStone : matGrass);
+      if (isUpper) addStaticBlock(x, -1, z, matDirt);
+      addStaticBlock(x, -2, z, matDirt);
+    }
+  }
+
+  // Two Charming Voxel Oak Trees framing the cottage
+  function addVoxelTree(tx, ty, tz) {
+    for (let h = 1; h <= 4; h++) addStaticBlock(tx, ty + h, tz, matLog);
+    for (let dx = -1; dx <= 1; dx++) {
+      for (let dz = -1; dz <= 1; dz++) {
+        addStaticBlock(tx + dx, ty + 4, tz + dz, matLeaves);
+        addStaticBlock(tx + dx, ty + 5, tz + dz, matLeaves);
+      }
+    }
+    addStaticBlock(tx, ty + 6, tz, matLeaves);
+    addStaticBlock(tx + 1, ty + 4, tz + 2, matLeaves);
+    addStaticBlock(tx - 2, ty + 4, tz, matLeaves);
+  }
+  addVoxelTree(-5, 0, -2);
+  addVoxelTree(5, 0, -3);
+
+  // Tiny voxel wildflowers on the grass
+  const flowerCols = ['#ff526b', '#ffe047', '#ffffff', '#ff8c42'];
+  [[-4, 2], [-3, 4], [4, 2], [4, 4], [-5, 1], [3, 4], [-2, 4]].forEach(([fx, fz], i) => {
+    const stem = new THREE.Mesh(
+      new THREE.BoxGeometry(0.14, 0.32, 0.14),
+      new THREE.MeshStandardMaterial({ color: '#399e42', roughness: 0.8 })
+    );
+    stem.position.set(fx, 0.66, fz);
+    envGroup.add(stem);
+    const pet = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.22, 0.28),
+      new THREE.MeshStandardMaterial({ color: flowerCols[i % flowerCols.length], roughness: 0.6 })
+    );
+    pet.position.set(fx, 0.88, fz);
+    envGroup.add(pet);
+  });
+
+  // Flat Blocky Voxel Clouds floating overhead
+  const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, emissive: '#e6f5ff', emissiveIntensity: 0.35 });
+  const clouds = [];
+  [[-12, 11, -14, 6, 3], [8, 12.5, -16, 7, 3.5], [16, 10.5, -6, 5, 2.5], [-16, 12, -2, 5.5, 3]].forEach(([cx, cy, cz, cw, cd]) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.7, cd), cloudMat);
+    m.position.set(cx, cy, cz);
+    scene.add(m);
+    clouds.push({ m, x0: cx });
+  });
+
+  // 2. ANIMATED COTTAGE BUILD LIST (Foundation -> Walls & Windows -> Pitched Roof -> Chimney!)
+  const buildBlocks = [];
+  function pushBlock(x, y, z, mat, order, isWindow = false) {
+    const m = new THREE.Mesh(unitBox, mat);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    scene.add(m);
+    buildBlocks.push({ mesh: m, x, y, z, order, isWindow, t0: 0 });
+  }
+
+  // House footprint: x in [-3..3] (width 7), z in [-2..2] (depth 5), resting on y=0 grass -> foundation y=1
+  // Layer 1: Cobblestone foundation (y = 1)
+  for (let x = -3; x <= 3; x++) {
+    for (let z = -2; z <= 2; z++) {
+      const edge = Math.abs(x) === 3 || Math.abs(z) === 2;
+      if (edge) pushBlock(x, 1, z, matStone, 10 + (x + 3) + (z + 2) * 0.4);
+    }
+  }
+  // Front stone porch steps
+  pushBlock(0, 1, 3, matStone, 19);
+  pushBlock(1, 1, 3, matStone, 19.5);
+
+  // Layers 2..4: Corner oak logs + Plank walls + Door + Glowing Glass Windows!
+  for (let y = 2; y <= 4; y++) {
+    for (let x = -3; x <= 3; x++) {
+      for (let z = -2; z <= 2; z++) {
+        const onX = Math.abs(x) === 3;
+        const onZ = Math.abs(z) === 2;
+        if (!onX && !onZ) continue;
+
+        const isCorner = onX && onZ;
+        const isDoor = z === 2 && x === 0 && (y === 2 || y === 3);
+        const isFrontWin = z === 2 && (x === -2 || x === 2) && y === 3;
+        const isSideWin = onX && z === 0 && y === 3;
+        const isBackWin = z === -2 && (x === -1 || x === 1) && y === 3;
+
+        let mat = matPlank;
+        let isWin = false;
+        if (isCorner) mat = matLog;
+        else if (isDoor) mat = matDoor;
+        else if (isFrontWin || isSideWin || isBackWin) { mat = matWindow; isWin = true; }
+
+        pushBlock(x, y, z, mat, 30 + (y - 2) * 28 + (x + 3) * 1.4 + (z + 2) * 0.8, isWin);
+      }
+    }
+  }
+
+  // Warm porch lantern hanging next to front door
+  const lanternMesh = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.52, 0.38), matLantern);
+  scene.add(lanternMesh);
+  buildBlocks.push({ mesh: lanternMesh, x: 1.2, y: 3.1, z: 2.68, order: 118, isWindow: true, t0: 0 });
+
+  // Gable end triangles (y = 5, 6 at x = -3 and x = 3)
+  for (let x of [-3, 3]) {
+    for (let z = -1; z <= 1; z++) pushBlock(x, 5, z, matPlank, 125 + Math.abs(x));
+    pushBlock(x, 6, 0, matPlank, 148 + Math.abs(x));
+  }
+
+  // Pitched Stepped Terracotta Roof (overhanging eaves x in [-4..4], z stepping inward from -3..3)
+  const roofRows = [
+    { y: 5, zs: [-3, 3], ord: 130 },
+    { y: 6, zs: [-2, 2], ord: 155 },
+    { y: 7, zs: [-1, 1], ord: 180 },
+    { y: 8, zs: [0], ord: 205 },
+  ];
+  roofRows.forEach((row) => {
+    row.zs.forEach((z) => {
+      for (let x = -4; x <= 4; x++) {
+        pushBlock(x, row.y, z, matRoof, row.ord + (x + 4) * 1.1);
+      }
+    });
+  });
+
+  // Final Hero Piece: Stone Chimney (x = -2, z = -1, y = 7..9) slamming in last!
+  pushBlock(-2, 7, -1, matStone, 232);
+  pushBlock(-2, 8, -1, matStone, 238);
+  pushBlock(-2, 9, -1, matStone, 246);
+
+  // Assign deterministic drop times across [0.02s .. 3.05s]
+  // Note: first ~28 blocks start pre-landed or landing right at t=0.05..0.25 so t=0.15s is already super rich!
+  buildBlocks.sort((a, b) => a.order - b.order);
+  const totalBlocks = buildBlocks.length;
+  buildBlocks.forEach((b, idx) => {
+    if (idx < 24) {
+      b.t0 = -0.25 + (idx / 24) * 0.35; // Foundation almost complete & active at t=0.15s!
+    } else if (idx >= totalBlocks - 3) {
+      // Chimney slams in dramatically at 2.88..3.08s
+      b.t0 = 2.86 + (idx - (totalBlocks - 3)) * 0.1;
+    } else {
+      const k = (idx - 24) / (totalBlocks - 27);
+      b.t0 = 0.14 + k * 2.66;
+    }
+  });
+
+  // Voxel dust puff cubes bursting when chimney slams in (t = 3.12s)
+  const dustCubes = [];
+  const dustMat = new THREE.MeshStandardMaterial({ color: '#f0ece1', roughness: 0.9, transparent: true, opacity: 0.9 });
+  for (let i = 0; i < 16; i++) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.32), dustMat.clone());
+    scene.add(m);
+    dustCubes.push({
+      mesh: m,
+      ang: (i / 16) * Math.PI * 2,
+      spd: 1.8 + rng() * 2.4,
+      up: 1.2 + rng() * 2.0,
+    });
+  }
+
+  // Rising white voxel smoke cubes from chimney (t >= 3.25s)
+  const smokeCubes = [];
+  for (let i = 0; i < 9; i++) {
+    const m = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 0.55, 0.55),
+      new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.9, transparent: true, opacity: 0 })
+    );
+    scene.add(m);
+    smokeCubes.push(m);
+  }
+
+  // DOM refs
+  const phaseChip = document.getElementById('phaseChip');
+  const blockCount = document.getElementById('blockCount');
+  const progFill = document.getElementById('progFill');
+  const buildTag = document.getElementById('buildTag');
+  const titleCard = document.getElementById('titleCard');
+  const doneTitle = document.getElementById('doneTitle');
+  const doneSub = document.getElementById('doneSub');
+
+  function applyParams() {
+    buildTag.textContent = params.buildTag;
+    doneTitle.textContent = params.doneTitle;
+    doneSub.textContent = params.doneSub;
+  }
+  applyParams();
+
+  function seek(rawT) {
+    const t = clamp(rawT, 0, DURATION);
+
+    // 1. Clouds gently drift
+    clouds.forEach((c, idx) => {
+      c.m.position.x = c.x0 + t * (0.45 + idx * 0.08);
+    });
+
+    // 2. Drop & elastic bounce every voxel block deterministically
+    let placed = 0;
+    buildBlocks.forEach((b) => {
+      const age = t - b.t0;
+      if (age <= 0) {
+        b.mesh.visible = false;
+      } else {
+        b.mesh.visible = true;
+        const dropDur = 0.34;
+        const k = clamp(age / dropDur, 0, 1);
+        const dropY = lerp(7.5, 0, k * k);
+        // Elastic squash-and-bounce right upon landing!
+        let scX = 1, scY = 1, scZ = 1;
+        if (k < 1) {
+          scY = lerp(0.5, 1.15, k);
+          scX = scZ = lerp(0.5, 0.92, k);
+        } else {
+          const bAge = clamp((age - dropDur) / 0.24, 0, 1);
+          const sq = Math.sin(bAge * Math.PI) * (1 - bAge) * 0.24;
+          scY = 1 - sq;
+          scX = scZ = 1 + sq * 0.55;
+        }
+        b.mesh.position.set(b.x, b.y + dropY, b.z);
+        b.mesh.scale.set(scX, scY, scZ);
+        if (k >= 0.95) placed++;
+      }
+    });
+
+    // 3. Chimney landing dust burst (t = 3.16s)
+    const dAge = t - 3.16;
+    dustCubes.forEach((d) => {
+      if (dAge > 0 && dAge < 0.8) {
+        const life = dAge / 0.8;
+        d.mesh.visible = true;
+        d.mesh.position.set(
+          -2 + Math.cos(d.ang) * d.spd * dAge,
+          9.2 + d.up * dAge - 3.0 * dAge * dAge,
+          -1 + Math.sin(d.ang) * d.spd * dAge
+        );
+        d.mesh.scale.setScalar(1 - life * 0.7);
+        d.mesh.material.opacity = (1 - life) * 0.88;
+      } else {
+        d.mesh.visible = false;
+      }
+    });
+
+    // 4. Warm golden window illumination + rising voxel smoke cubes (t >= 3.25s)
+    const litK = smoothstep(3.25, 3.75, t);
+    matWindow.map = litK > 0.35 ? texWindowOn : texWindowOff;
+    matWindow.emissiveIntensity = litK * 1.15;
+    warmHouseLight.intensity = litK * 24;
+
+    smokeCubes.forEach((sm, i) => {
+      const sAge = t - 3.22;
+      if (sAge > 0) {
+        const cyc = (sAge * 0.55 + i / smokeCubes.length) % 1;
+        sm.visible = true;
+        sm.position.set(
+          -2 + Math.sin(cyc * 5 + i) * 0.45 + cyc * 0.8,
+          9.7 + cyc * 4.4,
+          -1 + Math.cos(cyc * 4 + i) * 0.35
+        );
+        const sc = 0.55 + cyc * 1.15;
+        sm.scale.setScalar(sc);
+        sm.rotation.set(cyc * 1.5, cyc * 2.2, 0);
+        sm.material.opacity = Math.sin(cyc * Math.PI) * 0.78 * litK;
+      } else {
+        sm.visible = false;
+      }
+    });
+
+    // 5. Silky Orbital Crane Camera (generous headroom for chimney + smoke!)
+    const orbit = lerp(-0.56, 0.48, smoothstep(0, 5.5, t));
+    const radius = lerp(23.8, 22.8, smoothstep(0.5, 4.4, t));
+    const camY = lerp(12.2, 11.4, smoothstep(0.5, 4.4, t));
+    camera.position.set(Math.sin(orbit) * radius, camY, Math.cos(orbit) * radius);
+    camera.lookAt(0, 4.35, 0.2);
+
+    // 6. HUD & Completion Title Card
+    const pct = clamp(placed / totalBlocks, 0, 1);
+    blockCount.textContent = `${placed} / ${totalBlocks} 块`;
+    progFill.style.width = `${Math.round(pct * 100)}%`;
+
+    const phIdx = t < 0.75 ? 0 : t < 1.75 ? 1 : t < 2.9 ? 2 : 3;
+    phaseChip.textContent = params.phaseLabels[phIdx] || '竣工点亮';
+    phaseChip.style.background = phIdx === 3 && t > 3.3 ? '#ffe052' : '#4cd964';
+
+    const titleAge = (t - 3.35) / 0.42;
+    if (titleAge <= 0) {
+      titleCard.style.opacity = '0';
+    } else {
+      const sc = easeOutBack(Math.min(1, titleAge));
+      titleCard.style.opacity = smoothstep(0, 0.3, titleAge).toFixed(3);
+      titleCard.style.transform = `translateX(-50%) scale(${sc.toFixed(3)})`;
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  let rafId = null;
+  let paused = new URLSearchParams(location.search).get('render') === '1';
+  window.__timelines = {
+    main: {
+      duration: DURATION,
+      seek,
+      pause() {
+        paused = true;
+        if (rafId) cancelAnimationFrame(rafId);
+      },
+    },
+  };
+
+  seek(0.15);
+
+  fetch('./params.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d && typeof d === 'object') {
+        Object.assign(params, d);
+        applyParams();
+        seek(0.15);
+      }
+    })
+    .catch(() => {});
+
+  if (!paused) {
+    let start = null;
+    function loop(ts) {
+      if (paused) return;
+      if (start === null) start = ts;
+      seek(((ts - start) / 1000) % DURATION);
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

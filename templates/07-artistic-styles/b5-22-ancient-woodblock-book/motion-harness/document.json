@@ -1,0 +1,40 @@
+{
+  "version": 2,
+  "compositionId": "b5-22-ancient-woodblock-book",
+  "revision": 0,
+  "rootInstanceId": "060eb463-6233-5af2-8670-7b41b9a60d30",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "060eb463-6233-5af2-8670-7b41b9a60d30": {
+      "componentId": "b5-22-ancient-woodblock-book-scene",
+      "values": {
+        "title": "典籍印记",
+        "subtitle": "明清线装雕版活字开篇",
+        "spineTitle": "焕影刻本",
+        "volume": "卷之一",
+        "colophon": "古籍线装 · 雕版活字刊行",
+        "sealTop": "焕影藏书",
+        "sealBottom": "雕版珍本",
+        "columns": [
+          "纸墨传千年，刀笔刻风华。",
+          "一字一印痕，万卷启新章。",
+          "乌丝栏界正，鱼尾版心明。",
+          "朱笔点句读，文脉自长青。",
+          "观古今之变，承匠心之道。",
+          "开卷见山河，细品书香远。"
+        ],
+        "duration": 5.5,
+        "coverTime": 3.9
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "rank": 121,
+  "slug": "b5-01-retro-street-mission",
+  "title_zh": "千禧年街头开放世界任务结算",
+  "subtitleTag": "千禧街头任务",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 4.2,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
+  "hasStyleBible": true
+}

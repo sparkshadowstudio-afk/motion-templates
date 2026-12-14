@@ -1,0 +1,16 @@
+{
+  "titleLine1": "核心系统",
+  "titleLine2": "信号同步",
+  "subLabel": "相位锁定　／　全域同步",
+  "headerLeft": "地形回波",
+  "headerRight": "轨道捕获",
+  "chassisBadge": "八三型　·　绿磷显像管",
+  "phosphorMain": "#39ff86",
+  "phosphorBright": "#e1ffed",
+  "phosphorDim": "#0c502c",
+  "curvature": 1,
+  "scanlines": 1,
+  "bloom": 1,
+  "duration": 5.5,
+  "coverTime": 4.1
+}

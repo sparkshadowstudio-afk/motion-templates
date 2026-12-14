@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "compositionId": "b5-16-song-green-landscape-scroll",
+  "revision": 0,
+  "rootInstanceId": "d7d0e0cb-7b50-575c-b798-eee627198edc",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "d7d0e0cb-7b50-575c-b798-eee627198edc": {
+      "componentId": "b5-16-song-green-landscape-scroll-scene",
+      "values": {
+        "title": "千里青绿",
+        "subtitle": "见山见水·宋韵长卷",
+        "inscription": "岁次丙午·焕影雅集",
+        "sealText": "焕影",
+        "sealSub": "青绿",
+        "silkBase": "#E5D5B0",
+        "azurite": "#1C4F63",
+        "malachite": "#367E66",
+        "ochre": "#B6824C",
+        "vermilion": "#B92B22",
+        "seed": 1113,
+        "duration": 5.5
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

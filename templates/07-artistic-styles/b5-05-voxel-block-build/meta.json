@@ -1,0 +1,17 @@
+{
+  "rank": 125,
+  "slug": "b5-05-voxel-block-build",
+  "title_zh": "体素方块逐格拼装微缩建筑",
+  "subtitleTag": "体素逐格搭建",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 4.1,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
+  "hasStyleBible": true
+}

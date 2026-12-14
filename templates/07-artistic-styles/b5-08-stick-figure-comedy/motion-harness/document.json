@@ -1,0 +1,26 @@
+{
+  "version": 2,
+  "compositionId": "b5-08-stick-figure-comedy",
+  "revision": 0,
+  "rootInstanceId": "678492ce-f80f-54b0-911b-7c61cfbfa2af",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "678492ce-f80f-54b0-911b-7c61cfbfa2af": {
+      "componentId": "b5-08-stick-figure-comedy-scene",
+      "values": {
+        "inkColor": "#191e20",
+        "scarfColor": "#cf3626",
+        "punchline": "推一下。"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

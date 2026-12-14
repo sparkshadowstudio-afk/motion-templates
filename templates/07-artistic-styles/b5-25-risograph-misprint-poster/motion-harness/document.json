@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "compositionId": "b5-25-risograph-misprint-poster",
+  "revision": 0,
+  "rootInstanceId": "289cd106-3b12-540c-8245-9c2062516516",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "289cd106-3b12-540c-8245-9c2062516516": {
+      "componentId": "b5-25-risograph-misprint-poster-scene",
+      "values": {
+        "titleLine1": "独立印记",
+        "titleLine2": "双色叠印",
+        "eyebrow": "孔版印刷工坊 · 双色半调套印 · NO.025",
+        "subCaption": "荧光粉 #FF48B0 × 电光钴蓝 #0078BF 叠印出深紫第三色",
+        "editionTag": "限量版次 ED. 025 / 150",
+        "footerLeft": "150 LPI 半调网屏 · 再生粗纹纸",
+        "footerRight": "焕影独立印刷美学 · 2026",
+        "paperColor": "#F4EFE3",
+        "inkPink": "#FF48B0",
+        "inkBlue": "#0078BF",
+        "misprintPx": 4.5,
+        "duration": 5.5
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

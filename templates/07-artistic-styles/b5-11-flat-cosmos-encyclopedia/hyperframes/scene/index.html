@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>荧光扁平宇宙行星尺度百科</title>
+<style>
+@font-face{font-family:SC;src:url('../../../../shared/fonts/NotoSansSC.ttf');font-weight:100 900}
+body{margin:0;background:#050914;overflow:hidden}
+canvas{position:absolute;inset:0;width:min(100vw,177.77778vh);height:min(56.25vw,100vh);margin:auto}
+</style></head><body>
+<canvas width="1920" height="1080"></canvas>
+<script src="../../../../shared/lib/three.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const defaults={"question":["地月之间","放得下","七颗行星吗？"],"middle":"把它们排成一列……","answer":"月球在远地点时，放得下。","note":"按平均直径排列   ·   不计行星环   ·   还余约 17,400 km","names":["地球","水星","金星","火星","木星","土星","天王星","海王星","月球"],"accent":"#74f5ed"};
+let P=defaults;
+const W=1920,H=1080,canvas=document.querySelector('canvas'),c=canvas.getContext('2d');
+const pi=Math.PI,tau=2*pi,{sin,cos,pow,exp,sqrt,abs}=Math;
+const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,k)=>a+(b-a)*k;
+function ease(a,b,t){const u=clamp((t-a)/(b-a));return u*u*(3-2*u)}
+function rng(seed){return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)}
+function layer(w=W,h=H){let el=document.createElement('canvas');el.width=w;el.height=h;return el}
+function label(str,x,y,size,color,weight=500,align='left',spacing=0){
+ c.save();c.font=weight+' '+size+'px SC';c.letterSpacing=spacing+'px';c.fillStyle=color;c.textAlign=align;c.fillText(str,x,y);c.restore()
+}
+function line(x,y,u,v,color,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.lineWidth=w;c.strokeStyle=color;c.stroke()}
+function halo(x,y,r,col,sy=1){
+ c.save();c.translate(x,y);c.scale(1,sy);let g=c.createRadialGradient(0,0,0,0,0,r);
+ g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore()
+}
+const T=THREE,renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
+renderer.setSize(W,H,false);
+const scene=new T.Scene(),V=T.Vector3;
+function mesh(geo,mat,parent=scene){
+ const m=new T.Mesh(geo,mat);parent.add(m);return m
+}
+function project(x,y,z){let v=new V(x,y,z).project(camera);return [(1+v.x)*960,(1-v.y)*540]}
+const camera=new T.OrthographicCamera(0,W,H,0,.1,100);
+camera.position.z=20;
+const sky=layer(1200,675),g=sky.getContext('2d'),rd=rng(5919);
+const field=Float32Array.from({length:65536},rd);
+function value(x,y){
+ let i=((y|0)*256+(x|0))&65535,u=x%1,v=y%1;
+ return mix(mix(field[i],field[(i+1)&65535],u),mix(field[(i+256)&65535],field[(i+257)&65535],u),v)
+}
+let pic=g.createImageData(1200,675);
+for(let y=0;y<675;y++)for(let x=0;x<1200;x++){
+ let u=x/1200,v=y/675,f=0;
+ for(let k=0;k<7;k++){let z=2**k;f+=value(12+u*6*z,30+v*5*z)*.56**k}
+ let l=v+.42*u-.68+f*.22-.12*sin(u*6+f*2);
+ let a=Math.max(0,f-.54)*exp(-l*l*13),b=Math.max(0,1.2-f)*exp(-((l-.34)**2)*9);
+ let d=rd()*3;
+ pic.data.set([4+d+30*a+54*b,8+d+76*a+13*b,30+d+118*a+75*b,255],4*(y*1200+x))
+}
+g.putImageData(pic,0,0);
+const fragment=`
+varying vec2 coord;
+uniform float time;
+uniform float id;
+uniform float extent;
+float hash(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
+}
+float fb(vec2 p){
+ float a=0.,w=.52;
+ for(int i=0;i<5;i++){a+=noise(p)*w;p=mat2(1.8,-1.,1.,1.8)*p+1.7;w*=.5;}
+ return a;
+}
+void main(){
+ vec2 p=coord*extent;
+ float angle=id==5.?-.59:id==6.?-1.47:.16;
+ p=mat2(cos(angle),sin(angle),-sin(angle),cos(angle))*p;
+ float r=length(p);
+ if(id==5.||id==6.){
+  float ring=length(p*vec2(1.,id==5.?4.6:3.));
+  if((r>=1.||p.y<0.&&id==5.)&&ring>1.20&&ring<1.88){
+   float k=.43+.26*sin(ring*82.)+.17*sin(ring*198.+time*.7)+.16*noise(vec2(ring*640.,time*.7));
+   float a=(ring>1.57&&ring<1.63)?.08:.42+.46*k;
+   if(id==6.){a*=.64*smoothstep(.6,.94,sin(ring*82.));if(r<1.||ring>1.62)discard;}
+   vec3 light=mix(vec3(.64,.46,.68),vec3(1.,.89,.64),k);
+   if(id==6.)light=vec3(.45,1.,.92);
+   if(p.x>.14&&p.y<0.&&r<1.27)light*=.56;
+   gl_FragColor=vec4(light,a);return;
+  }
+ }
+ if(r>1.)discard;
+ vec3 n=vec3(p,sqrt(max(0.,1.-r*r)));
+ vec2 uv=vec2(atan(n.x,n.z)+time*.23,asin(n.y));
+ float v=fb(uv*4.);
+ float stripe=uv.y+.052*fb(uv*vec2(4.,9.))+.019*sin(uv.x*5.+uv.y*7.+time);
+ float fine=fb(vec2(uv.x*4.,stripe*72.));
+ float bands=.5+.25*cos(stripe*26.)+.15*sin(stripe*50.)+.1*cos(stripe*134.)+.65*(fine-.5);
+ vec3 paint;
+ vec3 air=vec3(.33,.82,1.);
+ if(id==0.){
+  float land=fb(uv*2.4+vec2(.8,5.3));
+  paint=mix(vec3(.02,.17,.66),vec3(.04,.85,.95),smoothstep(.22,.54,land));
+  paint=mix(paint,mix(vec3(.13,.72,.5),vec3(.91,.84,.42),smoothstep(.53,.78,land)),smoothstep(.527,.542,land));
+  float cloud=fb(vec2(uv.x*3.2+time*.14,uv.y*9.+1.3*v));
+  paint=mix(paint,vec3(.93,1.,1.),smoothstep(.51,.73,cloud)+.44*smoothstep(.83,.98,abs(p.y)));
+ }else if(id==4.){
+  paint=mix(vec3(.76,.20,.22),vec3(1.,.88,.61),smoothstep(.13,.72,bands));
+  paint=mix(paint,vec3(1.,.99,.87),smoothstep(.59,.94,bands));
+  float spot=length((uv-vec2(.99,-.25))*vec2(4.1,7.1))+.72*fine;
+  paint=mix(paint,vec3(.93,.23,.10)+.17*sin(spot*17.),1.-smoothstep(.78,1.2,spot));
+  air=vec3(1.,.51,.31);
+ }else if(id==5.){
+  paint=mix(vec3(.73,.43,.23),vec3(1.,.96,.66),.32+.67*bands);
+  paint*=1.-.25*smoothstep(.18,.22,-p.y)*(1.-smoothstep(.38,.4,-p.y));air=vec3(1.,.72,.4);
+ }else if(id==6.)paint=mix(vec3(0.,.74,.85),vec3(.69,1.,.93),v+.22*bands);
+ else if(id==7.)paint=mix(vec3(.09,.15,.83),vec3(.07,.75,1.),.89*bands);
+ else if(id==3.){paint=mix(vec3(.86,.21,.08),vec3(1.,.65,.34),v);air=vec3(1.,.37,.23);}
+ else if(id==2.){paint=mix(vec3(.99,.42,.06),vec3(1.,.97,.62),bands);air=vec3(1.,.72,.36);}
+ else paint=vec3(.58,.56,.62)+.58*(v-.33);
+ float d=dot(n,normalize(vec3(-.71,.52,.48)));
+ float ink=.32+.68*smoothstep(-.32,.81,d);
+ ink=mix(ink,floor(ink*9.)/9.,.33);
+ vec3 col=mix(vec3(.055,.037,.207),paint*ink,.47+.53*smoothstep(-.45,.11,d));
+ col+=air*pow(1.-n.z,2.7)*(.51+.49*max(0.,d));
+ col+=.063*(hash(gl_FragCoord.xy)-.5)+.022*sin(gl_FragCoord.y*1.55+sin(gl_FragCoord.x*.17));
+ gl_FragColor=vec4(col,1.);
+}`;
+const time={value:0};
+const radii=[6371,2439.4,6051.8,3389.5,69911,58232,25362,24622,1737];
+const total=2*radii.slice(1,-1).reduce((a,b)=>a+b,0),gap=405500-radii[0]-radii[8],spare=gap-total;
+let edge=radii[0]+spare/2;
+const planets=radii.map((r,i)=>{
+ let e=i===5||i===6?1.9:1.01;
+ let globe=mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
+  transparent:true,depthWrite:false,uniforms:{time,id:{value:i},extent:{value:e}},
+  vertexShader:'varying vec2 coord;void main(){coord=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:fragment
+ }));
+ globe.renderOrder=i===5?10:i;
+ let center=i===0?0:i===8?405500:edge+r;
+ if(i>0&&i<8)edge+=2*r;
+ return {globe,center,e,r}
+});
+function draw(t){
+ time.value=t;
+ let pull=ease(.36,3.73,t),finish=ease(3.48,4.22,t);
+ let scale=.00399*pow(15.8,1-pull)*(1+.026*ease(3.65,5.5,t));
+ let start=mix(604,960-202750*scale,pull**6),baseline=548+36*sin(pi*pull);
+ c.drawImage(sky,-107*pull,-61*pull,W+110,H+65);
+ let rand=rng(91);
+ for(let j=0;j<1590;j++){
+  let size=rand()**5*1.78+.45,x=((rand()*W+W-(pull*57+t*2)*size)%W),y=rand()*H;
+  c.globalAlpha=.26+rand()*.69;c.fillStyle='#d3eeff';c.fillRect(x,y,size,size);
+  if(j%67===0){halo(x,y,22,'#62cbff77');line(x-7,y,x+7,y,'#a4eefe',1);line(x,y-7,x,y+7,'#a4eefe',1)}
+ }
+ c.globalAlpha=1;
+ planets.forEach(({globe,e,center,r},i)=>{
+  let radius=r*scale,x=start+center*scale;
+  let drift=i===0||i===8?0:(1-ease(.44+i*.22,1.47+i*.27,t))*(radius+920)*(i%2?-1:1);
+  let y=baseline+drift;
+  globe.position.set(x,H-y,0);globe.scale.setScalar(radius*e);
+  globe.visible=x-radius*e<W&&x+radius*e>0&&abs(drift)<H+radius*e;
+  if(globe.visible){
+   c.save();c.globalCompositeOperation='screen';
+   halo(x,y,radius*1.4+12,i===4||i===5?'#ff734e88':'#249bffbc');
+   halo(x,y,radius*1.074+3,i===4||i===5?'#ffa566cc':'#5bf4fffa');
+   c.restore()
+  }
+ });
+ renderer.render(scene,camera);c.drawImage(renderer.domElement,0,0);
+ let text='#fff8ef',ice=P.accent;
+ c.shadowColor='#020622';c.shadowBlur=12;
+ c.globalAlpha=1-ease(.68,1.36,t);
+ label(P.question[0],1110,451,77,text,820);
+ label(P.question[1],1110,565,88,ice,900);
+ label(P.question[2],1110,674,77,text,820);
+ c.globalAlpha=ease(1.33,1.82,t)*(1-ease(2.79,3.28,t));
+ label(P.middle,96,163,54,text,700);
+ c.globalAlpha=ease(3.12,3.64,t);
+ label(P.answer,960,130,68,text,800,'center',2);
+ label(P.note,960,191,28,ice,550,'center',2);
+ let pts=[[0,-30,407],[1,-33,708],[2,31,344],[3,1,772],[4,0,905],[5,66,882],[6,48,765],[7,12,349],[8,9,709]];
+ pts.forEach(([i,dx,y])=>{
+  let {r,center}=planets[i],x=start+scale*center,dir=Math.sign(y-baseline),end=y-(dir>0?39:-15);
+  c.globalAlpha=ease(3.26+i*.045,3.73+i*.045,t);
+  line(x,baseline+dir*(r*scale+8),x+dx,end,'#beeaffb0',1.45);
+  label(P.names[i],x+dx,y,27,i===0||i===8?ice:text,600,'center',2)
+ });
+ c.globalAlpha=finish;
+ let left=start+6371*scale,right=start+(405500-1737)*scale;
+ line(left,950,right,950,ice,1.7);
+ for(let i=0;i<=40;i++){
+  let x=mix(left,right,i/40),h=i%5===0?11:4;
+  line(x,950-h,x,950+h,ice,1.6)
+ }
+ label('地月表面间距约 '+gap.toLocaleString('en-US')+' km      /      七星直径合计约 '+Math.round(total).toLocaleString('en-US')+' km',960,1016,31,text,530,'center',1);
+ c.globalAlpha=1;
+}
+
+let last=0,playing=false,origin;
+function seek(t){last=Math.min(5.5,Math.max(0,+t||0));c.reset();draw(last)}
+function pause(){playing=false}
+function loop(ms){
+ if(!playing||window.__RENDER_MODE__)return;
+ if(origin===undefined)origin=ms-last*1000;
+ seek(((ms-origin)/1000)%5.5);requestAnimationFrame(loop)
+}
+window.__timelines={main:{duration:5.5,seek,pause}};
+seek(0);
+window.sceneReady=Promise.all([
+ fetch('./params.json').then(r=>r.ok?r.json():defaults).catch(()=>defaults),
+ document.fonts.load('700 64px SC').catch(()=>[])
+]).then(([data])=>{
+ P={...defaults,...data};seek(last);
+ if(!new URLSearchParams(location.search).has('render')&&!window.__RENDER_MODE__){playing=true;requestAnimationFrame(loop)}
+});
+})();
+</script>
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body></html>

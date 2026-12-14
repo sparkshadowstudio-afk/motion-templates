@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "compositionId": "b5-29-stained-glass-cathedral-light",
+  "revision": 0,
+  "rootInstanceId": "1e6bb5b7-bd0a-59ee-b2b2-31f0999c24ba",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "1e6bb5b7-bd0a-59ee-b2b2-31f0999c24ba": {
+      "componentId": "b5-29-stained-glass-cathedral-light-scene",
+      "values": {
+        "titleMain": "光影圣殿",
+        "subtitle": "穿过万千碎色，光有了形状。",
+        "eyebrow": "玫瑰之窗",
+        "footerNote": "",
+        "sunDrift": 1,
+        "rays": 1,
+        "dust": 1,
+        "bloom": 1,
+        "duration": 5.5,
+        "coverTime": 4.2
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "rank": 128,
+  "slug": "b5-08-stick-figure-comedy",
+  "title_zh": "幽默黑线火柴人节奏小剧场",
+  "subtitleTag": "火柴人小剧场",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 4.4,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
+  "hasStyleBible": true
+}

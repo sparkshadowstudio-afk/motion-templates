@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>立体弹出地图红线剪报探案</title>
+<link rel="icon" href="data:," />
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #1B1917;
+    font-family: 'NotoSansSC', sans-serif;
+  }
+  #wrap {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+  }
+  canvas {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <canvas id="hud" width="1920" height="1080"></canvas>
+</div>
+<script src="../../../../shared/lib/three.min.js"></script>
+<script>
+(async function () {
+  const W = 1920, H = 1080, DURATION = 5.5;
+  const glCanvas = document.getElementById('gl');
+  const hudCanvas = document.getElementById('hud');
+  const hctx = hudCanvas.getContext('2d');
+
+  const DEFAULTS = {
+    kicker: '地理调查档案 · NO.10',
+    titleLine1: '为何国际航班',
+    titleLine2: '核心航线绕飞高原',
+    highlightWord: '核心航线绕飞高原',
+    evidenceLabel: '平均海拔 4,500 米 · 航线绕行',
+    mapOrigin: '欧洲航段',
+    mapRegion: '青藏高原',
+    mapDest: '东亚枢纽',
+    clippingLeft: '气压安全高度：3,000m',
+    clippingRight: '绕飞增程：+620 km',
+    accentYellow: '#FFE100',
+    yarnRed: '#DF261C'
+  };
+
+  let P = { ...DEFAULTS };
+  try {
+    const res = await fetch('./params.json');
+    if (res.ok) P = { ...DEFAULTS, ...(await res.json()) };
+  } catch (_) {}
+
+  if (document.fonts && document.fonts.ready) {
+    try {
+      await document.fonts.load('900 84px NotoSansSC', P.titleLine1 + P.titleLine2 + P.evidenceLabel + P.mapRegion);
+      await document.fonts.ready;
+    } catch (_) {}
+  }
+
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
+  const easeOutBack = (x) => { const u = clamp(x), c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2); };
+  function hash(n) {
+    let h = Math.imul((n | 0) ^ 0x9e3779b9, 0x85ebca6b);
+    h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // Stop-motion 12fps helpers (for tactile paper animation!)
+  const SM = 12;
+  const stepOf = (t) => Math.floor(t * SM + 1e-4);
+  const onTwos = (t) => stepOf(t) / SM;
+  const POP = [0.34, 0.78, 1.09, 0.94, 1.03, 0.985, 1.008, 1.0];
+  function poses(list, t, t0) {
+    const i = stepOf(t) - stepOf(t0);
+    if (i < 0) return 0;
+    return list[Math.min(i, list.length - 1)];
+  }
+
+  function makeCanvas(w, h, fn) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    if (fn) fn(g, w, h);
+    return c;
+  }
+
+  // ===========================================================================
+  // THREE.JS SCENE SETUP (Real 3D Studio Desk + Directional Shadows)
+  // ===========================================================================
+  const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(W, H, false);
+  renderer.setPixelRatio(1);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#1B1917');
+  scene.fog = new THREE.Fog('#1B1917', 16, 30);
+
+  const camera = new THREE.PerspectiveCamera(34, W / H, 0.2, 60);
+
+  // Studio Desk Lighting (Warm key lamp + cool soft fill + ambient hemisphere)
+  scene.add(new THREE.HemisphereLight(0xFFF6E6, 0x3D342C, 0.72));
+
+  const keyLight = new THREE.DirectionalLight(0xFFF0D4, 2.15);
+  keyLight.position.set(-5.8, 9.2, 6.2);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(1024, 1024);
+  keyLight.shadow.camera.left = -10;
+  keyLight.shadow.camera.right = 10;
+  keyLight.shadow.camera.top = 9;
+  keyLight.shadow.camera.bottom = -8;
+  keyLight.shadow.camera.near = 1;
+  keyLight.shadow.camera.far = 26;
+  keyLight.shadow.bias = -0.0006;
+  keyLight.shadow.radius = 2.6;
+  scene.add(keyLight);
+
+  const fillLight = new THREE.DirectionalLight(0xC8D8EC, 0.65);
+  fillLight.position.set(7.5, 6.5, -3.5);
+  scene.add(fillLight);
+
+  // ===========================================================================
+  // 1. DARK CHARCOAL STUDIO DESK MAT
+  // ===========================================================================
+  const deskTex = new THREE.CanvasTexture(makeCanvas(1024, 1024, (g, w, h) => {
+    g.fillStyle = '#24211E';
+    g.fillRect(0, 0, w, h);
+    // Subtle dark cutting-mat grid lines + tactile charcoal speckle
+    g.strokeStyle = 'rgba(255, 245, 225, 0.045)';
+    g.lineWidth = 1.5;
+    for (let x = 0; x < w; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+    for (let y = 0; y < h; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+    for (let i = 0; i < 12000; i++) {
+      const x = hash(i * 11 + 3) * w, y = hash(i * 17 + 7) * h;
+      g.fillStyle = hash(i * 23) > 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.08)';
+      g.fillRect(x, y, 2, 2);
+    }
+  }));
+  deskTex.wrapS = deskTex.wrapT = THREE.RepeatWrapping;
+  deskTex.repeat.set(3, 3);
+  const desk = new THREE.Mesh(
+    new THREE.PlaneGeometry(34, 24),
+    new THREE.MeshStandardMaterial({ map: deskTex, roughness: 0.92, metalness: 0.04 })
+  );
+  desk.rotation.x = -Math.PI / 2;
+  desk.receiveShadow = true;
+  scene.add(desk);
+
+  // ===========================================================================
+  // 2. 3D FOLDED TOPOGRAPHIC CONTOUR MAP
+  // ===========================================================================
+  const mapW = 11.4, mapD = 7.2;
+  const mapCanvas = makeCanvas(2048, 1296, (g, w, h) => {
+    // Warm archival parchment base
+    g.fillStyle = '#EFE6D2';
+    g.fillRect(0, 0, w, h);
+
+    // Subtle paper fiber noise
+    for (let i = 0; i < 8000; i++) {
+      const x = hash(i * 13 + 1) * w, y = hash(i * 19 + 5) * h;
+      g.fillStyle = hash(i * 29) > 0.5 ? 'rgba(130, 108, 78, 0.05)' : 'rgba(255,255,255,0.08)';
+      g.fillRect(x, y, 2.2, 2.2);
+    }
+
+    // Pale muted coastal sea bays on bottom-left & bottom-right
+    g.fillStyle = '#CFD8D9';
+    g.beginPath();
+    g.moveTo(0, h); g.lineTo(0, h * 0.68);
+    g.bezierCurveTo(w * 0.14, h * 0.72, w * 0.24, h * 0.86, w * 0.34, h);
+    g.closePath(); g.fill();
+
+    g.beginPath();
+    g.moveTo(w, h); g.lineTo(w, h * 0.55);
+    g.bezierCurveTo(w * 0.86, h * 0.64, w * 0.82, h * 0.82, w * 0.74, h);
+    g.closePath(); g.fill();
+
+    // Subtle map graticule grid
+    g.strokeStyle = 'rgba(78, 68, 56, 0.14)';
+    g.lineWidth = 1.5;
+    for (let x = 128; x < w; x += 160) { g.beginPath(); g.moveTo(x, 40); g.lineTo(x, h - 40); g.stroke(); }
+    for (let y = 128; y < h; y += 160) { g.beginPath(); g.moveTo(40, y); g.lineTo(w - 40, y); g.stroke(); }
+
+    // Topographic elevation contour bands centered on Plateau (center of map!)
+    const pcx = w * 0.50, pcy = h * 0.50;
+    for (let ring = 11; ring >= 1; ring--) {
+      const rx = ring * 58 + 30;
+      const ry = ring * 34 + 18;
+      g.beginPath();
+      for (let a = 0; a <= 64; a++) {
+        const ang = (a / 64) * Math.PI * 2;
+        const wob = 1 + 0.14 * Math.sin(ang * 3 + ring * 0.7) + 0.09 * Math.cos(ang * 5 - ring * 0.4);
+        const px = pcx + Math.cos(ang) * rx * wob;
+        const py = pcy + Math.sin(ang) * ry * wob;
+        if (a === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath();
+      if (ring <= 7) {
+        g.fillStyle = `rgba(176, 152, 118, ${0.09 + (8 - ring) * 0.032})`;
+        g.fill();
+      }
+      g.strokeStyle = ring % 2 === 0 ? 'rgba(84, 72, 58, 0.44)' : 'rgba(84, 72, 58, 0.22)';
+      g.lineWidth = ring % 2 === 0 ? 2.8 : 1.6;
+      g.stroke();
+    }
+
+    // Halftone dots inside high-elevation plateau zone
+    g.fillStyle = 'rgba(46, 40, 34, 0.18)';
+    for (let x = pcx - 360; x <= pcx + 360; x += 18) {
+      for (let y = pcy - 200; y <= pcy + 200; y += 18) {
+        const d = Math.hypot((x - pcx) / 350, (y - pcy) / 195);
+        if (d < 0.92) {
+          g.beginPath();
+          g.arc(x, y, (1 - d) * 3.8 + 0.8, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    }
+
+    // Fine compass rose & map double border
+    g.strokeStyle = '#332E29';
+    g.lineWidth = 6;
+    g.strokeRect(36, 36, w - 72, h - 72);
+    g.lineWidth = 2;
+    g.strokeRect(50, 50, w - 100, h - 100);
+
+    // Map Fold Crease shading (3 vertical creases + 1 horizontal crease!)
+    for (const fx of [0.25, 0.50, 0.75]) {
+      const gx = w * fx;
+      const cg = g.createLinearGradient(gx - 28, 0, gx + 28, 0);
+      cg.addColorStop(0, 'rgba(0,0,0,0)');
+      cg.addColorStop(0.47, 'rgba(54,44,32,0.16)');
+      cg.addColorStop(0.53, 'rgba(255,252,244,0.28)');
+      cg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = cg;
+      g.fillRect(gx - 28, 0, 56, h);
+    }
+    const hy = h * 0.50;
+    const hcg = g.createLinearGradient(0, hy - 22, 0, hy + 22);
+    hcg.addColorStop(0, 'rgba(0,0,0,0)');
+    hcg.addColorStop(0.47, 'rgba(54,44,32,0.14)');
+    hcg.addColorStop(0.53, 'rgba(255,252,244,0.22)');
+    hcg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = hcg;
+    g.fillRect(0, hy - 22, w, 44);
+
+    // Bold Editorial Map Labels
+    const drawMapTag = (text, x, y, bg, fg, fs = 38) => {
+      g.save();
+      g.font = `900 ${fs}px NotoSansSC, sans-serif`;
+      const tw = g.measureText(text).width;
+      g.fillStyle = bg;
+      g.fillRect(x - tw / 2 - 22, y - fs * 0.68, tw + 44, fs * 1.36);
+      g.fillStyle = fg;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(text, x, y + 2);
+      g.restore();
+    };
+    drawMapTag(P.mapOrigin, w * 0.13, h * 0.56, '#1C1A18', '#F4EDE0', 40);
+    drawMapTag(P.mapDest, w * 0.87, h * 0.56, '#1C1A18', '#F4EDE0', 40);
+    drawMapTag(P.mapRegion, w * 0.50, h * 0.72, '#2B2622', '#FFE100', 42);
+
+    // Coordinate stamps in corners
+    g.font = '700 24px NotoSansSC, sans-serif';
+    g.fillStyle = 'rgba(42, 36, 30, 0.55)';
+    g.textAlign = 'left';
+    g.fillText('N 32°45\'  E 88°12\'  |  等高距 500m', 74, h - 66);
+    g.textAlign = 'right';
+    g.fillText('比例尺 1 : 12,000,000', w - 74, h - 66);
+  });
+
+  const mapTex = new THREE.CanvasTexture(mapCanvas);
+  mapTex.anisotropy = 8;
+
+  const mapGeo = new THREE.PlaneGeometry(mapW, mapD, 64, 40);
+  mapGeo.rotateX(-Math.PI / 2);
+  const baseMapPos = new Float32Array(mapGeo.attributes.position.array);
+
+  function mapSurfaceY(x, z, swell = 0) {
+    // Crisp 3D accordion fold creases across the map sheet!
+    const u = x / (mapW * 0.5); // -1..1
+    const v = z / (mapD * 0.5);
+    let fold = 0.09;
+    fold += Math.abs(((u + 1) * 2) % 2 - 1) * 0.14;
+    fold += (1 - Math.abs(v)) * 0.06;
+    // Slight dome swell right before the pop-up mountains burst out!
+    const dist = Math.hypot(x / 2.2, z / 1.45);
+    const dome = swell * Math.max(0, Math.cos(Math.min(1, dist) * Math.PI * 0.5)) * 0.55;
+    return fold + dome;
+  }
+
+  function updateMapGeometry(swell) {
+    const pos = mapGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const bx = baseMapPos[i * 3];
+      const bz = baseMapPos[i * 3 + 2];
+      pos.setY(i, mapSurfaceY(bx, bz, swell));
+    }
+    pos.needsUpdate = true;
+    mapGeo.computeVertexNormals();
+  }
+  updateMapGeometry(0);
+
+  const mapMesh = new THREE.Mesh(
+    mapGeo,
+    new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.88, metalness: 0.02, side: THREE.DoubleSide })
+  );
+  mapMesh.castShadow = true;
+  mapMesh.receiveShadow = true;
+  scene.add(mapMesh);
+
+  // ===========================================================================
+  // 3. ARCHIVAL NEWSPRINT CLIPPINGS ON DESK CORNERS
+  // ===========================================================================
+  function makeClipping(w, h, titleText, barsSeed, accent = null) {
+    const tex = new THREE.CanvasTexture(makeCanvas(512, 340, (g, cw, ch) => {
+      g.fillStyle = '#F6EFE0';
+      g.fillRect(0, 0, cw, ch);
+      g.strokeStyle = '#252220';
+      g.lineWidth = 6;
+      g.strokeRect(14, 14, cw - 28, ch - 28);
+      // Newspaper header rule
+      g.fillStyle = accent || '#1E1C1A';
+      g.fillRect(28, 28, cw - 56, 68);
+      g.fillStyle = accent ? '#1A1816' : '#F6EFE0';
+      g.font = '900 34px NotoSansSC, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(titleText, cw / 2, 63);
+      // Faux newsprint column bars
+      g.fillStyle = '#524B44';
+      for (let col = 0; col < 2; col++) {
+        const cx = 34 + col * 232;
+        for (let row = 0; row < 7; row++) {
+          const bw = 135 + hash(barsSeed + col * 19 + row * 7) * 76;
+          g.fillRect(cx, 122 + row * 26, bw, 11);
+        }
+      }
+    }));
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(w, 0.03, h),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 })
+    );
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+
+  const clipLeft = makeClipping(2.8, 1.75, P.clippingLeft, 41, P.accentYellow);
+  clipLeft.position.set(-4.65, 0.24, 2.55);
+  clipLeft.rotation.y = 0.22;
+  scene.add(clipLeft);
+
+  const clipRight = makeClipping(2.8, 1.75, P.clippingRight, 87, null);
+  clipRight.position.set(4.65, 0.24, 2.52);
+  clipRight.rotation.y = -0.20;
+  scene.add(clipRight);
+
+  // ===========================================================================
+  // 4. 3D POP-UP HALFTONE MOUNTAIN RANGES (With Crisp White Scissor Edges!)
+  // ===========================================================================
+  function makeMountainCutout(width, height, peaks, seed) {
+    const cw = 1024, ch = Math.round(1024 * (height / width));
+    const texCanvas = makeCanvas(cw, ch, (g, w, h) => {
+      g.clearRect(0, 0, w, h);
+
+      const ridgePts = [[40, h - 10]];
+      for (const [px, py] of peaks) {
+        ridgePts.push([px * w, (1 - py) * (h - 56) + 34]);
+      }
+      ridgePts.push([w - 40, h - 10]);
+
+      const traceRidge = () => {
+        g.beginPath();
+        g.moveTo(ridgePts[0][0], ridgePts[0][1]);
+        for (let i = 1; i < ridgePts.length; i++) g.lineTo(ridgePts[i][0], ridgePts[i][1]);
+        g.closePath();
+      };
+
+      // 1) Crisp white scissor-cut paper border!
+      traceRidge();
+      g.lineJoin = 'round';
+      g.lineWidth = 34;
+      g.strokeStyle = '#F7F1E4';
+      g.stroke();
+      g.fillStyle = '#EFE9DB';
+      g.fill();
+
+      // 2) Clipped B&W Halftone Mountain Shading!
+      g.save();
+      traceRidge();
+      g.clip();
+
+      // Base grayscale shading
+      const mg = g.createLinearGradient(0, 20, 0, h);
+      mg.addColorStop(0, '#DCD6C8');
+      mg.addColorStop(0.55, '#6C6862');
+      mg.addColorStop(1, '#22201E');
+      g.fillStyle = mg;
+      g.fillRect(0, 0, w, h);
+
+      // Sunlit left facets & shadowed right facets on every peak
+      for (let i = 1; i < ridgePts.length - 1; i++) {
+        const [px, py] = ridgePts[i];
+        const [lx, ly] = ridgePts[i - 1];
+        const [rx, ry] = ridgePts[i + 1];
+        // Lit snow/rock face (left)
+        g.fillStyle = '#F0EAE0';
+        g.beginPath();
+        g.moveTo(px, py);
+        g.lineTo(lx, ly);
+        g.lineTo(px - 22, h);
+        g.closePath();
+        g.fill();
+        // Dark etched shadow face (right)
+        g.fillStyle = '#262320';
+        g.beginPath();
+        g.moveTo(px, py);
+        g.lineTo(rx, ry);
+        g.lineTo(px + 28, h);
+        g.lineTo(px - 22, h);
+        g.closePath();
+        g.fill();
+      }
+
+      // Authentic halftone print dot grid over mountains!
+      g.fillStyle = 'rgba(20, 18, 16, 0.55)';
+      for (let y = 16; y < h; y += 14) {
+        const shade = clamp((y - 30) / (h * 0.85), 0.15, 0.92);
+        for (let x = 16; x < w; x += 14) {
+          const r = (1.6 + shade * 3.8) * (0.85 + 0.3 * hash(x * 7 + y * 13 + seed));
+          g.beginPath();
+          g.arc(x + ((y / 14) % 2) * 7, y, r, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      g.restore();
+
+      // Subtle inner ink silhouette edge
+      traceRidge();
+      g.lineWidth = 4;
+      g.strokeStyle = '#1E1B18';
+      g.stroke();
+    });
+
+    const tex = new THREE.CanvasTexture(texCanvas);
+    const geo = new THREE.PlaneGeometry(width, height);
+    geo.translate(0, height / 2, 0); // Hinge pivot at bottom!
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      alphaTest: 0.45,
+      roughness: 0.85,
+      side: THREE.DoubleSide
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+
+    const hinge = new THREE.Group();
+    hinge.add(mesh);
+    return hinge;
+  }
+
+  // Yellow editorial paper sun disk behind mountains
+  const sunGeo = new THREE.CircleGeometry(0.95, 48);
+  sunGeo.translate(0, 1.05, 0);
+  const sunMesh = new THREE.Mesh(
+    sunGeo,
+    new THREE.MeshStandardMaterial({ color: P.accentYellow, roughness: 0.72, side: THREE.DoubleSide })
+  );
+  sunMesh.castShadow = true;
+  const sunHinge = new THREE.Group();
+  sunHinge.position.set(0.12, 0.22, -0.95);
+  sunHinge.add(sunMesh);
+  scene.add(sunHinge);
+
+  // 3 staggered pop-up mountain ranges (proportioned cleanly BELOW the elevated headline card!)
+  const mtnBack = makeMountainCutout(5.2, 2.05, [[0.14, 0.56], [0.32, 0.82], [0.51, 1.0], [0.69, 0.84], [0.86, 0.52]], 11);
+  mtnBack.position.set(0.0, 0.22, -0.72);
+  scene.add(mtnBack);
+
+  const mtnMid = makeMountainCutout(4.4, 1.72, [[0.16, 0.52], [0.38, 0.94], [0.58, 0.68], [0.78, 0.88], [0.92, 0.42]], 29);
+  mtnMid.position.set(-0.20, 0.22, -0.16);
+  scene.add(mtnMid);
+
+  const mtnFront = makeMountainCutout(3.6, 1.28, [[0.18, 0.48], [0.42, 0.86], [0.68, 0.92], [0.88, 0.44]], 53);
+  mtnFront.position.set(0.24, 0.22, 0.38);
+  scene.add(mtnFront);
+
+  // ===========================================================================
+  // 5. 3D UPRIGHT EDITORIAL HEADLINE CARD WITH ANIMATED YELLOW HIGHLIGHTER!
+  // ===========================================================================
+  const headCanvas = document.createElement('canvas');
+  headCanvas.width = 1400; headCanvas.height = 460;
+  const headCtx = headCanvas.getContext('2d');
+  const headTex = new THREE.CanvasTexture(headCanvas);
+  headTex.anisotropy = 8;
+
+  let lastSwipe = -1;
+  function updateHeadlineCard(swipeP) {
+    const q = Math.round(clamp(swipeP) * 60) / 60;
+    if (q === lastSwipe) return;
+    lastSwipe = q;
+    const g = headCtx, cw = 1400, ch = 460;
+
+    // Archival card stock
+    g.fillStyle = '#F7F1E2';
+    g.fillRect(0, 0, cw, ch);
+    g.strokeStyle = '#1E1B18';
+    g.lineWidth = 10;
+    g.strokeRect(18, 18, cw - 36, ch - 36);
+    g.lineWidth = 2.5;
+    g.strokeRect(32, 32, cw - 64, ch - 64);
+
+    // Kicker strip at top
+    g.fillStyle = '#1E1B18';
+    g.fillRect(58, 52, 360, 48);
+    g.fillStyle = '#FFE100';
+    g.font = '800 26px NotoSansSC, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(P.kicker, 238, 77);
+
+    // Subtle archive divider rule
+    g.strokeStyle = 'rgba(30,27,24,0.28)';
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(436, 76); g.lineTo(cw - 58, 76); g.stroke();
+
+    // Yellow fluorescent highlighter swipe behind Line 2!
+    if (q > 0.01) {
+      g.save();
+      const hx = 68, hy = 276, hw = 1040 * q, hh = 112;
+      g.fillStyle = P.accentYellow;
+      g.beginPath();
+      g.moveTo(hx, hy + 8);
+      g.lineTo(hx + hw, hy);
+      g.lineTo(hx + hw - 14, hy + hh);
+      g.lineTo(hx - 8, hy + hh + 5);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+
+    // Crisp dark ink Chinese headline typography
+    g.fillStyle = '#191715';
+    g.textAlign = 'left';
+    g.textBaseline = 'middle';
+    g.font = '900 104px NotoSansSC, sans-serif';
+    g.fillText(P.titleLine1, 74, 188);
+    g.font = '900 112px NotoSansSC, sans-serif';
+    g.fillText(P.titleLine2, 74, 334);
+
+    headTex.needsUpdate = true;
+  }
+  updateHeadlineCard(0);
+
+  // Elevated Pop-Up Editorial Headline Card (rises cleanly ABOVE the mountains so 100% of text is unobstructed!)
+  const headGeo = new THREE.BoxGeometry(7.2, 2.35, 0.07);
+  headGeo.translate(0, 1.85 + 2.35 / 2, 0);
+  const headCard = new THREE.Mesh(
+    headGeo,
+    new THREE.MeshStandardMaterial({ map: headTex, roughness: 0.86 })
+  );
+  headCard.castShadow = true;
+  headCard.receiveShadow = true;
+  // Twin paper easel support struts under the elevated headline card
+  const strutMat = new THREE.MeshStandardMaterial({ color: 0xD8CEBA, roughness: 0.9 });
+  const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.9, 0.05), strutMat);
+  strutL.position.set(-2.2, 0.95, -0.02);
+  const strutR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.9, 0.05), strutMat);
+  strutR.position.set(2.2, 0.95, -0.02);
+  const headHinge = new THREE.Group();
+  headHinge.position.set(0, 0.20, -2.55);
+  headHinge.add(strutL, strutR, headCard);
+  scene.add(headHinge);
+
+  // ===========================================================================
+  // 6. YELLOW EVIDENCE STRIP SLAPPING ON IN FOREGROUND
+  // ===========================================================================
+  const stripTex = new THREE.CanvasTexture(makeCanvas(1100, 170, (g, cw, ch) => {
+    g.fillStyle = P.accentYellow;
+    g.fillRect(0, 0, cw, ch);
+    g.strokeStyle = '#1B1917';
+    g.lineWidth = 10;
+    g.strokeRect(8, 8, cw - 16, ch - 16);
+    g.fillStyle = '#181614';
+    g.font = '900 62px NotoSansSC, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(P.evidenceLabel, cw / 2, ch / 2 + 3);
+  }));
+  const evidenceStrip = new THREE.Mesh(
+    new THREE.BoxGeometry(5.2, 0.05, 0.82),
+    new THREE.MeshStandardMaterial({ map: stripTex, roughness: 0.72 })
+  );
+  evidenceStrip.castShadow = true;
+  evidenceStrip.receiveShadow = true;
+  evidenceStrip.position.set(0.0, 0.32, 2.45);
+  evidenceStrip.rotation.y = -0.04;
+  scene.add(evidenceStrip);
+
+  // ===========================================================================
+  // 7. 3D RED PUSH PINS & DYNAMIC PHYSICAL RED YARN ROUTE + PAPER AIRLINER
+  // ===========================================================================
+  function makePushPin(color = P.yarnRed) {
+    const g = new THREE.Group();
+    const needle = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.025, 0.01, 0.36, 12),
+      new THREE.MeshStandardMaterial({ color: 0xD0D5DC, metalness: 0.85, roughness: 0.25 })
+    );
+    needle.position.y = 0.16;
+    needle.castShadow = true;
+    const head = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 20, 20),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.25, metalness: 0.08 })
+    );
+    head.position.y = 0.42;
+    head.castShadow = true;
+    const collar = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.11, 0.13, 0.14, 16),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.3 })
+    );
+    collar.position.y = 0.30;
+    collar.castShadow = true;
+    g.add(needle, collar, head);
+    return g;
+  }
+
+  const pinWest = makePushPin(P.yarnRed);
+  const pinEast = makePushPin(P.yarnRed);
+  const pinDetour1 = makePushPin(P.yarnRed);
+  const pinDetour2 = makePushPin(P.yarnRed);
+  scene.add(pinWest, pinEast, pinDetour1, pinDetour2);
+
+  // Dynamic Red Yarn Mesh (TubeGeometry rebuilt cleanly per frame)
+  const yarnMat = new THREE.MeshStandardMaterial({ color: P.yarnRed, roughness: 0.78, metalness: 0.02 });
+  let yarnMesh = null;
+
+  function buildYarn(pts) {
+    if (yarnMesh) {
+      scene.remove(yarnMesh);
+      yarnMesh.geometry.dispose();
+    }
+    if (pts.length < 2) return;
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const geo = new THREE.TubeGeometry(curve, 40, 0.055, 8, false);
+    yarnMesh = new THREE.Mesh(geo, yarnMat);
+    yarnMesh.castShadow = true;
+    scene.add(yarnMesh);
+  }
+
+  // Crisp 3D Paper Cutout Airliner flying along the red yarn!
+  const planeTex = new THREE.CanvasTexture(makeCanvas(256, 256, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    g.translate(w / 2, h / 2);
+    const drawPlaneShape = () => {
+      g.beginPath();
+      g.moveTo(96, 0);
+      g.lineTo(32, -16);
+      g.lineTo(-10, -88);
+      g.lineTo(-34, -84);
+      g.lineTo(-8, -14);
+      g.lineTo(-68, -10);
+      g.lineTo(-92, -38);
+      g.lineTo(-104, -34);
+      g.lineTo(-88, 0);
+      g.lineTo(-104, 34);
+      g.lineTo(-92, 38);
+      g.lineTo(-68, 10);
+      g.lineTo(-8, 14);
+      g.lineTo(-34, 84);
+      g.lineTo(-10, 88);
+      g.lineTo(32, 16);
+      g.closePath();
+    };
+    drawPlaneShape();
+    g.lineJoin = 'round';
+    g.lineWidth = 22;
+    g.strokeStyle = '#F7F1E4';
+    g.stroke();
+    g.fillStyle = '#1E1B18';
+    g.fill();
+    // Tiny red stripe accent
+    g.fillStyle = P.yarnRed;
+    g.fillRect(-52, -4, 98, 8);
+  }));
+  const airliner = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.15, 1.15),
+    new THREE.MeshStandardMaterial({ map: planeTex, alphaTest: 0.4, roughness: 0.8, side: THREE.DoubleSide })
+  );
+  airliner.rotation.x = -Math.PI / 2;
+  airliner.castShadow = true;
+  scene.add(airliner);
+
+  // ===========================================================================
+  // DETERMINISTIC RENDER FUNCTION
+  // ===========================================================================
+  let lastSwell = -999;
+  function render(t) {
+    t = clamp(t, 0, DURATION);
+    const st = onTwos(t); // 12fps stepped time for tactile paper stop-motion!
+
+    // 1. Plateau dome swells right before pop-up mountains snap open
+    const swell = smooth(0.95, 1.48, st) * (1 - smooth(1.60, 2.15, st) * 0.55);
+    if (Math.abs(swell - lastSwell) > 1e-4) {
+      updateMapGeometry(swell);
+      lastSwell = swell;
+    }
+
+    // 2. Pop-up Mountain Ranges & Yellow Sun hinge open on 12fps POP curve!
+    const pBack = poses(POP, t, 1.42);
+    const pMid = poses(POP, t, 1.54);
+    const pFront = poses(POP, t, 1.66);
+    const pSun = poses(POP, t, 1.72);
+
+    // Rotate from lying flat (-PI/2) to upright slightly leaned back (-0.28 rad)
+    const setHinge = (hinge, p, leanBack = -0.26) => {
+      hinge.visible = p > 0.02;
+      hinge.rotation.x = lerp(-Math.PI / 2, leanBack, p);
+    };
+    setHinge(mtnBack, pBack, -0.24);
+    setHinge(mtnMid, pMid, -0.20);
+    setHinge(mtnFront, pFront, -0.18);
+    setHinge(sunHinge, pSun, -0.26);
+
+    // 3. Upright Editorial Headline Card pops up at t=2.12s + Yellow Highlighter swipes 2.65..3.25s!
+    const pCard = poses(POP, t, 2.08);
+    setHinge(headHinge, pCard, -0.32);
+    const swipeP = smooth(2.60, 3.22, onTwos(t));
+    updateHeadlineCard(swipeP);
+
+    // 4. Evidence Yellow Strip slaps down cleanly at t=2.95s
+    const pStrip = poses(POP, t, 2.95);
+    evidenceStrip.visible = pStrip > 0.02;
+    evidenceStrip.position.y = lerp(2.2, mapSurfaceY(0, 2.45, swell) + 0.06, clamp(pStrip));
+    evidenceStrip.scale.setScalar(lerp(1.18, 1.0, clamp(pStrip)));
+
+    // 5. Push Pins & Red Yarn Deflection Physics!
+    const westPos = new THREE.Vector3(-4.15, mapSurfaceY(-4.15, -0.35, swell), -0.35);
+    const eastPos = new THREE.Vector3(4.15, mapSurfaceY(4.15, -0.25, swell), -0.25);
+    const d1Pos = new THREE.Vector3(-1.55, mapSurfaceY(-1.55, 1.45, swell), 1.45);
+    const d2Pos = new THREE.Vector3(1.75, mapSurfaceY(1.75, 1.38, swell), 1.38);
+
+    pinWest.position.copy(westPos);
+    pinEast.position.copy(eastPos);
+
+    const deflect = smooth(1.48, 2.25, st);
+    const pinD1Pop = poses(POP, t, 1.56);
+    const pinD2Pop = poses(POP, t, 1.78);
+    pinDetour1.visible = pinD1Pop > 0.02;
+    pinDetour1.position.set(d1Pos.x, d1Pos.y + (1 - clamp(pinD1Pop)) * 1.4, d1Pos.z);
+    pinDetour2.visible = pinD2Pop > 0.02;
+    pinDetour2.position.set(d2Pos.x, d2Pos.y + (1 - clamp(pinD2Pop)) * 1.4, d2Pos.z);
+
+    // Route progress (already 44% drawn at t=0.15s so Frame 1 is alive!)
+    const routeFill = clamp(0.38 + (t / 1.85) * 0.62, 0.38, 1.0);
+    const fullPts = [
+      new THREE.Vector3(westPos.x, westPos.y + 0.24, westPos.z),
+      new THREE.Vector3(
+        lerp(-1.55, d1Pos.x, deflect),
+        lerp(mapSurfaceY(-1.55, -0.32, swell) + 0.22, d1Pos.y + 0.24, deflect),
+        lerp(-0.32, d1Pos.z, deflect)
+      ),
+      new THREE.Vector3(
+        0.1,
+        lerp(mapSurfaceY(0.1, -0.30, swell) + 0.24, mapSurfaceY(0.1, 1.58, swell) + 0.22, deflect),
+        lerp(-0.30, 1.58, deflect)
+      ),
+      new THREE.Vector3(
+        lerp(1.75, d2Pos.x, deflect),
+        lerp(mapSurfaceY(1.75, -0.28, swell) + 0.22, d2Pos.y + 0.24, deflect),
+        lerp(-0.28, d2Pos.z, deflect)
+      ),
+      new THREE.Vector3(eastPos.x, eastPos.y + 0.24, eastPos.z)
+    ];
+
+    const fullCurve = new THREE.CatmullRomCurve3(fullPts);
+    const sampleCount = 32;
+    const activePts = [];
+    for (let i = 0; i <= sampleCount; i++) {
+      const u = (i / sampleCount) * routeFill;
+      const pt = fullCurve.getPoint(u);
+      activePts.push(pt);
+    }
+    buildYarn(activePts);
+
+    // Airliner cruises along the active route!
+    const planeU = clamp(0.35 + (t / DURATION) * 0.58, 0.1, routeFill);
+    const pPos = fullCurve.getPoint(planeU);
+    const pTan = fullCurve.getTangent(planeU);
+    airliner.position.set(pPos.x, pPos.y + 0.45 + Math.sin(st * 5) * 0.04, pPos.z);
+    airliner.rotation.z = -Math.atan2(pTan.z, pTan.x);
+
+    // Clippings slide gently in from desk edges
+    const cSlide = smooth(0.0, 1.1, st);
+    clipLeft.position.x = lerp(-5.4, -4.62, cSlide);
+    clipRight.position.x = lerp(5.4, 4.62, cSlide);
+
+    // 6. Smooth 30fps documentary camera glide framing the diorama & elevated headline cleanly!
+    const camAngle = lerp(-0.10, 0.05, t / DURATION);
+    const camDist = lerp(12.6, 13.4, smooth(0, 3.8, t));
+    const camEl = lerp(0.84, 0.56, smooth(1.1, 3.2, t));
+    const lookY = lerp(0.25, 1.42, smooth(1.3, 3.2, t));
+    const lookZ = lerp(0.15, -0.55, smooth(1.3, 3.2, t));
+
+    camera.position.set(
+      Math.sin(camAngle) * camDist * Math.cos(camEl),
+      Math.sin(camEl) * camDist + 0.35,
+      Math.cos(camAngle) * camDist * Math.cos(camEl) + lookZ
+    );
+    camera.lookAt(0, lookY, lookZ);
+
+    renderer.render(scene, camera);
+
+    // 7. Subtle 2D Editorial Film Vignette & Archival Frame Corners on HUD canvas
+    hctx.clearRect(0, 0, W, H);
+    const vig = hctx.createRadialGradient(W * 0.5, H * 0.5, 520, W * 0.5, H * 0.5, 1180);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(12,10,8,0.46)');
+    hctx.fillStyle = vig;
+    hctx.fillRect(0, 0, W, H);
+
+    // Crisp minimal archival corner registration ticks
+    hctx.strokeStyle = 'rgba(247, 241, 226, 0.32)';
+    hctx.lineWidth = 2;
+    const m = 42, tk = 26;
+    hctx.beginPath();
+    hctx.moveTo(m, m + tk); hctx.lineTo(m, m); hctx.lineTo(m + tk, m);
+    hctx.moveTo(W - m - tk, m); hctx.lineTo(W - m, m); hctx.lineTo(W - m, m + tk);
+    hctx.moveTo(m, H - m - tk); hctx.lineTo(m, H - m); hctx.lineTo(m + tk, H - m);
+    hctx.moveTo(W - m - tk, H - m); hctx.lineTo(W - m, H - m); hctx.lineTo(W - m, H - m - tk);
+    hctx.stroke();
+  }
+
+  render(0);
+  window.__timelines = {
+    main: {
+      duration: DURATION,
+      seek(sec) { render(clamp(Number(sec) || 0, 0, DURATION)); },
+      pause() {}
+    }
+  };
+
+  if (!window.__RENDER_MODE__ && !location.search.includes('render=1')) {
+    let start = performance.now();
+    function tick(now) {
+      if (window.__RENDER_MODE__) return;
+      render(((now - start) / 1000) % DURATION);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

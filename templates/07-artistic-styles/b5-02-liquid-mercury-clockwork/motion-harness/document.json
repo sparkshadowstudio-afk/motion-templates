@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "compositionId": "b5-02-liquid-mercury-clockwork",
+  "revision": 0,
+  "rootInstanceId": "1044bf72-7cb3-5b85-b25e-29c82ee4470b",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "1044bf72-7cb3-5b85-b25e-29c82ee4470b": {
+      "componentId": "b5-02-liquid-mercury-clockwork-scene",
+      "values": {
+        "title": "时序解构",
+        "subtitle": "液态机械",
+        "speed": 1,
+        "extension": 1,
+        "mercury": 1,
+        "exposure": 1,
+        "aperture": 1
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

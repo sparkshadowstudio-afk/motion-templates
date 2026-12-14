@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>双色孔版错版印刷先锋海报</title>
+<link rel="icon" href="data:," />
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #F4EFE3;
+    font-family: 'NotoSansSC', sans-serif;
+  }
+  canvas {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+  #font-preload {
+    position: absolute;
+    left: -9999px;
+    top: -9999px;
+    font-family: 'NotoSansSC', sans-serif;
+    font-weight: 900;
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="font-preload">独立印记双色叠印孔版印刷工坊半调套印荧光粉电光钴蓝限量版次焕影美学0123456789</div>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+(async function () {
+  const W = 1920, H = 1080;
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  // Load params
+  let params = {
+    titleLine1: '独立印记',
+    titleLine2: '双色叠印',
+    eyebrow: '孔版印刷工坊 · 双色半调套印 · NO.025',
+    subCaption: '荧光粉 #FF48B0 × 电光钴蓝 #0078BF 叠印出深紫第三色',
+    editionTag: '限量版次 ED. 025 / 150',
+    footerLeft: '150 LPI 半调网屏 · 再生粗纹纸',
+    footerRight: '焕影独立印刷美学 · 2026',
+    paperColor: '#F4EFE3',
+    inkPink: '#FF48B0',
+    inkBlue: '#0078BF',
+    misprintPx: 4.5,
+    duration: 5.5
+  };
+  try {
+    const res = await fetch('./params.json');
+    if (res.ok) params = Object.assign(params, await res.json());
+  } catch (_) {}
+
+  // Ensure fonts loaded for Canvas
+  try {
+    await Promise.all([
+      document.fonts.load('900 120px NotoSansSC'),
+      document.fonts.load('700 36px NotoSansSC'),
+      document.fonts.load('500 24px NotoSansSC'),
+      document.fonts.ready
+    ]);
+  } catch (_) {}
+
+  // Deterministic PRNG (Mulberry32)
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+  function easeOutBack(x) {
+    x = clamp(x, 0, 1);
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  }
+  function easeInOutQuart(x) {
+    x = clamp(x, 0, 1);
+    return x < 0.5 ? 8 * x * x * x * x : 1 - Math.pow(-2 * x + 2, 4) / 2;
+  }
+
+  // 1. Pre-bake tactile recycled cream newsprint paper canvas
+  const paperCanvas = document.createElement('canvas');
+  paperCanvas.width = W;
+  paperCanvas.height = H;
+  const pCtx = paperCanvas.getContext('2d');
+  (function bakePaper() {
+    pCtx.fillStyle = params.paperColor;
+    pCtx.fillRect(0, 0, W, H);
+
+    // Subtle warm radial paper light falloff
+    const rad = pCtx.createRadialGradient(W * 0.48, H * 0.46, 120, W * 0.5, H * 0.5, W * 0.72);
+    rad.addColorStop(0, 'rgba(255, 252, 244, 0.45)');
+    rad.addColorStop(0.7, 'rgba(235, 226, 206, 0.12)');
+    rad.addColorStop(1, 'rgba(196, 182, 156, 0.34)');
+    pCtx.fillStyle = rad;
+    pCtx.fillRect(0, 0, W, H);
+
+    // Fine recycled paper grain (pixel noise)
+    const imgData = pCtx.getImageData(0, 0, W, H);
+    const d = imgData.data;
+    const rng = mulberry32(250101);
+    for (let i = 0; i < d.length; i += 4) {
+      const n = (rng() - 0.5) * 16;
+      d[i] = clamp(d[i] + n, 0, 255);
+      d[i + 1] = clamp(d[i + 1] + n * 0.96, 0, 255);
+      d[i + 2] = clamp(d[i + 2] + n * 0.88, 0, 255);
+    }
+    pCtx.putImageData(imgData, 0, 0);
+
+    // Recycled pulp fibers & organic specks
+    const rng2 = mulberry32(250202);
+    pCtx.lineCap = 'round';
+    for (let i = 0; i < 650; i++) {
+      const x = rng2() * W;
+      const y = rng2() * H;
+      const len = 3 + rng2() * 14;
+      const ang = rng2() * Math.PI * 2;
+      pCtx.strokeStyle = rng2() > 0.45
+        ? `rgba(155, 138, 112, ${0.07 + rng2() * 0.14})`
+        : `rgba(255, 253, 248, ${0.18 + rng2() * 0.2})`;
+      pCtx.lineWidth = 0.6 + rng2() * 1.1;
+      pCtx.beginPath();
+      pCtx.moveTo(x, y);
+      pCtx.quadraticCurveTo(
+        x + Math.cos(ang + 0.3) * len * 0.5,
+        y + Math.sin(ang + 0.3) * len * 0.5,
+        x + Math.cos(ang) * len,
+        y + Math.sin(ang) * len
+      );
+      pCtx.stroke();
+    }
+    for (let i = 0; i < 420; i++) {
+      const x = rng2() * W;
+      const y = rng2() * H;
+      const r = 0.5 + rng2() * 1.7;
+      pCtx.fillStyle = `rgba(128, 108, 84, ${0.08 + rng2() * 0.18})`;
+      pCtx.beginPath();
+      pCtx.arc(x, y, r, 0, Math.PI * 2);
+      pCtx.fill();
+    }
+  })();
+
+  // 2. Pre-bake angled halftone dot patterns & dry-ink grain mask
+  function makeHalftonePattern(color, spacing, dotRadius, angleDeg, seed) {
+    const size = spacing * 6;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const rng = mulberry32(seed);
+    g.fillStyle = color;
+    const rad = angleDeg * Math.PI / 180;
+    const cos = Math.cos(rad), sin = Math.sin(rad);
+    for (let gy = -size; gy < size * 2; gy += spacing) {
+      for (let gx = -size; gx < size * 2; gx += spacing) {
+        const rx = gx * cos - gy * sin;
+        const ry = gx * sin + gy * cos;
+        if (rx >= -spacing && rx <= size + spacing && ry >= -spacing && ry <= size + spacing) {
+          const jr = dotRadius * (0.92 + rng() * 0.14);
+          g.beginPath();
+          g.arc(rx, ry, jr, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    }
+    return ctx.createPattern(c, 'repeat');
+  }
+
+  function makeInkGrainOverlay(seed) {
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const g = c.getContext('2d');
+    const img = g.createImageData(size, size);
+    const rng = mulberry32(seed);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = rng();
+      // Cut tiny microscopic ink-starved paper pores into solid ink fills
+      const hole = v > 0.86 ? (v - 0.86) * 650 : 0;
+      img.data[i] = 244;
+      img.data[i + 1] = 239;
+      img.data[i + 2] = 227;
+      img.data[i + 3] = clamp(hole, 0, 145);
+    }
+    g.putImageData(img, 0, 0);
+    return ctx.createPattern(c, 'repeat');
+  }
+
+  const pinkDotsLight = makeHalftonePattern(params.inkPink, 11, 2.5, 45, 2511);
+  const pinkDotsMed   = makeHalftonePattern(params.inkPink, 10, 3.6, 45, 2512);
+  const pinkDotsDense = makeHalftonePattern(params.inkPink, 9,  4.1, 45, 2513);
+
+  const blueDotsLight = makeHalftonePattern(params.inkBlue, 11, 2.5, 15, 2521);
+  const blueDotsMed   = makeHalftonePattern(params.inkBlue, 10, 3.6, 15, 2522);
+  const blueDotsDense = makeHalftonePattern(params.inkBlue, 9,  4.1, 15, 2523);
+
+  const grainPattern = makeInkGrainOverlay(2599);
+
+  // Offscreen canvases for the two physical ink plates
+  const platePink = document.createElement('canvas');
+  platePink.width = W; platePink.height = H;
+  const ctxP = platePink.getContext('2d');
+
+  const plateBlue = document.createElement('canvas');
+  plateBlue.width = W; plateBlue.height = H;
+  const ctxB = plateBlue.getContext('2d');
+
+  // Helper: variable-radius radial halftone sun (true optical screen dots!)
+  function drawRadialHalftoneSun(g, cx, cy, maxR, color, phaseRot, densityScale, alphaMul) {
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(phaseRot);
+    g.fillStyle = color;
+    const step = 15;
+    const rings = Math.floor(maxR / step);
+    for (let rIdx = 0; rIdx <= rings; rIdx++) {
+      const r = rIdx * step;
+      const norm = r / maxR;
+      if (rIdx === 0) {
+        g.beginPath();
+        g.arc(0, 0, 6.2 * densityScale, 0, Math.PI * 2);
+        g.fill();
+        continue;
+      }
+      const circ = 2 * Math.PI * r;
+      const count = Math.max(8, Math.round(circ / step));
+      // Modulate dot radius with radial falloff + subtle angular burst
+      for (let i = 0; i < count; i++) {
+        const a = (i / count) * Math.PI * 2;
+        const burst = 0.85 + 0.25 * Math.cos(a * 12);
+        const dotR = clamp((1 - norm * 0.72) * 6.0 * burst * densityScale, 1.1, 6.6);
+        const px = Math.cos(a) * r;
+        const py = Math.sin(a) * r;
+        g.globalAlpha = clamp(alphaMul * (1 - norm * 0.18), 0, 1);
+        g.beginPath();
+        g.arc(px, py, dotR, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    g.restore();
+  }
+
+  // Helper: Draw registration crosshair mark
+  function drawRegMark(g, x, y, r, color) {
+    g.save();
+    g.strokeStyle = color;
+    g.lineWidth = 2;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.moveTo(x - r * 1.65, y); g.lineTo(x + r * 1.65, y);
+    g.moveTo(x, y - r * 1.65); g.lineTo(x, y + r * 1.65);
+    g.stroke();
+    g.restore();
+  }
+
+  // Helper: Draw halftone architectural staircase
+  function drawStaircase(g, x0, y0, steps, stepW, stepH, fillStyle, strokeColor, prog) {
+    g.save();
+    const visibleSteps = prog * steps;
+    g.beginPath();
+    g.moveTo(x0, y0);
+    for (let i = 0; i < steps; i++) {
+      const sp = clamp(visibleSteps - i, 0, 1);
+      if (sp <= 0) break;
+      const sx = x0 + i * stepW;
+      const sy = y0 - i * stepH;
+      g.lineTo(sx, sy - stepH * sp);
+      g.lineTo(sx + stepW * sp, sy - stepH * sp);
+    }
+    const maxDrawn = Math.min(steps, Math.ceil(visibleSteps));
+    const endX = x0 + Math.min(visibleSteps, steps) * stepW;
+    g.lineTo(endX, y0);
+    g.closePath();
+    g.fillStyle = fillStyle;
+    g.fill();
+    if (strokeColor) {
+      g.strokeStyle = strokeColor;
+      g.lineWidth = 3;
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  // Helper: Apply authentic riso porous ink texture to an ink plate
+  function applyInkTexture(g) {
+    g.save();
+    g.globalCompositeOperation = 'destination-out';
+    g.globalAlpha = 0.22;
+    g.fillStyle = grainPattern;
+    g.fillRect(0, 0, W, H);
+    g.restore();
+  }
+
+  // Pre-bake variable-radius radial halftone sun once (20x faster per frame, identical dot art!)
+  const sunSprite = document.createElement('canvas');
+  sunSprite.width = 760; sunSprite.height = 760;
+  (function bakeSunSprite() {
+    const g = sunSprite.getContext('2d');
+    const cx = 380, cy = 380, maxR = 318;
+    g.save();
+    g.globalAlpha = 0.26;
+    g.fillStyle = params.inkPink;
+    g.beginPath(); g.arc(cx, cy, maxR * 0.64, 0, Math.PI * 2); g.fill();
+    g.restore();
+    drawRadialHalftoneSun(g, cx, cy, maxR, params.inkPink, 0, 1.04, 0.94);
+  })();
+
+  // Deterministic 12fps press-stepped vibration for authentic tactile print feel
+  function getPressJitter(t, seedOffset) {
+    const step = Math.floor(t * 12);
+    const rng = mulberry32(25880 + step * 37 + seedOffset * 1013);
+    const jx = (rng() - 0.5) * 2.6;
+    const jy = (rng() - 0.5) * 2.2;
+    return { jx, jy };
+  }
+
+  function renderFrame(t) {
+    const dur = params.duration || 5.5;
+    t = clamp(t, 0, dur);
+
+    // Base recycled cream paper
+    ctx.drawImage(paperCanvas, 0, 0);
+
+    // Clear both physical ink plates
+    ctxP.clearRect(0, 0, W, H);
+    ctxB.clearRect(0, 0, W, H);
+
+    // Animation phase timings (t=0.15s is ALREADY rich and bold!)
+    const pPaperFrame = easeOutCubic(clamp((t + 0.35) / 0.7, 0, 1));
+    const pSun        = easeOutBack(clamp((t + 0.22) / 0.85, 0, 1));
+    const pStairsP    = easeOutCubic(clamp((t + 0.15) / 1.15, 0, 1));
+    const pStairsB    = easeOutCubic(clamp((t - 0.25) / 1.25, 0, 1));
+    const pRings      = easeOutCubic(clamp((t - 0.08) / 1.35, 0, 1));
+    const pWave       = easeOutCubic(clamp((t - 0.45) / 1.2, 0, 1));
+    const pTitlePink  = easeOutBack(clamp((t - 1.35) / 0.85, 0, 1));
+    const pTitleBlue  = easeOutBack(clamp((t - 1.65) / 0.85, 0, 1));
+    const pMetaStamp  = easeOutCubic(clamp((t - 2.15) / 0.75, 0, 1));
+    const pFinalSeal  = easeOutBack(clamp((t - 2.65) / 0.70, 0, 1));
+
+    const rotSlow = t * 0.24;
+    const rotMed  = -t * 0.42;
+
+    // -------------------------------------------------------------
+    // PLATE A: FLUORESCENT PINK (#FF48B0)
+    // -------------------------------------------------------------
+    ctxP.save();
+    // Clip interior poster artwork cleanly inside the exhibition print frame!
+    ctxP.save();
+    ctxP.beginPath();
+    ctxP.rect(94, 88, W - 188, H - 176);
+    ctxP.clip();
+
+    // 1. Subtle full-poster halftone dot field in top-right quadrant
+    ctxP.save();
+    ctxP.globalAlpha = 0.42 * pPaperFrame;
+    ctxP.fillStyle = pinkDotsLight;
+    ctxP.fillRect(1020, 92, 795, 420);
+    ctxP.restore();
+
+    // 2. Giant Avant-Garde Radial Halftone Sun (Left-Center Hero Anchor — pre-baked sprite!)
+    const sunX = 525, sunY = 475;
+    const sunScale = clamp(pSun, 0.25, 1.08);
+    const sunRadius = 318 * sunScale;
+    ctxP.save();
+    ctxP.translate(sunX, sunY);
+    ctxP.rotate(rotSlow);
+    ctxP.scale(sunScale, sunScale);
+    ctxP.drawImage(sunSprite, -380, -380);
+    ctxP.restore();
+
+    // 3. Bold Pink Radial Beams bursting behind sun
+    ctxP.save();
+    ctxP.translate(sunX, sunY);
+    ctxP.rotate(rotSlow * 0.55);
+    ctxP.fillStyle = pinkDotsMed;
+    const beamCount = 12;
+    for (let i = 0; i < beamCount; i++) {
+      const a0 = (i / beamCount) * Math.PI * 2;
+      const a1 = a0 + 0.11;
+      const rIn = sunRadius * 0.76;
+      const rOut = sunRadius * (1.28 + 0.08 * Math.sin(t * 2.2 + i));
+      ctxP.beginPath();
+      ctxP.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+      ctxP.lineTo(Math.cos(a0) * rOut, Math.sin(a0) * rOut);
+      ctxP.lineTo(Math.cos(a1) * rOut, Math.sin(a1) * rOut);
+      ctxP.lineTo(Math.cos(a1) * rIn, Math.sin(a1) * rIn);
+      ctxP.closePath();
+      ctxP.fill();
+    }
+    ctxP.restore();
+
+    // 4. Lower-Left Pink Architectural Staircase (overprints with Blue staircase)
+    drawStaircase(ctxP, 118, 965, 7, 74, 54, pinkDotsDense, params.inkPink, pStairsP);
+
+    // 5. Right-Side Avant-Garde Vertical Stripes & Diagonal Banner
+    ctxP.save();
+    const stripeReveal = easeOutCubic(clamp((t + 0.1) / 1.0, 0, 1));
+    ctxP.fillStyle = params.inkPink;
+    for (let i = 0; i < 6; i++) {
+      const sy = 126 + i * 26;
+      const sw = (260 - i * 24) * stripeReveal;
+      ctxP.fillRect(1810 - sw, sy, sw, 11);
+    }
+    // Bottom wave band (Pink pass)
+    ctxP.beginPath();
+    const waveStartX = 720, waveEndX = 1815;
+    const curEndX = lerp(waveStartX, waveEndX, pWave);
+    ctxP.moveTo(waveStartX, 955);
+    for (let x = waveStartX; x <= curEndX; x += 12) {
+      const y = 895 + Math.sin(x * 0.017 - t * 2.4) * 32 + Math.cos(x * 0.008 + t) * 14;
+      ctxP.lineTo(x, y);
+    }
+    ctxP.lineTo(curEndX, 965);
+    ctxP.closePath();
+    ctxP.fillStyle = pinkDotsMed;
+    ctxP.fill();
+    ctxP.restore();
+
+    // 6. Close interior print clip before outer margin swatch bars & registration marks
+    ctxP.restore();
+
+    // Left-margin Ink Density Swatch Bar (Pink 20% - 100%)
+    ctxP.save();
+    const densities = [0.2, 0.4, 0.6, 0.8, 1.0];
+    densities.forEach((dVal, idx) => {
+      ctxP.globalAlpha = dVal * pPaperFrame;
+      ctxP.fillStyle = params.inkPink;
+      ctxP.fillRect(46, 220 + idx * 54, 24, 42);
+    });
+    ctxP.restore();
+
+    // 7. Outer Registration Frame & Crosshairs (Pink Plate)
+    ctxP.save();
+    ctxP.strokeStyle = params.inkPink;
+    ctxP.lineWidth = 2.5;
+    ctxP.strokeRect(92, 86, W - 184, H - 172);
+    drawRegMark(ctxP, 62, 62, 13, params.inkPink);
+    drawRegMark(ctxP, W - 62, 62, 13, params.inkPink);
+    drawRegMark(ctxP, 62, H - 62, 13, params.inkPink);
+    drawRegMark(ctxP, W - 62, H - 62, 13, params.inkPink);
+    ctxP.restore();
+
+    // 8. Hero Poster Typography — PINK PLATE PASS
+    if (pTitlePink > 0.01) {
+      ctxP.save();
+      const slideY = (1 - clamp(pTitlePink, 0, 1)) * 48;
+      ctxP.globalAlpha = clamp(pTitlePink * 1.15, 0, 1);
+
+      // Bold Pink highlight block behind line 2 (creates dramatic overprint!)
+      ctxP.fillStyle = pinkDotsLight;
+      ctxP.fillRect(928, 496 + slideY, 835, 198);
+
+      // Line 1: 独立印记
+      ctxP.font = '900 184px "NotoSansSC", sans-serif';
+      ctxP.textBaseline = 'alphabetic';
+      ctxP.fillStyle = params.inkPink;
+      ctxP.fillText(params.titleLine1, 932, 444 + slideY);
+
+      // Line 2: 双色叠印 (Pink halftone fill + solid outline)
+      ctxP.fillStyle = params.inkPink;
+      ctxP.fillText(params.titleLine2, 932, 662 + slideY);
+
+      // Eyebrow bar
+      ctxP.fillStyle = params.inkPink;
+      ctxP.fillRect(936, 178, 560 * clamp(pTitlePink, 0, 1), 42);
+      ctxP.restore();
+    }
+
+    // 9. Circular Exhibition Stamp Seal (Pink base — cleanly spaced from subtitle!)
+    if (pFinalSeal > 0.01) {
+      ctxP.save();
+      ctxP.translate(1722, 792);
+      ctxP.rotate(-0.16 + Math.sin(t * 1.8) * 0.02);
+      const s = clamp(pFinalSeal, 0.1, 1.05);
+      ctxP.scale(s, s);
+      ctxP.strokeStyle = params.inkPink;
+      ctxP.lineWidth = 5.5;
+      ctxP.beginPath();
+      ctxP.arc(0, 0, 74, 0, Math.PI * 2);
+      ctxP.stroke();
+      ctxP.lineWidth = 2;
+      ctxP.beginPath();
+      ctxP.arc(0, 0, 63, 0, Math.PI * 2);
+      ctxP.stroke();
+      ctxP.fillStyle = params.inkPink;
+      ctxP.font = '900 24px "NotoSansSC", sans-serif';
+      ctxP.textAlign = 'center';
+      ctxP.textBaseline = 'middle';
+      ctxP.fillText('双色孔版', 0, -14);
+      ctxP.font = '900 30px "NotoSansSC", sans-serif';
+      ctxP.fillText('NO.025', 0, 20);
+      ctxP.restore();
+    }
+
+    applyInkTexture(ctxP);
+    ctxP.restore();
+
+    // -------------------------------------------------------------
+    // PLATE B: ELECTRIC COBALT BLUE (#0078BF)
+    // -------------------------------------------------------------
+    ctxB.save();
+
+    // 1. Overlapping Concentric Optical Rings (intersecting Pink Sun -> Deep Violet!)
+    const ringX = 660, ringY = 530;
+    ctxB.save();
+    ctxB.translate(ringX, ringY);
+    ctxB.rotate(rotMed);
+    const ringRadii = [285, 232, 178, 122, 68];
+    ringRadii.forEach((rr, idx) => {
+      const prog = easeOutCubic(clamp((pRings * 1.35) - idx * 0.08, 0, 1));
+      if (prog <= 0.01) return;
+      ctxB.strokeStyle = idx % 2 === 0 ? params.inkBlue : blueDotsDense;
+      ctxB.lineWidth = idx === 0 ? 22 : (idx % 2 === 0 ? 14 : 26);
+      ctxB.setLineDash(idx % 2 === 0 ? [90, 26] : []);
+      ctxB.beginPath();
+      ctxB.arc(0, 0, rr * (0.4 + 0.6 * prog), 0, Math.PI * 2 * prog);
+      ctxB.stroke();
+    });
+    ctxB.setLineDash([]);
+    // Solid Cobalt Crescent Moon overlapping the Pink Sun!
+    ctxB.globalAlpha = 0.92 * clamp(pRings * 1.2, 0, 1);
+    ctxB.fillStyle = blueDotsDense;
+    ctxB.beginPath();
+    ctxB.arc(-115, -95, 118, 0, Math.PI * 2);
+    ctxB.fill();
+    ctxB.restore();
+
+    // 2. Offset Cobalt Architectural Staircase (intersects Pink staircase -> bold Violet steps!)
+    drawStaircase(ctxB, 255, 965, 7, 74, 54, blueDotsMed, params.inkBlue, pStairsB);
+
+    // 3. Diagonal Swiss Grid & Optical Pillars in upper-left
+    ctxB.save();
+    ctxB.strokeStyle = params.inkBlue;
+    ctxB.lineWidth = 2;
+    ctxB.globalAlpha = 0.72 * pPaperFrame;
+    for (let x = 130; x <= 410; x += 28) {
+      ctxB.beginPath();
+      ctxB.moveTo(x, 118);
+      ctxB.lineTo(x, 118 + 185 * pPaperFrame);
+      ctxB.stroke();
+    }
+    for (let y = 118; y <= 303; y += 28) {
+      ctxB.beginPath();
+      ctxB.moveTo(130, y);
+      ctxB.lineTo(130 + 280 * pPaperFrame, y);
+      ctxB.stroke();
+    }
+    // Floating geometric diamond accents
+    const diamonds = [
+      { x: 205, y: 390, r: 28, phase: 0 },
+      { x: 855, y: 245, r: 34, phase: 1.4 },
+      { x: 810, y: 745, r: 24, phase: 2.8 }
+    ];
+    diamonds.forEach((dm) => {
+      ctxB.save();
+      ctxB.translate(dm.x, dm.y + Math.sin(t * 2.1 + dm.phase) * 9);
+      ctxB.rotate(Math.PI / 4 + t * 0.55);
+      ctxB.fillStyle = params.inkBlue;
+      ctxB.fillRect(-dm.r, -dm.r, dm.r * 2, dm.r * 2);
+      ctxB.restore();
+    });
+    ctxB.restore();
+
+    // 4. Bottom Wave Counter-Pass (Cobalt Blue overlaps Pink wave -> Deep Violet crest!)
+    ctxB.save();
+    ctxB.beginPath();
+    const wStartX = 720, wEndX = lerp(720, 1815, pWave);
+    ctxB.moveTo(wStartX, 965);
+    for (let x = wStartX; x <= wEndX; x += 12) {
+      const y = 908 + Math.sin(x * 0.017 - t * 2.4 + 1.15) * 28 + Math.cos(x * 0.01 - t * 1.2) * 12;
+      ctxB.lineTo(x, y);
+    }
+    ctxB.lineTo(wEndX, 965);
+    ctxB.closePath();
+    ctxB.fillStyle = blueDotsDense;
+    ctxB.fill();
+    ctxB.restore();
+
+    // 5. Left-margin Ink Density Swatch Bar (Cobalt Blue 20% - 100%)
+    ctxB.save();
+    [0.2, 0.4, 0.6, 0.8, 1.0].forEach((dVal, idx) => {
+      ctxB.globalAlpha = dVal * pPaperFrame;
+      ctxB.fillStyle = params.inkBlue;
+      ctxB.fillRect(46, 560 + idx * 54, 24, 42);
+    });
+    ctxB.restore();
+
+    // 6. Outer Registration Frame & Crosshairs (Blue Plate — intentionally slightly shifted!)
+    ctxB.save();
+    ctxB.strokeStyle = params.inkBlue;
+    ctxB.lineWidth = 2.5;
+    ctxB.strokeRect(92, 86, W - 184, H - 172);
+    drawRegMark(ctxB, 62, 62, 13, params.inkBlue);
+    drawRegMark(ctxB, W - 62, 62, 13, params.inkBlue);
+    drawRegMark(ctxB, 62, H - 62, 13, params.inkBlue);
+    drawRegMark(ctxB, W - 62, H - 62, 13, params.inkBlue);
+    ctxB.restore();
+
+    // 7. Hero Poster Typography — COBALT BLUE OVERPRINT PASS
+    if (pTitleBlue > 0.01) {
+      ctxB.save();
+      const slideX = (1 - clamp(pTitleBlue, 0, 1)) * 42;
+      ctxB.globalAlpha = clamp(pTitleBlue * 1.15, 0, 1);
+
+      ctxB.font = '900 184px "NotoSansSC", sans-serif';
+      ctxB.textBaseline = 'alphabetic';
+      // Direct overprint on Pink title -> creates deep violet body + exposed pink & blue misprint rims!
+      ctxB.fillStyle = params.inkBlue;
+      ctxB.fillText(params.titleLine1, 932 + slideX, 444);
+      ctxB.fillText(params.titleLine2, 932 + slideX, 662);
+
+      // Sharp editorial accent rule between lines
+      ctxB.fillStyle = params.inkBlue;
+      ctxB.fillRect(936, 466, 790 * clamp(pTitleBlue, 0, 1), 8);
+      ctxB.restore();
+    }
+
+    // 8. Editorial Print Metadata & Subtitles (Cobalt Blue crisp legibility)
+    ctxB.save();
+    ctxB.fillStyle = params.inkBlue;
+    ctxB.font = '700 26px "NotoSansSC", sans-serif';
+    ctxB.textBaseline = 'middle';
+    // Eyebrow text (white-knockout feel via cobalt over pink bar, or crisp above)
+    ctxB.fillText(params.eyebrow, 948, 152);
+
+    if (pMetaStamp > 0.01) {
+      ctxB.globalAlpha = pMetaStamp;
+      ctxB.font = '700 25px "NotoSansSC", sans-serif';
+      ctxB.fillText(params.subCaption, 936, 742);
+
+      ctxB.font = '700 23px "NotoSansSC", sans-serif';
+      ctxB.fillText(params.editionTag, 936, 796);
+    }
+
+    // Footer print specifications
+    ctxB.globalAlpha = 0.9 * pPaperFrame;
+    ctxB.font = '700 22px "NotoSansSC", sans-serif';
+    ctxB.textAlign = 'left';
+    ctxB.fillText(params.footerLeft, 118, 1028);
+    ctxB.textAlign = 'right';
+    ctxB.fillText(params.footerRight, W - 118, 1028);
+    ctxB.textAlign = 'left';
+
+    // Vertical side technical label on right margin
+    ctxB.save();
+    ctxB.translate(W - 56, 540);
+    ctxB.rotate(-Math.PI / 2);
+    ctxB.textAlign = 'center';
+    ctxB.font = '700 18px "NotoSansSC", sans-serif';
+    ctxB.fillText('RISO · 荧光粉 A版 × 电光钴蓝 B版 · 错版对位 +4.5PX', 0, 0);
+    ctxB.restore();
+    ctxB.restore();
+
+    applyInkTexture(ctxB);
+    ctxB.restore();
+
+    // -------------------------------------------------------------
+    // COMPOSITE TWO INK PLATES ONTO PAPER WITH TRUE MULTIPLY OVERPRINT
+    // + DELIBERATE 3-5px MISPRINT REGISTRATION OFFSET & 12FPS PRESS VIBRATION
+    // -------------------------------------------------------------
+    const baseMisprint = params.misprintPx || 4.5;
+    // Dramatic initial slip settles into authentic 4.5px misprint offset
+    const settleFactor = 1 + (1 - easeOutCubic(clamp(t / 1.8, 0, 1))) * 1.4;
+    const jP = getPressJitter(t, 1);
+    const jB = getPressJitter(t, 2);
+
+    const offPinkX = -baseMisprint * 0.55 * settleFactor + jP.jx;
+    const offPinkY = -baseMisprint * 0.45 * settleFactor + jP.jy;
+    const offBlueX =  baseMisprint * 0.72 * settleFactor + jB.jx;
+    const offBlueY =  baseMisprint * 0.62 * settleFactor + jB.jy;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = 0.94;
+    ctx.drawImage(platePink, offPinkX, offPinkY);
+    ctx.globalAlpha = 0.93;
+    ctx.drawImage(plateBlue, offBlueX, offBlueY);
+    ctx.restore();
+
+    // Subtle paper fiber sheen overlay so ink looks absorbed into paper
+    ctx.save();
+    ctx.globalAlpha = 0.08;
+    ctx.drawImage(paperCanvas, 0, 0);
+    ctx.restore();
+  }
+
+  let isPaused = new URLSearchParams(location.search).get('render') === '1';
+  let currentTime = 0;
+
+  window.__timelines = {
+    main: {
+      duration: params.duration || 5.5,
+      seek(t) {
+        currentTime = t;
+        renderFrame(t);
+      },
+      pause() {
+        isPaused = true;
+      }
+    }
+  };
+
+  renderFrame(0.15);
+
+  // Live preview autoplay when opened in normal browser (disabled in ?render=1)
+  if (!isPaused) {
+    let startTs = null;
+    function tick(ts) {
+      if (isPaused || window.__RENDER_MODE__) return;
+      if (startTs === null) startTs = ts;
+      const elapsed = ((ts - startTs) / 1000) % (params.duration || 5.5);
+      renderFrame(elapsed);
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

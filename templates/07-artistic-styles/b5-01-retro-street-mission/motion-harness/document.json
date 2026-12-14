@@ -1,0 +1,39 @@
+{
+  "version": 2,
+  "compositionId": "b5-01-retro-street-mission",
+  "revision": 0,
+  "rootInstanceId": "98c10919-0af1-5dca-825f-fdc0e1342984",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "98c10919-0af1-5dca-825f-fdc0e1342984": {
+      "componentId": "b5-01-retro-street-mission-scene",
+      "values": {
+        "title": "任务达成",
+        "subtitle": "声望 +100% · 街头传奇",
+        "rewardText": "+ ¥50,000",
+        "promptText": "手刹漂移过弯",
+        "promptButton": "×",
+        "cashBase": 48500,
+        "cashBonus": 50000,
+        "clockText": "23:48",
+        "districtText": "霓虹东街 · 核心区",
+        "starsCount": 5,
+        "heroCarColor": "#e2c48c",
+        "heroAccentColor": "#d9435f",
+        "neonPrimary": "#ff3b7f",
+        "neonSecondary": "#00e5ff",
+        "neonWarm": "#ffb32c",
+        "plateText": "HY-2004"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

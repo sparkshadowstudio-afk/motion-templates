@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<link rel="icon" href="data:," />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>初代主机低多边形抖动3D漫游</title>
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #0d1224;
+    font-family: 'NotoSansSC', sans-serif;
+    user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+  }
+  /* 480x270 internal buffer upscaled 4x crisp nearest-neighbor! */
+  #gl {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+  /* Subtle retro CRT phosphor & vignette */
+  .crt-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 2px,
+        transparent 2px,
+        transparent 4px
+      ),
+      radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 58%, rgba(4, 6, 16, 0.58) 100%);
+  }
+
+  /* Top-left vintage console date/location stamp */
+  .retro-stamp {
+    position: absolute;
+    top: 38px;
+    left: 46px;
+    z-index: 12;
+    padding: 10px 20px;
+    background: rgba(10, 14, 30, 0.84);
+    border: 3px solid #d5dff5;
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.72);
+    color: #e8f0ff;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .rec-sq {
+    width: 14px;
+    height: 14px;
+    background: #ffcf40;
+    box-shadow: 0 0 10px #ffcf40;
+  }
+
+  /* Top-right retro station route mini-sign */
+  .route-tag {
+    position: absolute;
+    top: 38px;
+    right: 46px;
+    z-index: 12;
+    padding: 10px 22px;
+    background: rgba(14, 24, 48, 0.86);
+    border: 3px solid #7fb2ff;
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.72);
+    color: #cde3ff;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+  }
+
+  /* Classic yellow outlined low-poly cinematic subtitle + retro pixel dialog frame */
+  .dialog-wrap {
+    position: absolute;
+    bottom: 44px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    width: 1180px;
+    background: linear-gradient(180deg, rgba(16, 24, 52, 0.90) 0%, rgba(9, 14, 34, 0.94) 100%);
+    border: 4px solid #dce6ff;
+    outline: 4px solid #090d1c;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 0 0 3px #3a528a;
+    padding: 24px 38px 26px;
+  }
+  .speaker-chip {
+    position: absolute;
+    top: -22px;
+    left: 28px;
+    padding: 4px 18px;
+    background: #1b2e5e;
+    border: 3px solid #dce6ff;
+    color: #ffe36e;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    box-shadow: 4px 4px 0 #090d1c;
+  }
+  .dialog-main {
+    font-size: 56px;
+    font-weight: 900;
+    color: #ffe666;
+    letter-spacing: 4px;
+    line-height: 1.2;
+    text-shadow:
+      -3px -3px 0 #0a0c16,
+       3px -3px 0 #0a0c16,
+      -3px  3px 0 #0a0c16,
+       3px  3px 0 #0a0c16,
+       0 5px 0 #0a0c16;
+  }
+  .dialog-sub {
+    margin-top: 10px;
+    font-size: 28px;
+    font-weight: 700;
+    color: #e4eeff;
+    letter-spacing: 2px;
+    text-shadow: 2px 2px 0 #070a14;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .blink-tri {
+    color: #ffe666;
+    font-size: 24px;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="480" height="270"></canvas>
+  <div class="crt-overlay"></div>
+
+  <div class="retro-stamp">
+    <div class="rec-sq" id="recSq"></div>
+    <span id="dateStamp">1998.12.24 · 22:15</span>
+  </div>
+  <div class="route-tag" id="routeTag">◀ 杉林 · [ 新雪站 ] · 海港 ▶</div>
+
+  <div class="dialog-wrap" id="dialogWrap">
+    <div class="speaker-chip" id="speakerChip">冬夜纪事</div>
+    <div class="dialog-main" id="dialogMain">十年前的那个冬夜</div>
+    <div class="dialog-sub">
+      <span id="dialogSub">大雪落满站台，站台的暖灯依然亮着</span>
+      <span class="blink-tri" id="blinkTri">▼</span>
+    </div>
+  </div>
+</div>
+
+<script src="../../../../shared/lib/three.min.js"></script>
+<script>
+(() => {
+  const DURATION = 5.5;
+  const params = {
+    stationName: '新雪站',
+    prevStation: '杉林',
+    nextStation: '海港',
+    dateStamp: '1998.12.24 · 22:15',
+    line1: '每班夜车进站时，它都在黄线后静静守候',
+    line2Title: '十年前的那个冬夜',
+    line2Sub: '大雪落满站台，站台的暖灯依然亮着',
+    speakerTag: '冬夜纪事',
+    snapResolution: 180,
+  };
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rng = mulberry32(19981224);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const smoothstep = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  // Authentic low-res framebuffer (480x270 -> 4x pixelated upscale!)
+  const LOW_W = 480, LOW_H = 270;
+  const canvas = document.getElementById('gl');
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: false, // Crisp authentic 32-bit pixel edges!
+    powerPreference: 'high-performance',
+    preserveDrawingBuffer: true,
+  });
+  renderer.setSize(LOW_W, LOW_H, false);
+  renderer.setPixelRatio(1);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  const scene = new THREE.Scene();
+  const FOG_COLOR = new THREE.Color('#141b36');
+  scene.background = FOG_COLOR;
+
+  const camera = new THREE.PerspectiveCamera(56, LOW_W / LOW_H, 0.15, 95);
+
+  // Pixel-art texture helper (NearestFilter, zero mipmaps!)
+  function makePixTex(w, h, fn, rx = 1, ry = 1) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    fn(g, w, h);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.NearestFilter;
+    tex.minFilter = THREE.NearestFilter;
+    tex.generateMipmaps = false;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(rx, ry);
+    return tex;
+  }
+
+  // Fallback 1x1 white pixel texture
+  const whitePix = makePixTex(2, 2, (g) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 2, 2); });
+
+  // Custom 32-bit Console Vertex-Snapping + Gouraud + Bayer 4x4 Dither ShaderMaterial!
+  const sharedUniforms = {
+    uSnap: { value: new THREE.Vector2(170, 96) },
+    uFogColor: { value: FOG_COLOR },
+    uFogNear: { value: 9.0 },
+    uFogFar: { value: 42.0 },
+    uLamp0: { value: new THREE.Vector3(-2.6, 3.8, -5.5) },
+    uLamp1: { value: new THREE.Vector3(-2.6, 3.8, 2.5) },
+    uLamp2: { value: new THREE.Vector3(-2.6, 3.8, 10.5) },
+    uTrainLight: { value: new THREE.Vector3(2.2, 1.8, -25.0) },
+    uTrainLightPower: { value: 1.0 },
+  };
+
+  function retroMat({ map = whitePix, color = '#ffffff', unlit = false, repeat = [1, 1], doubleSide = false } = {}) {
+    return new THREE.ShaderMaterial({
+      side: doubleSide ? THREE.DoubleSide : THREE.FrontSide,
+      uniforms: {
+        uMap: { value: map },
+        uColor: { value: new THREE.Color(color) },
+        uUnlit: { value: unlit ? 1.0 : 0.0 },
+        uRepeat: { value: new THREE.Vector2(repeat[0], repeat[1]) },
+        uSnap: sharedUniforms.uSnap,
+        uFogColor: sharedUniforms.uFogColor,
+        uFogNear: sharedUniforms.uFogNear,
+        uFogFar: sharedUniforms.uFogFar,
+        uLamp0: sharedUniforms.uLamp0,
+        uLamp1: sharedUniforms.uLamp1,
+        uLamp2: sharedUniforms.uLamp2,
+        uTrainLight: sharedUniforms.uTrainLight,
+        uTrainLightPower: sharedUniforms.uTrainLightPower,
+      },
+      vertexShader: `
+        uniform vec2 uSnap;
+        uniform vec3 uLamp0;
+        uniform vec3 uLamp1;
+        uniform vec3 uLamp2;
+        uniform vec3 uTrainLight;
+        uniform float uTrainLightPower;
+        uniform float uUnlit;
+        varying vec2 vUv;
+        varying vec3 vLight;
+        varying float vFogDepth;
+
+        vec3 pointContrib(vec3 wp, vec3 wn, vec3 lp, vec3 col, float radius) {
+          vec3 d = lp - wp;
+          float dist = length(d);
+          float att = clamp(1.0 - dist / radius, 0.0, 1.0);
+          att = att * att;
+          float ndl = max(dot(wn, normalize(d)), 0.25);
+          return col * att * ndl;
+        }
+
+        void main() {
+          vUv = uv;
+          vec4 worldPos = modelMatrix * vec4(position, 1.0);
+          vec3 worldNormal = normalize(mat3(modelMatrix) * normal);
+
+          if (uUnlit > 0.5) {
+            vLight = vec3(1.0);
+          } else {
+            // Cool winter night ambient + warm sodium platform lamps + moving train glow
+            vec3 amb = mix(vec3(0.28, 0.33, 0.50), vec3(0.46, 0.52, 0.72), worldNormal.y * 0.5 + 0.5);
+            vec3 l = amb;
+            l += pointContrib(worldPos.xyz, worldNormal, uLamp0, vec3(1.52, 1.08, 0.56), 13.5);
+            l += pointContrib(worldPos.xyz, worldNormal, uLamp1, vec3(1.60, 1.14, 0.60), 13.5);
+            l += pointContrib(worldPos.xyz, worldNormal, uLamp2, vec3(1.48, 1.05, 0.54), 13.5);
+            l += pointContrib(worldPos.xyz, worldNormal, uTrainLight, vec3(1.35, 1.12, 0.68) * uTrainLightPower, 14.5);
+            vLight = l;
+          }
+
+          vec4 mvPos = viewMatrix * worldPos;
+          vFogDepth = -mvPos.z;
+          vec4 clip = projectionMatrix * mvPos;
+          // Authentic 32-bit fixed-point vertex snapping!
+          vec2 snapped = floor((clip.xy / clip.w) * uSnap + 0.5) / uSnap;
+          clip.xy = snapped * clip.w;
+          gl_Position = clip;
+        }
+      `,
+      fragmentShader: `
+        uniform sampler2D uMap;
+        uniform vec3 uColor;
+        uniform vec2 uRepeat;
+        uniform vec3 uFogColor;
+        uniform float uFogNear;
+        uniform float uFogFar;
+        varying vec2 vUv;
+        varying vec3 vLight;
+        varying float vFogDepth;
+
+        float bayer4(vec2 p) {
+          int x = int(mod(p.x, 4.0));
+          int y = int(mod(p.y, 4.0));
+          int idx = y * 4 + x;
+          if (idx == 0) return 0.0 / 16.0;
+          if (idx == 1) return 8.0 / 16.0;
+          if (idx == 2) return 2.0 / 16.0;
+          if (idx == 3) return 10.0 / 16.0;
+          if (idx == 4) return 12.0 / 16.0;
+          if (idx == 5) return 4.0 / 16.0;
+          if (idx == 6) return 14.0 / 16.0;
+          if (idx == 7) return 6.0 / 16.0;
+          if (idx == 8) return 3.0 / 16.0;
+          if (idx == 9) return 11.0 / 16.0;
+          if (idx == 10) return 1.0 / 16.0;
+          if (idx == 11) return 9.0 / 16.0;
+          if (idx == 12) return 15.0 / 16.0;
+          if (idx == 13) return 7.0 / 16.0;
+          if (idx == 14) return 13.0 / 16.0;
+          return 5.0 / 16.0;
+        }
+
+        void main() {
+          vec4 texCol = texture2D(uMap, fract(vUv * uRepeat));
+          vec3 col = texCol.rgb * uColor * vLight;
+          float fogFactor = clamp((vFogDepth - uFogNear) / (uFogFar - uFogNear), 0.0, 1.0);
+          col = mix(col, uFogColor, fogFactor);
+          // 5-bit console color quantization with 4x4 Bayer dithering!
+          float d = (bayer4(gl_FragCoord.xy) - 0.5) / 26.0;
+          col = floor(clamp(col + d, 0.0, 1.0) * 28.0 + 0.5) / 28.0;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+  }
+
+  // --- TEXTURES (32-64px authentic pixel art) ---
+  const platformTex = makePixTex(64, 64, (g, w, h) => {
+    g.fillStyle = '#5d6478';
+    g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 8) {
+      for (let x = 0; x < w; x += 8) {
+        const s = Math.floor((rng() - 0.5) * 16);
+        g.fillStyle = `rgb(${94 + s},${100 + s},${118 + s})`;
+        g.fillRect(x, y, 7, 7);
+      }
+    }
+    // Snow dusting patches
+    g.fillStyle = '#cfd9ed';
+    for (let i = 0; i < 18; i++) {
+      g.fillRect(Math.floor(rng() * w), Math.floor(rng() * h), 4 + Math.floor(rng() * 6), 3);
+    }
+    // Iconic bright yellow tactile safety strip near track edge (+x side of platform)
+    g.fillStyle = '#f2c835';
+    g.fillRect(w - 11, 0, 7, h);
+    g.fillStyle = '#b58a18';
+    for (let y = 0; y < h; y += 4) g.fillRect(w - 9, y, 3, 2);
+  });
+
+  const trackBedTex = makePixTex(64, 64, (g, w, h) => {
+    g.fillStyle = '#252938';
+    g.fillRect(0, 0, w, h);
+    // Gravel + snow speckles
+    for (let i = 0; i < 200; i++) {
+      g.fillStyle = rng() > 0.78 ? '#9ba9c4' : '#383d52';
+      g.fillRect(Math.floor(rng() * w), Math.floor(rng() * h), 2, 2);
+    }
+    // Wooden railway sleepers
+    g.fillStyle = '#47362b';
+    for (let y = 0; y < h; y += 8) g.fillRect(8, y, w - 16, 4);
+    // Twin steel rails
+    g.fillStyle = '#9aa8bd';
+    g.fillRect(16, 0, 3, h);
+    g.fillRect(w - 19, 0, 3, h);
+  });
+
+  const signTex = makePixTex(128, 48, (g, w, h) => {
+    g.fillStyle = '#f2f6ff';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#286448';
+    g.fillRect(0, 32, w, 6);
+    g.strokeStyle = '#232c42';
+    g.lineWidth = 3;
+    g.strokeRect(1.5, 1.5, w - 3, h - 3);
+    g.fillStyle = '#141a2b';
+    g.font = 'bold 20px NotoSansSC, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(params.stationName, w / 2, 17);
+    g.font = 'bold 9px NotoSansSC, sans-serif';
+    g.fillStyle = '#2a3c58';
+    g.fillText(`◀ ${params.prevStation}       ${params.nextStation} ▶`, w / 2, 42);
+  });
+
+  const vendTex = makePixTex(48, 64, (g, w, h) => {
+    g.fillStyle = '#d4dce8';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = '#5ee8ff';
+    g.fillRect(5, 6, w - 10, 32);
+    // Tiny colorful drink rows
+    const cols = ['#ff5252', '#ffd43b', '#38d9a9', '#4dabf7'];
+    for (let r = 0; r < 3; r++) {
+      g.fillStyle = '#1e3552';
+      g.fillRect(6, 14 + r * 10, w - 12, 2);
+      for (let c = 0; c < 6; c++) {
+        g.fillStyle = cols[(r + c) % cols.length];
+        g.fillRect(7 + c * 6, 8 + r * 10, 4, 6);
+      }
+    }
+    g.fillStyle = '#1c2436';
+    g.fillRect(7, 46, w - 14, 12);
+  });
+
+  const trainSideTex = makePixTex(128, 64, (g, w, h) => {
+    g.fillStyle = '#aeb9cc';
+    g.fillRect(0, 0, w, h);
+    // Retro forest green livery stripe
+    g.fillStyle = '#2b7a57';
+    g.fillRect(0, 38, w, 10);
+    g.fillStyle = '#f2c835';
+    g.fillRect(0, 48, w, 3);
+    // Warm glowing interior windows!
+    for (let x = 8; x < w - 12; x += 24) {
+      g.fillStyle = '#242c3d';
+      g.fillRect(x - 1, 12, 18, 20);
+      g.fillStyle = '#ffe58f';
+      g.fillRect(x, 13, 16, 18);
+      // Silhouette passenger head in a couple windows
+      if (x % 48 === 8) {
+        g.fillStyle = '#6e5c44';
+        g.fillRect(x + 5, 21, 6, 10);
+      }
+    }
+    // Sliding door seams
+    g.fillStyle = '#5d687d';
+    g.fillRect(62, 10, 2, 52);
+  });
+
+  // --- STATION ENVIRONMENT ---
+  // Platform slab (x from -6.2 to 0.2, z from -35 to 35, top at y=1.0)
+  const platform = new THREE.Mesh(
+    new THREE.BoxGeometry(6.4, 1.0, 70),
+    retroMat({ map: platformTex, repeat: [1, 14] })
+  );
+  platform.position.set(-3.0, 0.5, 0);
+  scene.add(platform);
+
+  // Track bed (x from 0.2 to 7.2)
+  const trackBed = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.4, 90),
+    retroMat({ map: trackBedTex, repeat: [1, 22] })
+  );
+  trackBed.rotation.x = -Math.PI / 2;
+  trackBed.position.set(2.9, 0.02, 0);
+  scene.add(trackBed);
+
+  // Opposite far wall / snowy town bank across tracks
+  const farWall = new THREE.Mesh(
+    new THREE.BoxGeometry(2.0, 3.2, 85),
+    retroMat({ color: '#27314d' })
+  );
+  farWall.position.set(7.2, 1.6, 0);
+  scene.add(farWall);
+
+  // Distant lit snow-night town houses across the tracks (silhouettes with warm tiny windows)
+  for (let i = 0; i < 10; i++) {
+    const bh = 3.5 + rng() * 5.0;
+    const house = new THREE.Mesh(
+      new THREE.BoxGeometry(4.5, bh, 5.2),
+      retroMat({ color: '#1e2742' })
+    );
+    house.position.set(11.5 + rng() * 4, bh / 2, -26 + i * 6.5);
+    scene.add(house);
+    const win = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.1, 1.1),
+      retroMat({ color: '#ffd573', unlit: true })
+    );
+    win.rotation.y = -Math.PI / 2;
+    win.position.set(house.position.x - 2.3, 2.2 + rng() * 1.4, house.position.z);
+    scene.add(win);
+  }
+
+  // Station Canopy Roof & Steel Columns + Hanging Warm Lamps + Station Signboard
+  const roof = new THREE.Mesh(
+    new THREE.BoxGeometry(6.8, 0.28, 44),
+    retroMat({ color: '#2d3752' })
+  );
+  roof.position.set(-3.1, 4.45, 0);
+  roof.rotation.z = -0.05;
+  scene.add(roof);
+
+  // Snow blanket on roof edge
+  const roofSnow = new THREE.Mesh(
+    new THREE.BoxGeometry(6.9, 0.14, 44),
+    retroMat({ color: '#cad7ee' })
+  );
+  roofSnow.position.set(-3.1, 4.63, 0);
+  roofSnow.rotation.z = -0.05;
+  scene.add(roofSnow);
+
+  [-13.5, -5.5, 2.5, 10.5, 18.5].forEach((pz) => {
+    const col = new THREE.Mesh(new THREE.BoxGeometry(0.28, 3.5, 0.28), retroMat({ color: '#3b4a66' }));
+    col.position.set(-3.5, 2.75, pz);
+    scene.add(col);
+    // Warm hanging sodium light fixture
+    const lampFixture = new THREE.Mesh(
+      new THREE.BoxGeometry(0.9, 0.16, 0.34),
+      retroMat({ color: '#ffe596', unlit: true })
+    );
+    lampFixture.position.set(-2.4, 4.18, pz);
+    scene.add(lampFixture);
+  });
+
+  // Hanging Illuminated Station Sign ("新雪站") right above platform!
+  const stationSign = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 0.92, 0.18),
+    retroMat({ map: signTex, unlit: true })
+  );
+  stationSign.position.set(-2.2, 3.45, -2.6);
+  stationSign.rotation.y = 0.22;
+  scene.add(stationSign);
+  [-0.9, 0.9].forEach((sx) => {
+    const rod = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.65, 0.06), retroMat({ color: '#242c40' }));
+    rod.position.set(-2.2 + sx, 4.15, -2.6);
+    scene.add(rod);
+  });
+
+  // Back fence & snow drifts on left side of platform
+  const backFence = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 1.4, 46),
+    retroMat({ color: '#394663' })
+  );
+  backFence.position.set(-6.0, 1.7, 0);
+  scene.add(backFence);
+
+  // Wooden Waiting Bench & Glowing Drink Vending Machine
+  const bench = new THREE.Group();
+  bench.position.set(-4.6, 1.0, 0.6);
+  const bSeat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.12, 2.3), retroMat({ color: '#785139' }));
+  bSeat.position.y = 0.5; bench.add(bSeat);
+  const bBack = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.52, 2.3), retroMat({ color: '#6b4732' }));
+  bBack.position.set(-0.28, 0.84, 0); bench.add(bBack);
+  const bSnow = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.07, 1.8), retroMat({ color: '#dce6f7' }));
+  bSnow.position.set(-0.04, 0.58, 0.1); bench.add(bSnow);
+  scene.add(bench);
+
+  const vend = new THREE.Mesh(
+    new THREE.BoxGeometry(0.95, 2.05, 1.35),
+    retroMat({ map: vendTex, unlit: true })
+  );
+  vend.position.set(-5.1, 2.02, -4.4);
+  vend.rotation.y = Math.PI / 2;
+  scene.add(vend);
+
+  // --- FAITHFUL LOW-POLY WAITING DOG (sitting calmly near yellow safety line!) ---
+  const dogRoot = new THREE.Group();
+  dogRoot.position.set(-1.35, 1.0, 0.55);
+  dogRoot.rotation.y = 1.12; // angled toward tracks & camera
+  scene.add(dogRoot);
+
+  const furCream = retroMat({ color: '#ebd7b5' });
+  const furBelly = retroMat({ color: '#fff7e6' });
+  const noseBlack = retroMat({ color: '#1b1d28' });
+  const collarRed = retroMat({ color: '#d93848' });
+
+  const dogTorso = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.54, 0.48), furCream);
+  dogTorso.position.set(0, 0.34, 0.02);
+  dogTorso.rotation.x = -0.14;
+  dogRoot.add(dogTorso);
+
+  const dogHaunch = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.28, 0.36), furCream);
+  dogHaunch.position.set(0, 0.16, -0.06);
+  dogRoot.add(dogHaunch);
+
+  const dogChest = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.20), furBelly);
+  dogChest.position.set(0, 0.36, 0.22);
+  dogRoot.add(dogChest);
+
+  // Front legs sitting upright
+  [-0.14, 0.14].forEach((lx) => {
+    const fl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.44, 0.12), furCream);
+    fl.position.set(lx, 0.22, 0.24);
+    dogRoot.add(fl);
+  });
+  // Curled fluffy tail
+  const dogTail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.26, 0.16), furCream);
+  dogTail.position.set(0, 0.36, -0.34);
+  dogTail.rotation.x = 0.55;
+  dogRoot.add(dogTail);
+
+  // Red collar
+  const collar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 0.34), collarRed);
+  collar.position.set(0, 0.62, 0.16);
+  dogRoot.add(collar);
+
+  // Articulated Dog Head
+  const dogHead = new THREE.Group();
+  dogHead.position.set(0, 0.72, 0.18);
+  dogRoot.add(dogHead);
+
+  const headBox = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.34, 0.38), furCream);
+  headBox.position.y = 0.12;
+  dogHead.add(headBox);
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.22), furBelly);
+  snout.position.set(0, 0.05, 0.24);
+  dogHead.add(snout);
+  const nose = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.06), noseBlack);
+  nose.position.set(0, 0.09, 0.36);
+  dogHead.add(nose);
+  [-0.11, 0.11].forEach((ex) => {
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.06, 0.04), noseBlack);
+    eye.position.set(ex, 0.16, 0.2);
+    dogHead.add(eye);
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.18, 4), furCream);
+    ear.position.set(ex * 1.15, 0.35, 0.0);
+    ear.rotation.z = ex < 0 ? 0.2 : -0.2;
+    dogHead.add(ear);
+  });
+  // Light snow cap settling on dog's head after train leaves
+  const headSnow = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.32), retroMat({ color: '#e6f0ff' }));
+  headSnow.position.set(0, 0.3, -0.02);
+  dogHead.add(headSnow);
+
+  // --- RETRO LOW-POLY COMMUTER TRAIN ---
+  const trainGroup = new THREE.Group();
+  scene.add(trainGroup);
+  const trainBodyMat = retroMat({ map: trainSideTex, repeat: [2, 1] });
+  const trainFrontMat = retroMat({ color: '#9eaac0' });
+  const trainRoofMat = retroMat({ color: '#454e63' });
+  const headLampMat = retroMat({ color: '#fff3a8', unlit: true });
+  const tailLampMat = retroMat({ color: '#ff364c', unlit: true });
+
+  for (let carIdx = 0; carIdx < 3; carIdx++) {
+    const car = new THREE.Mesh(
+      new THREE.BoxGeometry(2.9, 3.05, 11.4),
+      [trainBodyMat, trainBodyMat, trainRoofMat, trainRoofMat, trainFrontMat, trainFrontMat]
+    );
+    car.position.set(2.55, 1.82, -carIdx * 11.8);
+    trainGroup.add(car);
+  }
+  // Twin Front Headlights (+z face of lead car)
+  [-0.85, 0.85].forEach((hx) => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.1), headLampMat);
+    hl.position.set(2.55 + hx, 1.35, 5.74);
+    trainGroup.add(hl);
+    // Tail lights on rear car
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.1), tailLampMat);
+    tl.position.set(2.55 + hx, 1.35, -29.34);
+    trainGroup.add(tl);
+  });
+
+  // Falling 3D Pixel Snowflakes (deterministic wrap)
+  const snowFlakes = [];
+  const snowMat = retroMat({ color: '#e8f2ff', unlit: true, doubleSide: true });
+  const flakeGeo = new THREE.PlaneGeometry(0.11, 0.11);
+  for (let i = 0; i < 160; i++) {
+    const m = new THREE.Mesh(flakeGeo, snowMat);
+    scene.add(m);
+    snowFlakes.push({
+      mesh: m,
+      x0: -6.5 + rng() * 14.5,
+      y0: rng() * 7.0,
+      z0: -14 + rng() * 24,
+      spd: 1.0 + rng() * 1.4,
+      drift: (rng() - 0.5) * 1.2,
+      ph: rng() * 6.28,
+    });
+  }
+
+  // DOM refs
+  const dateStamp = document.getElementById('dateStamp');
+  const routeTag = document.getElementById('routeTag');
+  const speakerChip = document.getElementById('speakerChip');
+  const dialogMain = document.getElementById('dialogMain');
+  const dialogSub = document.getElementById('dialogSub');
+  const blinkTri = document.getElementById('blinkTri');
+  const recSq = document.getElementById('recSq');
+
+  function applyParams() {
+    dateStamp.textContent = params.dateStamp;
+    routeTag.textContent = `◀ ${params.prevStation} · [ ${params.stationName} ] · ${params.nextStation} ▶`;
+    speakerChip.textContent = params.speakerTag;
+    const snapW = Number(params.snapResolution) || 180;
+    sharedUniforms.uSnap.value.set(snapW, Math.round(snapW * (9 / 16)));
+  }
+  applyParams();
+
+  function seek(rawT) {
+    const t = clamp(rawT, 0, DURATION);
+
+    // 1. Train arrival -> brief dwell -> departure
+    // Lead car front is at trainZ + 5.7, rear car end is at trainZ - 29.3
+    let trainZ;
+    if (t < 1.95) {
+      const k = smoothstep(0.0, 1.95, t);
+      trainZ = lerp(-34, 4.8, k);
+    } else if (t < 2.45) {
+      trainZ = 4.8; // brief stop at platform
+    } else {
+      const k = smoothstep(2.45, 4.15, t);
+      trainZ = lerp(4.8, 56.0, k * k);
+    }
+    trainGroup.position.z = trainZ;
+    sharedUniforms.uTrainLight.value.set(2.2, 2.0, clamp(trainZ - 4.0, -14, 16));
+    sharedUniforms.uTrainLightPower.value = 1.0 - smoothstep(3.3, 4.2, t) * 0.82;
+
+    // 2. Faithful Waiting Dog subtle breathing, ear tilt & head turn down the empty track!
+    dogTorso.scale.y = 1 + Math.sin(t * 4.2) * 0.025;
+    dogTail.rotation.z = Math.sin(t * 5.2) * 0.18;
+    const headTurn = smoothstep(3.0, 3.85, t);
+    dogHead.rotation.y = lerp(0.18, -0.58, headTurn);
+    dogHead.rotation.x = lerp(0.04, -0.08, headTurn);
+    headSnow.visible = t > 2.6;
+    headSnow.scale.setScalar(smoothstep(2.6, 3.5, t));
+
+    // 3. Falling Snowflakes
+    snowFlakes.forEach((f) => {
+      const py = 7.0 - ((f.y0 + t * f.spd) % 7.0);
+      const px = f.x0 + Math.sin(t * 1.4 + f.ph) * 0.45 + f.drift * t * 0.2;
+      f.mesh.position.set(px, py, f.z0);
+      f.mesh.lookAt(camera.position);
+    });
+
+    // 4. Slow nostalgic handheld-drifting low-angle platform camera
+    const handX = Math.sin(t * 1.9) * 0.06;
+    const handY = Math.cos(t * 1.5) * 0.04;
+    let camPos, camLook;
+    if (t < 2.6) {
+      const k = smoothstep(0, 2.6, t);
+      camPos = [lerp(-2.5, -2.9, k) + handX, lerp(2.15, 2.35, k) + handY, lerp(5.4, 4.6, k)];
+      camLook = [lerp(0.15, 0.45, k), lerp(1.75, 1.95, k), lerp(-1.8, -1.5, k)];
+    } else {
+      // Gently glide closer to the waiting dog & station signboard after train leaves!
+      const k = smoothstep(2.6, 5.5, t);
+      camPos = [lerp(-2.9, -2.1, k) + handX, lerp(2.35, 1.88, k) + handY, lerp(4.6, 3.25, k)];
+      camLook = [lerp(0.45, -1.05, k), lerp(1.95, 1.82, k), lerp(-1.5, -1.2, k)];
+    }
+    camera.position.set(camPos[0], camPos[1], camPos[2]);
+    camera.lookAt(camLook[0], camLook[1], camLook[2]);
+
+    // 5. Retro Dialog Box & Yellow Subtitle progression
+    recSq.style.opacity = Math.sin(t * 6) > 0 ? '1' : '0.25';
+    blinkTri.style.opacity = Math.sin(t * 7.5) > 0 ? '1' : '0.15';
+
+    if (t < 2.65) {
+      // First beat with typewriter reveal
+      const chars = Math.max(4, Math.floor(params.line1.length * clamp((t - 0.05) / 1.4, 0.25, 1)));
+      dialogMain.textContent = params.line1.slice(0, chars);
+      dialogMain.style.fontSize = '44px';
+      dialogSub.textContent = `${params.stationName} · 末班夜行列车进站中`;
+    } else {
+      // Second emotional payoff beat (peak at cover 3.9s)
+      const chars = Math.max(2, Math.floor(params.line2Title.length * clamp((t - 2.65) / 0.65, 0.2, 1)));
+      dialogMain.textContent = params.line2Title.slice(0, chars);
+      dialogMain.style.fontSize = '58px';
+      const subChars = Math.floor(params.line2Sub.length * clamp((t - 3.05) / 0.8, 0, 1));
+      dialogSub.textContent = params.line2Sub.slice(0, Math.max(4, subChars));
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  let rafId = null;
+  let paused = new URLSearchParams(location.search).get('render') === '1';
+  window.__timelines = {
+    main: {
+      duration: DURATION,
+      seek,
+      pause() {
+        paused = true;
+        if (rafId) cancelAnimationFrame(rafId);
+      },
+    },
+  };
+
+  seek(0.15);
+
+  fetch('./params.json')
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (d && typeof d === 'object') {
+        Object.assign(params, d);
+        applyParams();
+        seek(0.15);
+      }
+    })
+    .catch(() => {});
+
+  if (!paused) {
+    let start = null;
+    function loop(ts) {
+      if (paused) return;
+      if (start === null) start = ts;
+      seek(((ts - start) / 1000) % DURATION);
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+  }
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

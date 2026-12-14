@@ -1,0 +1,17 @@
+{
+  "rank": 133,
+  "slug": "b5-13-city-3d-route-tracker",
+  "title_zh": "3D立体城市街区路线自绘导航",
+  "subtitleTag": "3D街区导航",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 3.8,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
+  "hasStyleBible": true
+}

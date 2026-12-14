@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "compositionId": "b5-06-cartoon-3d-whatif",
+  "revision": 0,
+  "rootInstanceId": "1983c560-cad7-5153-bd44-c63b9f35ef8e",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "1983c560-cad7-5153-bd44-c63b9f35ef8e": {
+      "componentId": "b5-06-cartoon-3d-whatif-scene",
+      "values": {
+        "speed": "100× 慢放示意",
+        "stages": [
+          "钢球落下",
+          "蜂窝受压",
+          "回弹后，凹痕还在"
+        ],
+        "layerNames": [
+          "拉丝金属面板",
+          "陶瓷蜂窝芯"
+        ]
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>复古绿磷曲面CRT极客终端剧场</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: 'NotoSansSC'; src: url('../../../../shared/fonts/NotoSansSC.ttf'); }
+html,body,canvas{width:1920px;height:1080px;overflow:hidden;margin:0}
+body{background:#020609;font-family:NotoSansSC}canvas{position:absolute;inset:0}
+</style></head><body>
+<script src="../../../../shared/lib/three.min.js"></script>
+<script>
+'use strict';
+const defaults={
+  "titleLine1": "核心系统",
+  "titleLine2": "信号同步",
+  "subLabel": "相位锁定　／　全域同步",
+  "headerLeft": "地形回波",
+  "headerRight": "轨道捕获",
+  "chassisBadge": "八三型　·　绿磷显像管",
+  "phosphorMain": "#39ff86",
+  "phosphorBright": "#e1ffed",
+  "phosphorDim": "#0c502c",
+  "curvature": 1,
+  "scanlines": 1,
+  "bloom": 1,
+  "duration": 5.5,
+  "coverTime": 4.1
+};
+let p={...defaults}, current=0, ready=false;
+const T=THREE, W=1920,H=1080,pi=Math.PI,tau=2*pi, V=T.Vector3;
+const clamp=x=>Math.max(0,Math.min(1,x)), smooth=(a,b,x)=>{let s=clamp((x-a)/(b-a));return s*s*(3-2*s)};
+const gauss=x=>Math.exp(-x*x);
+const serif="'Songti SC','SimSun','STSong','NotoSansSC',serif";
+function rng(s){return ()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)}
+function context(w=W,h=H){let c=document.createElement('canvas');c.width=w;c.height=h;return c.getContext('2d')}
+function label(c,str,x,y,size,spacing,color,family='NotoSansSC',weight=400,maxWidth=1700){
+  if(!str)return;
+  c.save();c.translate(x,y);c.font=weight+' '+size+'px '+family;
+  const chars=Array.from(str),widths=chars.map(a=>c.measureText(a).width);
+  const width=widths.reduce((a,b)=>a+b,0)+spacing*(chars.length-1);
+  c.scale(Math.min(1,maxWidth/width),1);c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';
+  let start=-width/2;
+  chars.forEach((a,i)=>{c.fillText(a,start+widths[i]/2,0);start+=widths[i]+spacing});c.restore();
+}
+const renderer=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,alpha:false});
+renderer.setSize(W,H);document.body.append(renderer.domElement);
+const scene=new T.Scene(), camera=new T.PerspectiveCamera(53,W/H,.06,160);
+function target(w,h,depth=false,samples=0){return new T.WebGLRenderTarget(w,h,{depthBuffer:depth,samples})}
+function draw(s,cam,dest){renderer.setRenderTarget(dest);renderer.render(s,cam)}
+function shader(vs,fs,values,options={}){
+  return new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,
+    uniforms:Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}])),...options});
+}
+const screenCamera=new T.OrthographicCamera(-1,1,1,-1,0,2), quad=new T.PlaneGeometry(2,2);
+function pass(source,values){
+  const m=shader('varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+  'varying vec2 v;\n'+source,values,{depthWrite:false,depthTest:false});
+  const panel=new T.Mesh(quad,m);panel.frustumCulled=false;
+  return (out,updates={})=>{for(const k in updates)m.uniforms[k].value=updates[k];draw(panel,screenCamera,out)};
+}
+// A soft-knee highlight extraction followed by three separable Gaussian scales.
+const levels=[4,8,16].map(n=>[target(W/n,Math.ceil(H/n)),target(W/n,Math.ceil(H/n))]);
+const blur=pass(`uniform sampler2D src;uniform vec2 axis;uniform float knee;
+vec3 sampleL(vec2 q){
+  vec3 c=texture2D(src,q).rgb;
+  return c*mix(1.,smoothstep(.29,.88,max(c.r,max(c.g,c.b))),knee);
+}
+void main(){
+  vec3 a=sampleL(v)*.227027;
+  a+=.316216*(sampleL(v+axis*1.384615)+sampleL(v-axis*1.384615));
+  a+=.070270*(sampleL(v+axis*3.23077)+sampleL(v-axis*3.23077));
+  gl_FragColor=vec4(a,1.);
+}`,{src:null,axis:null,knee:0});
+function bloom(source){
+  levels.forEach(([a,b],i)=>{
+    blur(a,{src:source,axis:new T.Vector2((1+i*.55)/a.width,0),knee:i===0?1:0});
+    blur(b,{src:a.texture,axis:new T.Vector2(0,(1+i*.55)/a.height),knee:0});source=b.texture;
+  });
+}
+const optics={nearGlow:levels[0][1].texture,midGlow:levels[1][1].texture,farGlow:levels[2][1].texture,time:0,gain:1};
+const common=`
+uniform sampler2D nearGlow,midGlow,farGlow;
+uniform float time,gain;
+vec3 glow(vec2 q){return gain*(texture2D(nearGlow,q).rgb*.44+texture2D(midGlow,q).rgb*.52+texture2D(farGlow,q).rgb*.73);}
+float hash(vec2 p){
+  vec3 a=fract(p.xyx*vec3(.1031,.11369,.13787));a+=dot(a,a.yzx+19.19);return fract((a.x+a.y)*a.z);
+}
+float noise(vec2 q){
+  vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+`;
+// The electron gun receives luminance only. Tint, optics and persistence belong to the tube.
+const c=context(), tex=new T.CanvasTexture(c.canvas);
+tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;
+function stroke(points,alpha,width=2,fill=false){
+  c.beginPath();points.forEach(q=>c.lineTo(q[0],q[1]));
+  c.lineWidth=width;c.strokeStyle='rgba(255,255,255,'+alpha+')';
+  if(fill){c.closePath();c.fillStyle='#000';c.fill()}c.stroke();
+}
+function circle(x,y,r,a=.5,lw=2,start=0,end=tau){
+  c.beginPath();c.arc(x,y,r,start,end);c.lineWidth=lw;c.strokeStyle='rgba(255,255,255,'+a+')';c.stroke();
+}
+function type(s,x,y,size,spacing=4,a=1,bold=false){
+  label(c,s,x,y,size,spacing,'rgba(255,255,255,'+a+')','NotoSansSC,monospace',bold?900:500,1610);
+}
+function cursor(x,y,s,l,a=1,w=4){
+  for(let i of [-1,1])for(let j of [-1,1])stroke([[x+i*(s-l),y+j*s],[x+i*s,y+j*s],[x+i*s,y+j*(s-l)]],a,w);
+}
+function rings(x,y,r,t,alpha){
+  c.save();c.translate(x,y);c.globalAlpha*=alpha;
+  for(let i=1;i<=6;i++)circle(0,0,r*i/6,i===6?.66:.29,i===6?3:1.5);
+  for(let i=0;i<180;i++){
+    c.rotate(tau/180);let major=i%15===0;
+    stroke([[0,r+7],[0,r+(major?36:i%5===0?25:16)]],major?.86:.55,major?4:2);
+    if(major)stroke([[0,r*.16],[0,r]],.25,1.5);
+  }
+  c.rotate(t*.19);
+  for(let j=0;j<4;j++){
+    circle(0,0,r+53,.76,6,.06,1.08);
+    circle(0,0,r+68,.35,2,.06,1.4);c.rotate(pi/2);
+  }
+  c.restore();
+}
+function core(x,y,t,scale){
+  c.save();c.translate(x,y);c.scale(scale,scale);
+  let pulse=Math.sin(t*8)*.5+.5;
+  const halo=c.createRadialGradient(0,0,0,0,0,132);
+  halo.addColorStop(0,'white');halo.addColorStop(.19,'#ffffff55');halo.addColorStop(1,'#ffffff00');
+  c.fillStyle=halo;c.fillRect(-132,-132,264,264);
+  for(let k=0;k<4;k++)circle(0,0,17+k*10+pulse*11,.93-.17*k,k===0?6:2);
+  stroke([[-211,0],[211,0]],.82,2);stroke([[0,97],[0,-124]],.75,2);c.restore();
+}
+function terrain(t){
+  const u=smooth(0,1.65,t),rot=-.68+t*.94,cs=Math.cos(rot),sn=Math.sin(rot);
+  c.save();c.translate(960,671-80*u);c.scale(1.43-u*.53,1.43-u*.53);
+  c.rotate(-.087+.116*u);
+  for(let i=-6;i<=6;i++){
+    stroke([[-1300,i*92],[1300,i*92]],.14,1);
+    stroke([[i*150,-680],[i*150,680]],.14,1);
+  }
+  const cells=[],N=64,grid=[];
+  const height=(x,z)=>Math.exp(-.126*(x*x+z*z))*(2.8+.32*Math.cos(x*2+z*1.7)+.39*Math.cos(z*3-x)+.18*Math.sin(x*6+z*4)+.12*Math.cos(z*9))+
+    .73*gauss((x-3)*.7)*gauss((z+.8)*.61)+.18*Math.sin(x*2-z*3)*Math.cos(z)+.22*Math.cos(x+z*2);
+  for(let j=0;j<=N;j++){
+    let row=[];
+    for(let i=0;i<=N;i++){
+      const a=(i/N-.5)*13,b=(j/N-.5)*12;
+      let x=a*cs+b*sn,z=b*cs-a*sn,h=height(a,b),scale=1720/(14-z*.89);
+      row.push([x*scale,(1.35+.37*z-h)*scale,z,h]);
+    }grid.push(row);
+  }
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+    const q=[grid[j][i],grid[j][i+1],grid[j+1][i+1],grid[j+1][i]];
+    cells.push(q);
+  }
+  cells.sort((a,b)=>a[0][2]-b[0][2]);
+  for(const q of cells){
+    let [x,y,z,h]=q[0],lum=.25+.13*h+.49*gauss((z+6-7*t)/.49);
+    stroke(q,Math.min(1,lum),1.5,true);
+  }
+  const cy=grid[N/2][N/2][1];
+  stroke([[0,cy],[0,-660]],.5,3);
+  core(0,cy,t,1.07);
+  for(let i=0;i<4;i++){
+    const age=(t*.93+i*.25)%1;
+    c.save();c.translate(0,cy);c.scale(1,.28);circle(0,0,50+age*405,(1-age)*.87,4);c.restore();
+  }
+  c.restore();
+  type(p.headerLeft,360,191,44,9,.88,true);type('01  /  03',360,248,25,7,.58);
+  type((84+t*15.6).toFixed(2)+'  兆赫',1550,829,28,4,.76);
+}
+function radar(t){
+  const s=t-1.62,u=smooth(1.58,2.15,t),lock=smooth(2.31,2.78,t),impact=smooth(2.76,3.43,t);
+  c.save();c.translate(960-163*impact,540+98*impact);let r=399;
+  const zoom=1.67-.67*u+.31*impact;c.scale(zoom,zoom);
+  rings(0,0,r,t,1);
+  stroke([[-920,0],[920,0]],.38);stroke([[0,-535],[0,535]],.38);
+  let a=-4.92+3.71*Math.min(1.16,s);
+  for(let i=0;i<130;i++){
+    let b=a-i*.008;
+    stroke([[0,0],[Math.cos(b)*r,Math.sin(b)*r]],.28*(1-i/130)**2,3.8);
+  }
+  stroke([[0,0],[Math.cos(a)*r,Math.sin(a)*r]],1,4);
+  for(let i=0;i<12;i++){
+    let b=i*2.39+t*(.21+i*.02),d=122+(i*75)%243;
+    for(let j=0;j<14;j++)circle(d*Math.cos(b-j*.011),d*Math.sin(b-j*.011),3,.7*(1-j/14),2);
+  }
+  let x=176+32*(1-lock),y=-127+25*(1-lock);
+  for(let i=-1;i<2;i+=2){
+    stroke([[x+33*i,y],[x+894*i,y]],.68,1.35);
+    stroke([[x,y+33*i],[x,y+i*756]],.68,1.35);
+  }
+  cursor(x,y,47+231*(1-lock),18+44*(1-lock),.95,5);
+  core(x,y,t,.72+gauss((t-2.79)*10));
+  if(t>2.75)for(let j=0;j<5;j++){
+    const rad=(t-2.75)*1080-j*32;
+    if(rad>0)circle(x,y,rad,.96-j*.16,10-j*1.8);
+  }
+  c.restore();
+  type(p.headerRight,368,195,42,8,.93,true);type('02  /  03',368,252,26,6,.69);
+  type(lock>.8?'已锁定':'搜索中',1560,742,39,8,.99,true);
+  type((27.16+1.22*lock).toFixed(2)+'°',1560,804,30,4,.75);
+}
+function burn(t){
+  let u=smooth(3.26,4.04,t),glint=gauss((t-4.08)*7);
+  c.save();c.translate(960,540);
+  let k=.98+.17*(1-u)+.014*(t-4);c.scale(k,k);
+  rings(0,0,386,t,.45);
+  for(let i=-1;i<=1;i+=2){
+    for(let j=0;j<82;j++){
+      let x=82+j*8.7,amp=16+83*gauss((j-46)/10);
+      let h=amp*(.27+.42*Math.sin(t*6+j*.55)**2+.3*Math.sin(j*1.7+t*4)**2);
+      stroke([[i*x,-244-h/2],[i*x,-244+h/2]],.72,3);
+    }
+    stroke([[i*86,211],[i*712,211]],.61,2);stroke([[i*88,216],[i*313,216]],.83,3);
+  }
+  core(0,-244,t,.43);
+  type('0 3   /   0 3',0,-358,22,5,.89);
+  type('1 4 2 . 8 0 0   兆赫',0,210,18,1,.91);
+  let str=p.titleLine1+' · '+p.titleLine2,edge=-831+u*1702;
+  const shadow=c.createLinearGradient(0,-172,0,172);
+  shadow.addColorStop(0,'#00000000');shadow.addColorStop(.24,'#000000de');shadow.addColorStop(.76,'#000000de');shadow.addColorStop(1,'#00000000');
+  c.fillStyle=shadow;c.fillRect(-885,-172,1770,344);
+  for(let i of [-1,1])for(let j of [-1,1])
+    stroke([[i*703,j*142],[i*764,j*142],[i*764,j*90]],.94,6);
+  for(let j=6;j>=0;j--){
+    c.save();c.beginPath();c.rect(-870,-143,870+edge-j*12,286);c.clip();
+    c.translate(-j*9,0);type(str,0,-5,143,11,j===0?1:.033,true);c.restore();
+  }
+  if(u<1)stroke([[edge,-115],[edge,116]],1,12);
+  type(p.subLabel,0,306,34,11,u*.95,true);
+  type(p.chassisBadge,0,387,21,6,u*.6);
+  c.fillStyle='rgba(255,255,255,'+glint*.058+')';c.fillRect(-743,-124,1486,248);
+  c.restore();
+}
+const old=context(),after=new T.CanvasTexture(old.canvas);
+after.generateMipmaps=false;after.minFilter=T.LinearFilter;
+const crt=pass(common+`
+uniform sampler2D video,echo;
+uniform vec3 phosphor,hot,dim;
+uniform float bend,lines,jump,flare;
+float signalAt(vec2 st){return texture2D(video,st).r;}
+void main(){
+  vec2 q=v*2.-1.;
+  vec2 st=q*(.90+bend*(.065*dot(q,q)+.053*q.yx*q.yx));
+  vec2 bound=abs(st)-vec2(.91,.895);
+  float edge=length(max(bound,0.))+min(max(bound.x,bound.y),0.)-.093;
+  float inside=1.-smoothstep(-.005,.0,edge);
+  vec2 uv=st*.5+.5;
+  float line=gl_FragCoord.y,clock=floor(time*30.);
+  float tear=hash(vec2(floor(line*.052),clock))-.5;
+  float snow=hash(floor(gl_FragCoord.xy)+clock*5.6)-.5;
+  uv.x+=jump*(tear*.16+snow*.029)+.00042*sin(line*1.43+time*12.);
+  float dist=length(st);
+  vec2 delta=vec2(.001+.002*dist*dist,0.);
+  float a=signalAt(uv);
+  float persistence=.24*texture2D(echo,uv).r+.14*signalAt(uv-delta*2.)+.09*signalAt(uv-delta*5.)+.042*signalAt(uv-delta*11.);
+  float beam=exp(-abs(fract(uv.y+time*.79)-.54)*16.);
+  float scan=1.-lines*(.14+.14*cos(2.094395*line+time*3.1));
+  vec3 mask=.92+.08*cos(2.094395*gl_FragCoord.x+vec3(0.,2.0944,4.1888));
+  vec3 base=mix(phosphor,hot,smoothstep(.52,1.,a)*.9);
+  vec3 col=base*a*1.19+phosphor*persistence+vec3(signalAt(uv+delta),0.,signalAt(uv-delta))*.11;
+  col*=mask*scan*(.92+beam*.42+flare*.27);
+  col+=glow(uv).r*phosphor*(.82+.44*flare);
+  col+=dim*(.137+.085*beam+.093*noise(uv*7.)+snow*.17)+jump*.45*phosphor*(snow+.5);
+  col*=1.-.46*pow(dist*.8,3.);
+  // Fresnel edge and long reflections on the domed faceplate.
+  float rim=exp(-abs(edge+.026)*65.);
+  float ref=exp(-abs(st.y-.91+.12*st.x*st.x)*40.)*smoothstep(.27,.89,-st.x);
+  float haze=exp(-length((st-vec2(-.78,.8))*vec2(2.,3.))*1.74);
+  col+=vec3(.53,.85,.76)*(.14*rim+.26*ref+.24*haze);
+  vec3 frame=vec3(.017,.024,.022)+vec3(.17,.22,.2)*exp(-abs(edge-.029)*162.)*(.6+v.y*.4);
+  gl_FragColor=vec4(mix(frame,col,inside)+snow*.015,1.);
+}`,{...optics,video:tex,echo:after,phosphor:null,hot:null,dim:null,bend:1,lines:1,jump:0,flare:0});
+function rgb(str){return new T.Color().setStyle(str,T.LinearSRGBColorSpace)}
+function init(){}
+function expose(t){
+  c.fillStyle='black';c.fillRect(0,0,W,H);
+  if(t<1.62)terrain(t);else if(t<3.3)radar(t);else burn(t);
+}
+function frame(t){
+  expose(Math.max(0,t-.082));old.drawImage(c.canvas,0,0);after.needsUpdate=true;
+  expose(t);tex.needsUpdate=true;bloom(tex);
+  crt(null,{time:t,phosphor:rgb(p.phosphorMain),hot:rgb(p.phosphorBright),dim:rgb(p.phosphorDim),
+    bend:p.curvature,lines:p.scanlines,gain:p.bloom,jump:gauss((t-1.62)/.063)+gauss((t-3.3)/.047),
+    flare:gauss((t-4.1)/.13)+gauss((t-2.77)/.082)});
+}
+
+function seek(t){
+  current=Math.max(0,Math.min(5.5,Number(t)||0));
+  if(ready)frame(current);
+}
+window.__timelines = { main: { duration: 5.5, seek(t) { seek(t) } } };
+const rendering=new URLSearchParams(location.search).get('render')==='1';
+Promise.all([
+  fetch('./params.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+  document.fonts.load('48px NotoSansSC','焕影').catch(()=>[])
+]).then(([settings])=>{
+  p={...defaults,...settings};
+  init();ready=true;seek(current);window.__sceneReady=true;
+  if(!rendering){
+    let origin;
+    function preview(ms){
+      if(window.__RENDER_MODE__)return;
+      origin??=ms;seek(((ms-origin)/1000)%5.5);requestAnimationFrame(preview);
+    }
+    requestAnimationFrame(preview);
+  }
+});
+</script>
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body></html>

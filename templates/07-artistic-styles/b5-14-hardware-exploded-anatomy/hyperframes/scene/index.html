@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>精密硬件逐层悬空解剖标注</title>
+<style>
+@font-face {
+  font-family: 'NotoSansSC';
+  src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #0b0d12;
+  font-family: 'NotoSansSC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+#root {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 68% at 38% 52%, #29303d 0%, #151922 52%, #090b0f 100%);
+}
+/* Subtle engineering precision grid */
+#grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.24;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 80% 78% at 45% 50%, #000 30%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 78% at 45% 50%, #000 30%, transparent 92%);
+}
+#c {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  display: block;
+}
+#leads {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Top-left industrial header */
+#header {
+  position: absolute;
+  left: 66px;
+  top: 52px;
+  z-index: 4;
+}
+.hd-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.hd-kicker i {
+  display: inline-block;
+  width: 28px;
+  height: 2px;
+  background: var(--accent);
+}
+#hd-title {
+  font-size: 46px;
+  font-weight: 900;
+  color: #F4F5F8;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+#hd-sub {
+  margin-top: 9px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #96A0B2;
+  letter-spacing: 0.08em;
+}
+/* Bottom-left technical telemetry footer */
+#footer-spec {
+  position: absolute;
+  left: 66px;
+  bottom: 46px;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: rgba(18, 22, 30, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(12px);
+}
+.f-item .fk {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7D8799;
+  letter-spacing: 0.14em;
+}
+.f-item .fv {
+  margin-top: 3px;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ECEEF2;
+  font-variant-numeric: tabular-nums;
+}
+.f-sep {
+  width: 1px;
+  height: 30px;
+  background: rgba(255, 255, 255, 0.12);
+}
+/* Right-column callout labels */
+#labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lb {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 470px;
+  padding: 11px 18px 12px 18px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(24, 29, 39, 0.86) 0%, rgba(16, 20, 27, 0.56) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-left: 3px solid var(--accent);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  opacity: 0;
+}
+.lb-top {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.lb .n {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.lb .t {
+  font-size: 22px;
+  font-weight: 800;
+  color: #F4F5F7;
+  letter-spacing: 0.02em;
+}
+.lb .s {
+  margin-top: 5px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #9BA5B7;
+  letter-spacing: 0.03em;
+}
+</style>
+<script src="../../../../shared/lib/three.min.js"></script>
+</head>
+<body>
+<div id="root">
+  <div id="grid-bg"></div>
+  <canvas id="c" width="1920" height="1080"></canvas>
+
+  <div id="header">
+    <div class="hd-kicker"><i></i><span id="hd-tag">ARCH-REV 4.2 · 100% 原创工业设计</span></div>
+    <div id="hd-title">星瞳 X1 影像主机</div>
+    <div id="hd-sub">PRECISION EXPLODED ANATOMY · 六层精密堆叠架构</div>
+  </div>
+
+  <svg id="leads" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="labels"></div>
+
+  <div id="footer-spec">
+    <div class="f-item"><div class="fk">STACK LAYERS</div><div class="fv">06 独立模块</div></div>
+    <div class="f-sep"></div>
+    <div class="f-item"><div class="fk">CHASSIS THICKNESS</div><div class="fv">7.40 mm</div></div>
+    <div class="f-sep"></div>
+    <div class="f-item"><div class="fk">EXPLODE RATIO</div><div class="fv" id="explode-pct">12%</div></div>
+  </div>
+</div>
+
+<script>
+(async function () {
+  const DEFAULTS = {
+    title: '星瞳 X1 影像主机',
+    subtitle: 'PRECISION EXPLODED ANATOMY · 六层精密堆叠架构',
+    codeTag: 'ARCH-REV 4.2 · 100% 原创工业设计',
+    accent: '#F08A5D',
+    accentCool: '#5BC0EB',
+    screenBadge: '4K 120FPS · RAW 12-BIT',
+    screenTime: '00:14:28:06',
+    layers: [
+      { code: '01', name: '光学蓝宝石镀膜镜组', spec: '三摄定焦 · f/1.4 大光圈 · 纳米抗反射镀膜' },
+      { code: '02', name: '微晶防眩光取景屏', spec: 'LTPO 微晶 OLED · 3200 nit 峰值亮度' },
+      { code: '03', name: '航空钛合金一体中框', spec: '五级钛 CNC 精铣 · 7.4 mm 超薄机身' },
+      { code: '04', name: '3nm 影像主控主板', spec: 'X1-ISP 自研核芯 · 16GB LPDDR5X' },
+      { code: '05', name: '立体铜箔均热散热层', spec: '4600 mm² 微流道 VC · 高导热石墨片' },
+      { code: '06', name: '硅碳高密电池与陶瓷背板', spec: '5200 mAh 双电芯 · 磁吸生态扩展环' }
+    ],
+    duration: 5.5
+  };
+
+  let P = { ...DEFAULTS };
+  try {
+    const res = await fetch('./params.json', { cache: 'no-store' });
+    if (res.ok) P = { ...DEFAULTS, ...(await res.json()) };
+  } catch (_) {}
+
+  const W = 1920, H = 1080;
+  const DUR = Number(P.duration) || 5.5;
+  const ACC = P.accent || '#F08A5D';
+  document.documentElement.style.setProperty('--accent', ACC);
+  document.getElementById('hd-title').textContent = P.title;
+  document.getElementById('hd-sub').textContent = P.subtitle;
+  document.getElementById('hd-tag').textContent = P.codeTag;
+
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+  const easeInOut3 = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+
+  // WebGL Renderer
+  const canvas = document.getElementById('c');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.setSize(W, H, false);
+  renderer.setPixelRatio(1);
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+
+  const scene = new THREE.Scene();
+
+  // Build self-contained Studio Softbox PMREM Environment (no external addons needed)
+  {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x11151d);
+
+    const addPanel = (w, h, color, pos, look) => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+      );
+      m.position.set(...pos);
+      m.lookAt(...look);
+      envScene.add(m);
+    };
+    // Overhead softbox
+    addPanel(22, 14, 0xffffff, [0, 14, 2], [0, 0, 0]);
+    // Cool left key strip
+    addPanel(10, 18, 0xc7e0ff, [-15, 5, 8], [0, 0, 0]);
+    // Warm amber rim strip
+    addPanel(12, 16, 0xffd2b3, [16, 4, -7], [0, 0, 0]);
+    // Front fill subtle bounce
+    addPanel(14, 6, 0x7b8ea8, [0, -8, 12], [0, 0, 0]);
+    // Back accent edge strip
+    addPanel(18, 4, 0xe8effa, [-2, 8, -14], [0, 0, 0]);
+
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    scene.environmentIntensity = 0.95;
+    pmrem.dispose();
+  }
+
+  // Studio Lights
+  const keyLight = new THREE.DirectionalLight(0xf6f9ff, 2.35);
+  keyLight.position.set(-9, 16, 12);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0xffbe94, 1.65);
+  rimLight.position.set(12, 6, -9);
+  scene.add(rimLight);
+
+  const coolRim = new THREE.DirectionalLight(0x7cc8ff, 0.95);
+  coolRim.position.set(-10, -4, -10);
+  scene.add(coolRim);
+
+  scene.add(new THREE.HemisphereLight(0xdce8ff, 0x181c24, 0.55));
+
+  const camera = new THREE.PerspectiveCamera(26, W / H, 0.5, 160);
+  // Shift hero slightly left so right side holds the 6 engineering callouts cleanly
+  camera.setViewOffset(W, H, 235, -18, W, H);
+
+  // =========================================================================
+  // Procedural Precision Geometry Helpers
+  // =========================================================================
+  const DW = 5.4, DL = 3.55, DR = 0.46; // Landscape pocket cinema host dimensions
+
+  function rrShape(w, l, r, hole) {
+    const s = new THREE.Shape();
+    const x = -w / 2, y = -l / 2;
+    s.moveTo(x + r, y);
+    s.lineTo(x + w - r, y);
+    s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+    s.lineTo(x + w, y + l - r);
+    s.absarc(x + w - r, y + l - r, r, 0, Math.PI / 2);
+    s.lineTo(x + r, y + l);
+    s.absarc(x + r, y + l - r, r, Math.PI / 2, Math.PI);
+    s.lineTo(x, y + r);
+    s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+    if (hole) s.holes.push(hole);
+    return s;
+  }
+
+  function rrPath(w, l, r) {
+    const p = new THREE.Path();
+    const x = -w / 2, y = -l / 2;
+    p.moveTo(x + r, y);
+    p.lineTo(x + w - r, y);
+    p.absarc(x + w - r, y + r, r, -Math.PI / 2, 0);
+    p.lineTo(x + w, y + l - r);
+    p.absarc(x + w - r, y + l - r, r, 0, Math.PI / 2);
+    p.lineTo(x + r, y + l);
+    p.absarc(x + r, y + l - r, r, Math.PI / 2, Math.PI);
+    p.lineTo(x, y + r);
+    p.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+    return p;
+  }
+
+  function slab(w, l, r, t, mat, bevel = 0.025, hole) {
+    const g = new THREE.ExtrudeGeometry(rrShape(w, l, r, hole), {
+      depth: t,
+      bevelEnabled: bevel > 0,
+      bevelSize: bevel,
+      bevelThickness: bevel * 0.85,
+      bevelSegments: 4,
+      curveSegments: 28
+    });
+    g.rotateX(-Math.PI / 2);
+    return new THREE.Mesh(g, mat);
+  }
+
+  function faceUV(mesh, w, l) {
+    const g = mesh.geometry;
+    const pos = g.attributes.position;
+    const uv = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uv[i * 2] = pos.getX(i) / w + 0.5;
+      uv[i * 2 + 1] = -pos.getZ(i) / l + 0.5;
+    }
+    g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  }
+
+  function makeTex(cw, ch, draw) {
+    const cv = document.createElement('canvas');
+    cv.width = cw; cv.height = ch;
+    draw(cv.getContext('2d'), cw, ch);
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  // =========================================================================
+  // 6 Exploded Layers (ordered bottom=0 to top=5)
+  // =========================================================================
+  const device = new THREE.Group();
+  scene.add(device);
+
+  const parts = [];
+  function makeLayer(yExploded) {
+    const g = new THREE.Group();
+    g.userData.y1 = yExploded;
+    device.add(g);
+    parts.push(g);
+    return g;
+  }
+
+  // Layer 0 (Bottom): High-Density Dual-Cell Battery + Ceramic Backplate
+  const layerBack = makeLayer(0.0);
+  {
+    const ceramicMat = new THREE.MeshPhysicalMaterial({
+      color: 0x262c36,
+      roughness: 0.36,
+      metalness: 0.18,
+      clearcoat: 0.72,
+      clearcoatRoughness: 0.28
+    });
+    layerBack.add(slab(DW, DL, DR, 0.09, ceramicMat, 0.03));
+
+    // Magnetic mount alloy ring & copper wireless coil
+    const alloyMat = new THREE.MeshStandardMaterial({ color: 0xc2c8d2, metalness: 0.96, roughness: 0.26 });
+    const magRing = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.055, 16, 80), alloyMat);
+    magRing.rotation.x = Math.PI / 2;
+    magRing.scale.z = 0.5;
+    magRing.position.set(0.95, 0.125, 0.0);
+    layerBack.add(magRing);
+
+    const coilMat = new THREE.MeshStandardMaterial({ color: 0xc98253, metalness: 0.92, roughness: 0.32 });
+    const coil = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.11, 14, 72), coilMat);
+    coil.rotation.x = Math.PI / 2;
+    coil.scale.z = 0.25;
+    coil.position.set(0.95, 0.12, 0.0);
+    layerBack.add(coil);
+
+    // Dual-cell Li-SiC battery pack mounted on left half
+    const batTex = makeTex(640, 520, (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#2a303b');
+      g.addColorStop(1, '#171b22');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(20, 20, w - 40, h - 40);
+      ctx.fillStyle = '#F08A5D';
+      ctx.fillRect(42, 46, 86, 10);
+      ctx.fillStyle = '#EEF1F6';
+      ctx.font = '700 44px NotoSansSC, sans-serif';
+      ctx.fillText('Si-C HIGH DENSITY', 42, 128);
+      ctx.fillStyle = '#AAB4C4';
+      ctx.font = '600 32px NotoSansSC, sans-serif';
+      ctx.fillText('5,200 mAh  ·  20.1 Wh', 42, 186);
+      ctx.fillText('DUAL-CELL  ·  100W PD', 42, 232);
+      ctx.strokeStyle = 'rgba(240,138,93,0.45)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(42, 310); ctx.lineTo(w - 42, 310);
+      ctx.stroke();
+      ctx.fillStyle = '#7E8899';
+      ctx.font = '500 24px monospace';
+      ctx.fillText('CELL-A / CELL-B BALANCED PACK', 42, 360);
+    });
+    const batSlab = slab(2.75, 2.55, 0.22, 0.16, new THREE.MeshStandardMaterial({
+      color: 0xffffff, map: batTex, roughness: 0.48, metalness: 0.22
+    }), 0.02);
+    faceUV(batSlab, 2.75, 2.55);
+    batSlab.position.set(-1.02, 0.10, 0.0);
+    layerBack.add(batSlab);
+  }
+
+  // Layer 1: 3D Copper Vapor Chamber Thermal Layer
+  const layerThermal = makeLayer(1.25);
+  {
+    const copperTex = makeTex(720, 480, (ctx, w, h) => {
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#D4865C');
+      g.addColorStop(0.45, '#B76841');
+      g.addColorStop(0.75, '#DA936A');
+      g.addColorStop(1, '#9E5634');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      // Brushed metal horizontal lines
+      ctx.strokeStyle = 'rgba(255,230,205,0.14)';
+      ctx.lineWidth = 1.5;
+      for (let y = 6; y < h; y += 6) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+      // Stamped VC micro-channels
+      ctx.strokeStyle = 'rgba(65,28,12,0.42)';
+      ctx.lineWidth = 6;
+      for (let x = 60; x < w - 50; x += 56) {
+        ctx.beginPath();
+        ctx.roundRect(x, 54, 24, h - 108, 12);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = 'rgba(255,220,190,0.38)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, w - 48, h - 48);
+    });
+    const vcMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: copperTex,
+      metalness: 0.90,
+      roughness: 0.27
+    });
+    const vcPlate = slab(DW - 0.55, DL - 0.55, 0.30, 0.075, vcMat, 0.018);
+    faceUV(vcPlate, DW - 0.55, DL - 0.55);
+    layerThermal.add(vcPlate);
+
+    // Raised copper heat-pipe bars
+    const pipeMat = new THREE.MeshStandardMaterial({ color: 0xdf9469, metalness: 0.95, roughness: 0.22 });
+    [-0.7, 0.0, 0.7].forEach((z) => {
+      const pipe = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.045, 0.22), pipeMat);
+      pipe.position.set(0, 0.09, z);
+      layerThermal.add(pipe);
+    });
+  }
+
+  // Layer 2: 3nm Imaging Logic PCB + X1-ISP Silicon Die
+  const layerPCB = makeLayer(2.55);
+  {
+    const pcbTex = makeTex(800, 520, (ctx, w, h) => {
+      ctx.fillStyle = '#0e2822';
+      ctx.fillRect(0, 0, w, h);
+      // Intricate gold trace bus lines
+      ctx.strokeStyle = 'rgba(222, 184, 96, 0.55)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 34; i++) {
+        const y = 26 + i * 14;
+        const bend = 160 + ((i * 67) % 380);
+        ctx.beginPath();
+        ctx.moveTo(22, y);
+        ctx.lineTo(bend, y);
+        ctx.lineTo(bend + 24, y + 18);
+        ctx.lineTo(w - 22, y + 18);
+        ctx.stroke();
+      }
+      // Gold micro vias & pads
+      ctx.fillStyle = 'rgba(235, 198, 110, 0.85)';
+      for (let i = 0; i < 65; i++) {
+        const vx = 36 + ((i * 79) % (w - 72));
+        const vy = 32 + ((i * 113) % (h - 64));
+        ctx.beginPath();
+        ctx.arc(vx, vy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(130, 215, 185, 0.26)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+    });
+    const pcbMesh = slab(DW - 0.42, DL - 0.42, 0.32, 0.075, new THREE.MeshStandardMaterial({
+      color: 0xffffff, map: pcbTex, roughness: 0.45, metalness: 0.35
+    }), 0.015);
+    faceUV(pcbMesh, DW - 0.42, DL - 0.42);
+    layerPCB.add(pcbMesh);
+
+    // Central X1-ISP Chip Package
+    const chipTex = makeTex(256, 256, (ctx, w, h) => {
+      ctx.fillStyle = '#14171d';
+      ctx.fillRect(0, 0, w, h);
+      ctx.strokeStyle = '#F08A5D';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(18, 18, w - 36, h - 36);
+      ctx.fillStyle = '#F2F4F8';
+      ctx.textAlign = 'center';
+      ctx.font = '800 44px monospace';
+      ctx.fillText('X1-ISP', w / 2, 116);
+      ctx.fillStyle = '#F08A5D';
+      ctx.font = '700 28px monospace';
+      ctx.fillText('3nm · 64C', w / 2, 166);
+      ctx.fillStyle = '#7E8799';
+      ctx.font = '600 20px monospace';
+      ctx.fillText('NPU ENGINE', w / 2, 204);
+    });
+    const chipBase = new THREE.Mesh(
+      new THREE.BoxGeometry(1.28, 0.08, 1.28),
+      new THREE.MeshStandardMaterial({ color: 0xbec4ce, metalness: 0.95, roughness: 0.25 })
+    );
+    chipBase.position.set(0.15, 0.115, 0.0);
+    layerPCB.add(chipBase);
+
+    const chipDie = new THREE.Mesh(
+      new THREE.BoxGeometry(1.04, 0.06, 1.04),
+      new THREE.MeshStandardMaterial({ map: chipTex, roughness: 0.28, metalness: 0.42 })
+    );
+    chipDie.position.set(0.15, 0.175, 0.0);
+    layerPCB.add(chipDie);
+
+    // EMI Shields & SMD Gold Capacitors
+    const shieldMat = new THREE.MeshStandardMaterial({ color: 0xb6bcc6, metalness: 0.96, roughness: 0.24 });
+    const darkIcMat = new THREE.MeshStandardMaterial({ color: 0x181b21, metalness: 0.35, roughness: 0.35 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xe3b95c, metalness: 0.95, roughness: 0.28 });
+
+    const addBox = (w, h, d, m, x, y, z) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+      b.position.set(x, y, z);
+      layerPCB.add(b);
+    };
+    addBox(1.15, 0.10, 0.92, shieldMat, -1.55, 0.12, -0.58);
+    addBox(0.95, 0.09, 0.78, shieldMat, -1.55, 0.12, 0.65);
+    addBox(0.82, 0.09, 1.15, shieldMat, 1.65, 0.12, 0.12);
+    addBox(0.54, 0.08, 0.54, darkIcMat, 1.65, 0.18, -0.88);
+    for (let i = 0; i < 8; i++) {
+      addBox(0.11, 0.06, 0.07, goldMat, -0.65 + i * 0.22, 0.105, -1.05);
+      addBox(0.11, 0.06, 0.07, goldMat, -0.65 + i * 0.22, 0.105, 1.05);
+    }
+  }
+
+  // Layer 3: Aerospace Grade-5 Titanium Unibody Chassis Frame
+  const layerFrame = makeLayer(3.85);
+  {
+    const tiMat = new THREE.MeshStandardMaterial({
+      color: 0xb2b8c2,
+      metalness: 0.96,
+      roughness: 0.24
+    });
+    layerFrame.add(slab(DW + 0.08, DL + 0.08, DR + 0.03, 0.42, tiMat, 0.045, rrPath(DW - 0.34, DL - 0.34, DR - 0.12)));
+
+    // Tactile top shutter button + knurled control dial + side power button
+    const accentMetal = new THREE.MeshStandardMaterial({ color: 0xe87b4e, metalness: 0.85, roughness: 0.25 });
+    const shutter = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.12, 32), accentMetal);
+    shutter.rotation.x = Math.PI / 2;
+    shutter.position.set(1.65, 0.22, -DL / 2 - 0.09);
+    layerFrame.add(shutter);
+
+    const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.11, 24), tiMat);
+    dial.rotation.x = Math.PI / 2;
+    dial.position.set(0.85, 0.22, -DL / 2 - 0.08);
+    layerFrame.add(dial);
+
+    const sideBtn1 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.72), tiMat);
+    sideBtn1.position.set(DW / 2 + 0.08, 0.22, -0.45);
+    layerFrame.add(sideBtn1);
+
+    const sideBtn2 = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.50), tiMat);
+    sideBtn2.position.set(DW / 2 + 0.08, 0.22, 0.42);
+    layerFrame.add(sideBtn2);
+  }
+
+  // Layer 4: Micro-OLED Cinema Viewfinder Screen
+  const layerScreen = makeLayer(5.15);
+  {
+    const scrTex = makeTex(1024, 660, (ctx, w, h) => {
+      // Rich cinema viewfinder preview scene (amber twilight skyline horizon)
+      const bg = ctx.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, '#0a162c');
+      bg.addColorStop(0.45, '#1d345c');
+      bg.addColorStop(0.72, '#8b4942');
+      bg.addColorStop(1, '#f08a5d');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Soft sun glow
+      const rg = ctx.createRadialGradient(w * 0.68, h * 0.56, 12, w * 0.68, h * 0.56, 360);
+      rg.addColorStop(0, 'rgba(255,220,175,0.85)');
+      rg.addColorStop(0.45, 'rgba(240,138,93,0.35)');
+      rg.addColorStop(1, 'rgba(240,138,93,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+
+      // Mountain silhouette inside viewfinder
+      ctx.fillStyle = 'rgba(10,16,28,0.68)';
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      ctx.lineTo(0, h * 0.64);
+      ctx.lineTo(w * 0.22, h * 0.52);
+      ctx.lineTo(w * 0.44, h * 0.66);
+      ctx.lineTo(w * 0.68, h * 0.48);
+      ctx.lineTo(w * 0.88, h * 0.62);
+      ctx.lineTo(w, h * 0.55);
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rule of thirds cinema guides
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(w / 3, 72); ctx.lineTo(w / 3, h - 72);
+      ctx.moveTo(w * 2 / 3, 72); ctx.lineTo(w * 2 / 3, h - 72);
+      ctx.moveTo(48, h / 3); ctx.lineTo(w - 48, h / 3);
+      ctx.moveTo(48, h * 2 / 3); ctx.lineTo(w - 48, h * 2 / 3);
+      ctx.stroke();
+
+      // Center focus reticle
+      ctx.strokeStyle = '#F08A5D';
+      ctx.lineWidth = 4;
+      const cx = w / 2, cy = h / 2, s = 56;
+      [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx, sy]) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + sx * s, cy + sy * (s - 18));
+        ctx.lineTo(cx + sx * s, cy + sy * s);
+        ctx.lineTo(cx + sx * (s - 18), cy + sy * s);
+        ctx.stroke();
+      });
+
+      // Top & Bottom cinema HUD bars
+      ctx.fillStyle = 'rgba(8, 12, 20, 0.72)';
+      ctx.fillRect(0, 0, w, 68);
+      ctx.fillRect(0, h - 76, w, 76);
+
+      // REC indicator + badge
+      ctx.fillStyle = '#FF4D4D';
+      ctx.beginPath(); ctx.arc(46, 34, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 24px monospace';
+      ctx.fillText('REC  ' + P.screenTime, 68, 43);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#F08A5D';
+      ctx.fillText(P.screenBadge, w - 42, 43);
+
+      // Bottom exposure & mini waveform
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#D2DAE6';
+      ctx.font = '600 22px monospace';
+      ctx.fillText('ISO 400    1/240s    f/1.4    WB 5600K', 42, h - 30);
+      // Mini histogram bars
+      for (let i = 0; i < 24; i++) {
+        const bh = 12 + Math.round(28 * Math.abs(Math.sin(i * 0.42 + 0.6)));
+        ctx.fillStyle = i > 18 ? '#F08A5D' : 'rgba(91,192,235,0.85)';
+        ctx.fillRect(w - 220 + i * 7, h - 22 - bh, 5, bh);
+      }
+    });
+
+    const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0b0d11, roughness: 0.24, metalness: 0.35 });
+    layerScreen.add(slab(DW - 0.14, DL - 0.14, DR - 0.06, 0.055, bezelMat, 0.015));
+
+    const scrMesh = slab(DW - 0.34, DL - 0.34, DR - 0.14, 0.012, new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      map: scrTex,
+      emissive: 0xffffff,
+      emissiveMap: scrTex,
+      emissiveIntensity: 0.95,
+      roughness: 0.22
+    }), 0);
+    faceUV(scrMesh, DW - 0.34, DL - 0.34);
+    scrMesh.position.y = 0.062;
+    layerScreen.add(scrMesh);
+  }
+
+  // Layer 5 (Top): Sapphire Optical Multi-Lens Array & Cover Glass
+  const layerOptics = makeLayer(6.55);
+  {
+    const glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xdce9fa,
+      transparent: true,
+      opacity: 0.18,
+      roughness: 0.05,
+      metalness: 0.05,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+      depthWrite: false
+    });
+    const glassSlab = slab(DW - 0.04, DL - 0.04, DR - 0.02, 0.055, glassMat, 0.025);
+    layerOptics.add(glassSlab);
+
+    const glassEdge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(glassSlab.geometry, 28),
+      new THREE.LineBasicMaterial({ color: 0xcfe0f5, transparent: true, opacity: 0.58 })
+    );
+    layerOptics.add(glassEdge);
+
+    // Optical Lens Plateau & Triple Precision Lens Barrels on left side
+    const plateauMat = new THREE.MeshStandardMaterial({ color: 0x1d222c, metalness: 0.85, roughness: 0.28 });
+    const plateau = slab(2.35, 2.35, 0.38, 0.10, plateauMat, 0.02);
+    plateau.position.set(-1.15, 0.05, 0.0);
+    layerOptics.add(plateau);
+
+    const barrelMat = new THREE.MeshStandardMaterial({ color: 0x9aa2b0, metalness: 0.98, roughness: 0.18 });
+    const innerRingMat = new THREE.MeshStandardMaterial({ color: 0xf08a5d, metalness: 0.88, roughness: 0.25 });
+    const lensGlassMat = new THREE.MeshPhysicalMaterial({
+      color: 0x0a1326,
+      roughness: 0.04,
+      metalness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.02,
+      iridescence: 0.9,
+      iridescenceIOR: 1.38
+    });
+
+    const lensSpecs = [
+      [-1.58, -0.52, 0.44, 0.32],
+      [-1.58,  0.54, 0.40, 0.28],
+      [-0.64,  0.02, 0.50, 0.36]
+    ];
+    lensSpecs.forEach(([lx, lz, rad, ht]) => {
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(rad, rad * 1.04, ht, 48), barrelMat);
+      barrel.position.set(lx, 0.12 + ht / 2, lz);
+      layerOptics.add(barrel);
+
+      const accentRing = new THREE.Mesh(new THREE.TorusGeometry(rad * 0.92, 0.028, 16, 48), innerRingMat);
+      accentRing.rotation.x = Math.PI / 2;
+      accentRing.position.set(lx, 0.12 + ht + 0.01, lz);
+      layerOptics.add(accentRing);
+
+      const glass = new THREE.Mesh(new THREE.CylinderGeometry(rad * 0.78, rad * 0.78, 0.03, 48), lensGlassMat);
+      glass.position.set(lx, 0.12 + ht + 0.015, lz);
+      layerOptics.add(glass);
+
+      const glint = new THREE.Mesh(
+        new THREE.SphereGeometry(rad * 0.22, 16, 12),
+        new THREE.MeshBasicMaterial({ color: 0x7fd4ff, transparent: true, opacity: 0.42 })
+      );
+      glint.scale.set(1.2, 0.25, 0.7);
+      glint.position.set(lx - rad * 0.22, 0.12 + ht + 0.04, lz - rad * 0.18);
+      layerOptics.add(glint);
+    });
+  }
+
+  // Assembled resting Y positions (slightly separated even at t=0 so first frame gleams)
+  const Y0 = [0.0, 0.15, 0.30, 0.44, 0.88, 1.02];
+  const ORDER = [5, 4, 3, 2, 1, 0]; // top lifts first
+
+  // =========================================================================
+  // Right-Column Engineering Callouts & SVG Leader Lines
+  // =========================================================================
+  const ANCHORS = [
+    [5, [DW / 2 - 0.06, 0.08, -0.55]], // 01 Optics
+    [4, [DW / 2 - 0.10, 0.06, -0.25]], // 02 Screen
+    [3, [DW / 2 + 0.06, 0.24,  0.05]], // 03 Frame
+    [2, [DW / 2 - 0.22, 0.10,  0.30]], // 04 PCB
+    [1, [DW / 2 - 0.30, 0.08,  0.55]], // 05 Thermal
+    [0, [DW / 2 - 0.04, 0.10,  0.80]]  // 06 Battery/Back
+  ];
+
+  const layersData = (P.layers && P.layers.length === 6) ? P.layers : DEFAULTS.layers;
+  const LX = 1345;
+  const LY = [148, 294, 440, 586, 732, 878];
+  const leadsSvg = document.getElementById('leads');
+  const labelsEl = document.getElementById('labels');
+  const NS = 'http://www.w3.org/2000/svg';
+
+  const lineEls = [], haloEls = [], dotEls = [], labEls = [];
+  layersData.forEach((item, i) => {
+    const ln = document.createElementNS(NS, 'polyline');
+    ln.setAttribute('fill', 'none');
+    ln.setAttribute('stroke', 'rgba(210, 220, 235, 0.82)');
+    ln.setAttribute('stroke-width', '2');
+    ln.setAttribute('opacity', '0');
+
+    const halo = document.createElementNS(NS, 'circle');
+    halo.setAttribute('r', '11');
+    halo.setAttribute('fill', 'none');
+    halo.setAttribute('stroke', ACC);
+    halo.setAttribute('stroke-width', '1.8');
+    halo.setAttribute('opacity', '0');
+
+    const dt = document.createElementNS(NS, 'circle');
+    dt.setAttribute('r', '5.5');
+    dt.setAttribute('fill', ACC);
+    dt.setAttribute('opacity', '0');
+
+    leadsSvg.appendChild(ln);
+    leadsSvg.appendChild(halo);
+    leadsSvg.appendChild(dt);
+    lineEls.push(ln);
+    haloEls.push(halo);
+    dotEls.push(dt);
+
+    const card = document.createElement('div');
+    card.className = 'lb';
+    card.innerHTML = `<div class="lb-top"><span class="n">${item.code}</span><span class="t">${item.name}</span></div><div class="s">${item.spec}</div>`;
+    labelsEl.appendChild(card);
+    labEls.push(card);
+  });
+
+  const explodePctEl = document.getElementById('explode-pct');
+  const v3 = new THREE.Vector3();
+  function proj(obj, pt) {
+    v3.set(pt[0], pt[1], pt[2]);
+    obj.localToWorld(v3);
+    v3.project(camera);
+    return [(v3.x + 1) * 0.5 * W, (1 - v3.y) * 0.5 * H];
+  }
+
+  // =========================================================================
+  // Deterministic seek(t)
+  // =========================================================================
+  const T_EX = 0.25;
+  const T_EXD = 1.65;
+  const T_LB = 1.05;
+
+  function renderAt(t) {
+    t = clamp(Number(t) || 0, 0, DUR);
+
+    // Pre-lift slightly at t=0 (14% initial separation) so t=0.15s is visually dramatic & layered
+    const baseOpen = 0.14;
+    let avgEx = 0;
+    parts.forEach((p, i) => {
+      const k = ORDER.indexOf(i);
+      const prog = easeInOut3(clamp((t - T_EX - k * 0.08) / T_EXD, 0, 1));
+      const factor = baseOpen + (1 - baseOpen) * prog;
+      avgEx += factor;
+      const floatOff = 0.045 * Math.sin(t * 2.1 + i * 0.85) * smooth(1.6, 2.8, t);
+      p.position.y = Y0[i] + (p.userData.y1 - Y0[i]) * factor + floatOff;
+    });
+    avgEx /= parts.length;
+    explodePctEl.textContent = `${Math.round(avgEx * 100)}%`;
+
+    // Smooth studio turntable rotation
+    device.rotation.y = THREE.MathUtils.degToRad(-34 + 17 * smooth(0, 4.6, t) + 2.2 * Math.sin(t * 0.9));
+    device.rotation.x = THREE.MathUtils.degToRad(1.8 * Math.sin(t * 1.15));
+    device.position.y = 0.05 * Math.sin(t * 1.4);
+
+    // Camera framing smoothly pulls back and elevates to keep all 6 layers centered in hero zone
+    const camEx = smooth(0.2, 2.35, t);
+    const lookY = 0.65 + 2.75 * camEx;
+    const dist = 20.5 + 4.8 * camEx;
+    const elev = THREE.MathUtils.degToRad(30 - 5.5 * camEx);
+    camera.position.set(
+      dist * Math.cos(elev) * 0.14,
+      lookY + dist * Math.sin(elev),
+      dist * Math.cos(elev)
+    );
+    camera.lookAt(0.0, lookY, 0.0);
+
+    camera.updateMatrixWorld();
+    device.updateMatrixWorld(true);
+    renderer.render(scene, camera);
+
+    // Update SVG leader lines and callout cards
+    layersData.forEach((_, i) => {
+      const [pi, anchor] = ANCHORS[i];
+      const lineProg = smooth(T_LB + i * 0.14, T_LB + i * 0.14 + 0.36, t);
+      const cardProg = smooth(T_LB + i * 0.14 + 0.14, T_LB + i * 0.14 + 0.48, t);
+
+      const [ax, ay] = proj(parts[pi], anchor);
+      const ex = LX - 12;
+      const ey = LY[i] + 34;
+      const mx = Math.max(ax + 54, ex - 105);
+
+      const seg1 = Math.hypot(mx - ax, ey - ay);
+      const seg2 = Math.max(1, ex - mx);
+      let rem = lineProg * (seg1 + seg2);
+
+      const pts = [[ax, ay]];
+      if (rem <= seg1) {
+        const frac = seg1 > 0 ? rem / seg1 : 0;
+        pts.push([ax + (mx - ax) * frac, ay + (ey - ay) * frac]);
+      } else {
+        pts.push([mx, ey]);
+        rem -= seg1;
+        pts.push([mx + Math.min(seg2, rem), ey]);
+      }
+
+      lineEls[i].setAttribute('points', pts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
+      lineEls[i].setAttribute('opacity', lineProg > 0.01 ? '0.9' : '0');
+
+      dotEls[i].setAttribute('cx', ax.toFixed(1));
+      dotEls[i].setAttribute('cy', ay.toFixed(1));
+      dotEls[i].setAttribute('opacity', lineProg > 0.01 ? '1' : '0');
+
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4.2 + i * 0.9);
+      haloEls[i].setAttribute('cx', ax.toFixed(1));
+      haloEls[i].setAttribute('cy', ay.toFixed(1));
+      haloEls[i].setAttribute('r', (9 + pulse * 4.5).toFixed(1));
+      haloEls[i].setAttribute('opacity', lineProg > 0.01 ? (0.35 + 0.4 * (1 - pulse)).toFixed(3) : '0');
+
+      labEls[i].style.opacity = cardProg.toFixed(3);
+      labEls[i].style.transform = `translate(${(LX + 24 * (1 - cardProg)).toFixed(1)}px, ${LY[i].toFixed(1)}px)`;
+    });
+  }
+
+  renderAt(0);
+
+  let rafId = 0;
+  let playing = !window.location.search.includes('render=1');
+  const startMs = performance.now();
+  function loop(now) {
+    if (!playing || window.__RENDER_MODE__) return;
+    renderAt(((now - startMs) / 1000) % DUR);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.__timelines = {
+    main: {
+      duration: DUR,
+      seek(t) {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        renderAt(t);
+      },
+      pause() {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+    }
+  };
+  if (playing) rafId = requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

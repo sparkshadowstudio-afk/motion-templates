@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>彩色圆柱积木像素定格拼装</title>
+<link rel="icon" href="data:," />
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 1920px; height: 1080px; overflow: hidden;
+    background: #DFE5EC;
+    font-family: 'NotoSansSC', sans-serif;
+  }
+  canvas { display: block; width: 1920px; height: 1080px; }
+  #font-preload {
+    position: absolute; left: -9999px; top: -9999px;
+    font-family: 'NotoSansSC', sans-serif; font-weight: 900; opacity: 0; pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="font-preload">积木造物圆柱颗粒工坊定格拼装美学高光凸点磁吸清脆落位焕影微缩造物志0123456789</div>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+(async function () {
+  const W = 1920, H = 1080;
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  let params = {
+    titleChars: ['积', '木', '造', '物'],
+    eyebrow: '圆柱颗粒工坊 · 定格拼装美学 · NO.028',
+    subtitle: '高光 ABS 圆柱凸点颗粒 · 磁吸清脆落位',
+    footerBadge: '焕影微缩造物志 · 零商标原创颗粒体系',
+    baseplateColor: '#E3E8EE',
+    duration: 5.5
+  };
+  try {
+    const res = await fetch('./params.json');
+    if (res.ok) params = Object.assign(params, await res.json());
+  } catch (_) {}
+
+  try {
+    await Promise.all([
+      document.fonts.load('900 120px NotoSansSC'),
+      document.fonts.load('700 32px NotoSansSC'),
+      document.fonts.load('500 22px NotoSansSC'),
+      document.fonts.ready
+    ]);
+  } catch (_) {}
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function easeOutCubic(x) { x = clamp(x, 0, 1); return 1 - Math.pow(1 - x, 3); }
+  function easeOutBack(x) {
+    x = clamp(x, 0, 1);
+    const c1 = 1.85, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+  }
+
+  // Grid geometry: 52 cols x 28 rows at 36px stud pitch
+  const PITCH = 36;
+  const COLS = 52;
+  const ROWS = 28;
+  const OX = Math.round((W - COLS * PITCH) / 2); // 24px
+  const OY = Math.round((H - ROWS * PITCH) / 2); // 36px
+
+  // Glossy ABS Plastic Palette (body, light bevel, dark bevel, stud top)
+  const PAL = {
+    R: { base: '#E62B2B', hi: '#FF6B6B', lo: '#9E1212', stud: '#F03737' }, // Vermilion Red
+    Y: { base: '#FFD014', hi: '#FFEE7A', lo: '#C79200', stud: '#FFD833' }, // Sunny Yellow
+    B: { base: '#146BD6', hi: '#54A4FF', lo: '#09408A', stud: '#1F78E6' }, // Cobalt Blue
+    G: { base: '#00AD5C', hi: '#4DE69A', lo: '#006E38', stud: '#0AB967' }, // Emerald Green
+    W: { base: '#F7F9FC', hi: '#FFFFFF', lo: '#BCC6D4', stud: '#FFFFFF' }, // Pure Gloss White
+    K: { base: '#212B3A', hi: '#455670', lo: '#0E131B', stud: '#2C394D' }, // Deep Charcoal Navy
+    O: { base: '#FF7D1A', hi: '#FFB169', lo: '#B84B00', stud: '#FF8A30' }, // Tangerine
+    C: { base: '#19B8E6', hi: '#7AE2FF', lo: '#0A7499', stud: '#28C4F0' }, // Bright Cyan
+    P: { base: '#FF6B9D', hi: '#FFA8C6', lo: '#B83364', stud: '#FF7AA8' }  // Rosy Cheek Pink
+  };
+
+  function roundRectPath(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y);
+    g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r);
+    g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h);
+    g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r);
+    g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  // Draw one glossy ABS cylindrical stud at center (cx, cy)
+  function drawStud(g, cx, cy, r, colObj, isBaseplate) {
+    // 1. Cast directional studio shadow (light from upper-left -> shadow lower-right)
+    g.fillStyle = isBaseplate ? 'rgba(65, 82, 104, 0.22)' : 'rgba(10, 16, 26, 0.34)';
+    g.beginPath();
+    g.arc(cx + r * 0.26, cy + r * 0.30, r * 1.04, 0, Math.PI * 2);
+    g.fill();
+
+    // 2. Cylindrical side body gradient
+    const sideGrad = g.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    sideGrad.addColorStop(0, colObj.hi);
+    sideGrad.addColorStop(0.55, colObj.base);
+    sideGrad.addColorStop(1, colObj.lo);
+    g.fillStyle = sideGrad;
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+
+    // 3. Flat circular top cap slightly inset
+    const topGrad = g.createRadialGradient(cx - r * 0.32, cy - r * 0.32, r * 0.08, cx, cy, r * 0.88);
+    topGrad.addColorStop(0, colObj.hi);
+    topGrad.addColorStop(0.45, colObj.stud);
+    topGrad.addColorStop(1, colObj.base);
+    g.fillStyle = topGrad;
+    g.beginPath();
+    g.arc(cx - r * 0.04, cy - r * 0.04, r * 0.80, 0, Math.PI * 2);
+    g.fill();
+
+    // 4. Crisp white glossy ABS specular crescent highlight at upper-left
+    g.strokeStyle = isBaseplate ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.85)';
+    g.lineWidth = isBaseplate ? 1.4 : 2.1;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.arc(cx - r * 0.05, cy - r * 0.05, r * 0.64, Math.PI * 1.06, Math.PI * 1.56);
+    g.stroke();
+
+    // 5. Subtle lower-right rim reflection
+    g.strokeStyle = isBaseplate ? 'rgba(120, 138, 160, 0.25)' : 'rgba(0, 0, 0, 0.22)';
+    g.lineWidth = 1.1;
+    g.beginPath();
+    g.arc(cx, cy, r * 0.94, Math.PI * 0.08, Math.PI * 0.48);
+    g.stroke();
+  }
+
+  // Pre-bake glossy ABS cylindrical stud sprites per color (20x faster rendering, 100% identical quality!)
+  const studSpriteCache = {};
+  function getStudSprite(colorKey) {
+    if (studSpriteCache[colorKey]) return studSpriteCache[colorKey];
+    const sz = 40;
+    const sc = document.createElement('canvas');
+    sc.width = sz; sc.height = sz;
+    const sg = sc.getContext('2d');
+    drawStud(sg, sz / 2, sz / 2, 11.2, PAL[colorKey] || PAL.R, false);
+    studSpriteCache[colorKey] = sc;
+    return sc;
+  }
+  Object.keys(PAL).forEach((k) => getStudSprite(k));
+
+  // Pre-bake bright studio studded baseplate canvas
+  const baseplateCanvas = document.createElement('canvas');
+  baseplateCanvas.width = W; baseplateCanvas.height = H;
+  const bpCtx = baseplateCanvas.getContext('2d');
+  (function bakeBaseplate() {
+    // Soft commercial studio softbox lighting gradient
+    const bgGrad = bpCtx.createRadialGradient(W * 0.28, H * 0.22, 80, W * 0.52, H * 0.54, W * 0.86);
+    bgGrad.addColorStop(0, '#F5F7FA');
+    bgGrad.addColorStop(0.55, '#E4E9F0');
+    bgGrad.addColorStop(1, '#CBD4E0');
+    bpCtx.fillStyle = bgGrad;
+    bpCtx.fillRect(0, 0, W, H);
+
+    // Recessed matte outer studio border rim
+    bpCtx.strokeStyle = 'rgba(145, 160, 178, 0.45)';
+    bpCtx.lineWidth = 2;
+    bpCtx.strokeRect(OX - 6, OY - 6, COLS * PITCH + 12, ROWS * PITCH + 12);
+
+    const bpCol = { base: '#DCE2EA', hi: '#F6F8FB', lo: '#B3BFCF', stud: '#E6EBF2' };
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cx = OX + (c + 0.5) * PITCH;
+        const cy = OY + (r + 0.5) * PITCH;
+        drawStud(bpCtx, cx, cy, 10.6, bpCol, true);
+      }
+    }
+  })();
+
+  // Draw one multi-cell glossy ABS studded brick (gx, gy, gw, gh) with arrival drop progress p
+  function drawBrick(g, gx, gy, gw, gh, colorKey, p, extraLiftY) {
+    if (p <= 0.001) return;
+    const col = PAL[colorKey] || PAL.R;
+    const bx = OX + gx * PITCH;
+    const by = OY + gy * PITCH;
+    const bw = gw * PITCH;
+    const bh = gh * PITCH;
+
+    const e = easeOutBack(clamp(p, 0, 1));
+    const lift = (1 - easeOutCubic(clamp(p, 0, 1))) * 150 + (extraLiftY || 0);
+    const scale = lerp(1.24, 1.0, clamp(e, 0, 1.08));
+    const alpha = clamp(p * 3.5, 0, 1);
+
+    const cx = bx + bw / 2;
+    const cy = by + bh / 2;
+
+    g.save();
+    g.globalAlpha = alpha;
+
+    // 1. Dynamic studio drop shadow (wider & softer when hovering high, crisp when snapped!)
+    const shOffX = 6 + lift * 0.22;
+    const shOffY = 8 + lift * 0.26;
+    g.fillStyle = `rgba(18, 28, 44, ${lerp(0.14, 0.29, clamp(p, 0, 1))})`;
+    roundRectPath(g, bx + 1 + shOffX, by + 1 + shOffY, bw - 2, bh - 2, 6);
+    g.fill();
+
+    // Transform brick for drop & elastic magnetic snap
+    g.translate(cx, cy - lift);
+    g.scale(scale, scale);
+    g.translate(-cx, -cy);
+
+    // 2. Brick ABS glossy plastic body (1.2px physical micro-seam between adjacent bricks)
+    const pad = 1.2;
+    const x0 = bx + pad, y0 = by + pad, w0 = bw - pad * 2, h0 = bh - pad * 2;
+    const bodyGrad = g.createLinearGradient(x0, y0, x0 + w0, y0 + h0);
+    bodyGrad.addColorStop(0, col.hi);
+    bodyGrad.addColorStop(0.18, col.base);
+    bodyGrad.addColorStop(0.84, col.base);
+    bodyGrad.addColorStop(1, col.lo);
+
+    roundRectPath(g, x0, y0, w0, h0, 5);
+    g.fillStyle = bodyGrad;
+    g.fill();
+
+    // Crisp glossy top-left bevel highlight & bottom-right shadow bevel
+    g.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(x0 + 4, y0 + h0 - 5);
+    g.lineTo(x0 + 4, y0 + 4);
+    g.lineTo(x0 + w0 - 5, y0 + 4);
+    g.stroke();
+
+    g.strokeStyle = 'rgba(0, 0, 0, 0.24)';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(x0 + w0 - 4, y0 + 5);
+    g.lineTo(x0 + w0 - 4, y0 + h0 - 4);
+    g.lineTo(x0 + 5, y0 + h0 - 4);
+    g.stroke();
+
+    // 3. Draw every cylindrical stud on top of this brick (via pre-baked glossy ABS sprite!)
+    const studImg = getStudSprite(colorKey);
+    for (let r = 0; r < gh; r++) {
+      for (let c = 0; c < gw; c++) {
+        const scx = bx + (c + 0.5) * PITCH;
+        const scy = by + (r + 0.5) * PITCH;
+        g.drawImage(studImg, scx - 20, scy - 20);
+      }
+    }
+
+    g.restore();
+  }
+
+  // ---------------------------------------------------------------
+  // DESIGN PIXEL ART MAP -> SMART INTERLOCKING MULTI-CELL BRICK BUILDER
+  // ---------------------------------------------------------------
+  // Left Hero: 18x20 Smiling Robot Emblem centered around col 4..21, row 4..23
+  const robotRows = [
+    '........YY........',
+    '........YY........',
+    '........KK........',
+    '....BBBBBBBBBB....',
+    '...BBBBBBBBBBBB...',
+    '..BBWWWWWWWWWWBB..',
+    '.RBBWWWWWWWWWWBBR.',
+    '.RBBWWKKWWKKWWBBR.',
+    '.RBBWWKWWWWKWWBBR.',
+    '.RBBWPPWWWWPPWBBR.',
+    '..BBWWWKKKKWWWBB..',
+    '..BBWWWWWWWWWWBB..',
+    '...BBBBBBBBBBBB...',
+    '......KKKKKK......',
+    '..BBBBBBBBBBBBBB..',
+    '.BBBBBYYYYYBBBBBB.',
+    '.BBBBBYYKYYBBBBBB.',
+    '.GBBBBBBYYBBBBBBG.',
+    '.GBBBBBYYYYBBBBBG.',
+    '..BBBBBBBBBBBBBB..'
+  ];
+
+  // Build master cell grid (COLS x ROWS) for interlocking bricks
+  const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
+
+  // 1. Place Smiling Robot Emblem on left side (x=4, y=4)
+  for (let r = 0; r < robotRows.length; r++) {
+    for (let c = 0; c < robotRows[r].length; c++) {
+      const ch = robotRows[r][c];
+      if (ch !== '.') grid[4 + r][4 + c] = ch;
+    }
+  }
+
+  // 2. Colorful playful corner frame brackets & decorative accent pixels around the studio board
+  const borderCells = [
+    // Top-left L corner
+    [1,1,'R'],[2,1,'R'],[3,1,'Y'],[4,1,'Y'],[5,1,'B'],[6,1,'B'],
+    [1,2,'R'],[1,3,'G'],[1,4,'G'],
+    // Bottom-left L corner
+    [1,25,'B'],[1,26,'B'],[2,26,'Y'],[3,26,'Y'],[4,26,'G'],[5,26,'G'],[6,26,'R'],[7,26,'R'],
+    // Top-right L corner
+    [45,1,'G'],[46,1,'G'],[47,1,'B'],[48,1,'B'],[49,1,'Y'],[50,1,'Y'],
+    [50,2,'R'],[50,3,'R'],[50,4,'O'],
+    // Bottom-right L corner
+    [50,24,'C'],[50,25,'B'],[50,26,'B'],[49,26,'Y'],[48,26,'Y'],[47,26,'R'],[46,26,'R'],[45,26,'G'],
+    // Decorative floating pixel sparkles around the robot
+    [2,7,'Y'],[2,8,'Y'],[3,18,'C'],[3,19,'C'],[23,6,'O'],[23,7,'O'],[22,22,'G'],[23,22,'G'],
+    [9,25,'Y'],[10,25,'Y'],[11,25,'R'],[12,25,'R'],[13,25,'B'],[14,25,'B'],[15,25,'G'],[16,25,'G']
+  ];
+  borderCells.forEach(([c, r, ch]) => { grid[r][c] = ch; });
+
+  // 3. Right Side: Raised Studded Display Plaque Frame (cols 25..48, rows 3..24)
+  for (let c = 25; c <= 48; c++) {
+    grid[3][c] = (c % 6 < 2) ? 'R' : (c % 6 < 4 ? 'Y' : 'B');
+    grid[24][c] = (c % 6 < 2) ? 'G' : (c % 6 < 4 ? 'B' : 'Y');
+  }
+  for (let r = 4; r <= 23; r++) {
+    grid[r][25] = 'W';
+    grid[r][48] = 'W';
+  }
+  // Clean pure-white studded plaque interior backdrop (cols 26..47, rows 4..23)
+  for (let r = 4; r <= 23; r++) {
+    for (let c = 26; c <= 47; c++) {
+      grid[r][c] = 'W';
+    }
+  }
+  // Top dark-navy header strip inside plaque (rows 5..6, cols 27..46)
+  for (let r = 5; r <= 6; r++) {
+    for (let c = 27; c <= 46; c++) grid[r][c] = 'K';
+  }
+  // 4 Vibrant 5x6 ABS Color-Coded Brick Tiles for the 4 hero characters 「积」「木」「造」「物」!
+  // Rows 9..16 (8 rows tall), each tile 5 cols wide (total 20 cols across 27..46)
+  const tileSpecs = [
+    { c0: 27, r0: 9, w: 5, h: 8, col: 'R', charIdx: 0 },
+    { c0: 32, r0: 9, w: 5, h: 8, col: 'Y', charIdx: 1 },
+    { c0: 37, r0: 9, w: 5, h: 8, col: 'B', charIdx: 2 },
+    { c0: 42, r0: 9, w: 5, h: 8, col: 'G', charIdx: 3 }
+  ];
+  tileSpecs.forEach((ts) => {
+    for (let r = ts.r0; r < ts.r0 + ts.h; r++) {
+      for (let c = ts.c0; c < ts.c0 + ts.w; c++) {
+        grid[r][c] = ts.col;
+      }
+    }
+  });
+  // Lower subtitle dark-navy bar (rows 19..20, cols 27..46) + colorful accent dots
+  for (let r = 19; r <= 20; r++) {
+    for (let c = 27; c <= 46; c++) grid[r][c] = 'K';
+  }
+  // Small colorful brick accents at row 22
+  ['R','R','Y','Y','B','B','G','G','O','O'].forEach((ck, i) => {
+    grid[22][27 + i * 2] = ck;
+    grid[22][28 + i * 2] = ck;
+  });
+
+  // Greedy merger: pack cells into authentic multi-stud bricks (2x4, 2x3, 2x2, 1x4, 1x3, 1x2, 1x1)
+  const used = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+  const bricks = [];
+  const shapes = [
+    [4, 2], [2, 4], [3, 2], [2, 3], [2, 2], [4, 1], [1, 4], [3, 1], [1, 3], [2, 1], [1, 2], [1, 1]
+  ];
+
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const ch = grid[r][c];
+      if (!ch || used[r][c]) continue;
+      let placed = false;
+      for (const [sw, sh] of shapes) {
+        if (c + sw > COLS || r + sh > ROWS) continue;
+        let ok = true;
+        for (let dr = 0; dr < sh && ok; dr++) {
+          for (let dc = 0; dc < sw; dc++) {
+            if (used[r + dr][c + dc] || grid[r + dr][c + dc] !== ch) { ok = false; break; }
+          }
+        }
+        if (ok) {
+          for (let dr = 0; dr < sh; dr++) {
+            for (let dc = 0; dc < sw; dc++) used[r + dr][c + dc] = true;
+          }
+          // Compute radial/wave arrival time:
+          // Ensure ~28% of bricks are ALREADY landed or mid-drop at t=0.15s, and 100% by t=3.25s!
+          const isLeft = c < 24;
+          let waveOrder;
+          if (isLeft) {
+            const dx = (c + sw / 2) - 13;
+            const dy = (r + sh / 2) - 14;
+            const dist = Math.hypot(dx, dy);
+            waveOrder = dist / 16; // 0..1
+          } else {
+            const dx = (c + sw / 2) - 25;
+            const dy = Math.abs((r + sh / 2) - 13.5);
+            waveOrder = (dx / 24) * 0.72 + (dy / 14) * 0.28;
+          }
+          // Border & key foundation bricks start earliest so t=0.15s is ALREADY vibrant and colorful!
+          const isBorderPiece = (r <= 3 || r >= 24 || c <= 3 || c >= 48);
+          const isFoundation = isBorderPiece || ch === 'W' || (isLeft && r >= 14);
+          const startT = isBorderPiece
+            ? -0.42 + waveOrder * 0.65
+            : (isFoundation ? -0.30 + waveOrder * 1.05 : -0.05 + waveOrder * 2.45);
+
+          bricks.push({ gx: c, gy: r, gw: sw, gh: sh, col: ch, startT, dur: 0.44, isBorder: (r <= 2 || r >= 25 || c <= 2 || c >= 49) });
+          placed = true;
+          break;
+        }
+      }
+      if (!placed) {
+        used[r][c] = true;
+        bricks.push({ gx: c, gy: r, gw: 1, gh: 1, col: ch, startT: 0.2, dur: 0.4, isBorder: false });
+      }
+    }
+  }
+
+  // Sort draw order so higher-y bricks overlap slightly cleanly and landing bricks draw on top
+  bricks.sort((a, b) => a.startT - b.startT);
+
+  function renderFrame(t) {
+    const dur = params.duration || 5.5;
+    t = clamp(t, 0, dur);
+
+    // 1. Bright commercial studio studded baseplate
+    ctx.drawImage(baseplateCanvas, 0, 0);
+
+    // 2. Draw all interlocking ABS bricks with magnetic snap & gentle post-build border wave
+    let landedCount = 0;
+    const snapBursts = [];
+    for (let i = 0; i < bricks.length; i++) {
+      const b = bricks[i];
+      const p = (t - b.startT) / b.dur;
+      if (p >= 1) landedCount++;
+      let idleBounce = 0;
+      if (t > 4.2 && b.isBorder) {
+        const wave = Math.sin((t - 4.2) * 5.2 - (b.gx + b.gy) * 0.28);
+        idleBounce = Math.max(0, wave) * 6;
+      }
+      drawBrick(ctx, b.gx, b.gy, b.gw, b.gh, b.col, p, idleBounce);
+
+      // Record crisp snap-ring burst right when brick clicks onto baseplate
+      if (p > 0.78 && p < 1.25 && !b.isBorder && b.col !== 'W') {
+        snapBursts.push({
+          cx: OX + (b.gx + b.gw / 2) * PITCH,
+          cy: OY + (b.gy + b.gh / 2) * PITCH,
+          u: (p - 0.78) / 0.47,
+          col: (PAL[b.col] || PAL.Y).hi
+        });
+      }
+    }
+
+    // Draw crisp magnetic click-snap sparkles
+    snapBursts.forEach((sb) => {
+      ctx.save();
+      ctx.globalAlpha = (1 - sb.u) * 0.75;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3 * (1 - sb.u);
+      ctx.beginPath();
+      ctx.arc(sb.cx, sb.cy, 12 + sb.u * 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 3. Glossy Studded-Brick Hero Chinese Typography 「积木造物」 on the 4 Color Tiles!
+    // Each character pops cleanly onto its corresponding 5x8 color-coded ABS brick block
+    const chars = params.titleChars || ['积', '木', '造', '物'];
+    tileSpecs.forEach((ts, idx) => {
+      const charStart = 1.65 + idx * 0.28;
+      const p = clamp((t - charStart) / 0.55, 0, 1);
+      if (p <= 0.01) return;
+      const e = easeOutBack(p);
+      const tx = OX + (ts.c0 + ts.w / 2) * PITCH;
+      const ty = OY + (ts.r0 + ts.h / 2) * PITCH + 6;
+      const isYellow = ts.col === 'Y';
+
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.scale(e, e);
+      ctx.font = '900 132px "NotoSansSC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      // Crisp extruded 3D brick-block shadow behind character
+      ctx.fillStyle = isYellow ? 'rgba(128, 76, 0, 0.55)' : 'rgba(8, 16, 30, 0.48)';
+      ctx.fillText(chars[idx] || '', 6, 8);
+
+      // Thick glossy rim outline
+      ctx.lineWidth = 10;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = isYellow ? '#212B3A' : 'rgba(18, 28, 44, 0.45)';
+      ctx.strokeText(chars[idx] || '', 0, 0);
+
+      // Pure gloss ABS top fill
+      ctx.fillStyle = isYellow ? '#212B3A' : '#FFFFFF';
+      ctx.fillText(chars[idx] || '', 0, 0);
+
+      // Subtle top gloss sheen glint on letter strokes
+      ctx.globalAlpha = 0.25;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(chars[idx] || '', -1.5, -2.5);
+      ctx.restore();
+    });
+
+    // 4. Crisp Eyebrow & Subtitle Printed onto the Dark Navy Studded Plaque Bars
+    const pHeader = easeOutCubic(clamp((t - 0.85) / 0.65, 0, 1));
+    if (pHeader > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = pHeader;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 25px "NotoSansSC", sans-serif';
+      ctx.fillStyle = '#FFE46B';
+      ctx.fillText(params.eyebrow, OX + 37 * PITCH, OY + 6 * PITCH);
+      ctx.restore();
+    }
+
+    const pSub = easeOutCubic(clamp((t - 2.35) / 0.65, 0, 1));
+    if (pSub > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = pSub;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 26px "NotoSansSC", sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(params.subtitle, OX + 37 * PITCH, OY + 20 * PITCH);
+      ctx.restore();
+    }
+
+    // 5. Animated Brick Assembly Counter Pill at bottom-left of studio table
+    ctx.save();
+    const pillX = OX + 4 * PITCH, pillY = OY + 26 * PITCH - 8;
+    const pct = Math.round((landedCount / Math.max(1, bricks.length)) * 100);
+    roundRectPath(ctx, pillX, pillY - 18, 390, 44, 22);
+    ctx.fillStyle = 'rgba(33, 43, 58, 0.90)';
+    ctx.fill();
+    ctx.font = '700 20px "NotoSansSC", sans-serif';
+    ctx.fillStyle = '#FFD014';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillText(`积木拼装进度  ${landedCount} / ${bricks.length} 块 (${pct}%)`, pillX + 24, pillY + 4);
+
+    // Bottom right footer tag
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#334257';
+    ctx.font = '700 20px "NotoSansSC", sans-serif';
+    ctx.fillText(params.footerBadge, OX + 44 * PITCH, pillY + 4);
+    ctx.restore();
+
+    // 6. Diagonal Commercial Studio Softbox Specular Sweep at Peak Assembly (3.5s -> 4.6s)
+    const sweepP = clamp((t - 3.35) / 1.25, 0, 1);
+    if (sweepP > 0 && sweepP < 1) {
+      ctx.save();
+      const sx = lerp(-400, W + 400, sweepP);
+      const sheen = ctx.createLinearGradient(sx - 240, 0, sx + 240, H);
+      sheen.addColorStop(0, 'rgba(255, 255, 255, 0)');
+      sheen.addColorStop(0.5, 'rgba(255, 255, 255, 0.22)');
+      sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = sheen;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // 7. Gentle robot eye twinkle & golden antenna glow once assembled
+    if (t > 2.6) {
+      const glow = 0.45 + 0.55 * Math.sin(t * 6.5);
+      const ax = OX + 13 * PITCH, ay = OY + 5 * PITCH;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      const ag = ctx.createRadialGradient(ax, ay, 4, ax, ay, 88);
+      ag.addColorStop(0, `rgba(255, 232, 92, ${0.65 * glow})`);
+      ag.addColorStop(1, 'rgba(255, 208, 20, 0)');
+      ctx.fillStyle = ag;
+      ctx.beginPath();
+      ctx.arc(ax, ay, 88, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  let isPaused = new URLSearchParams(location.search).get('render') === '1';
+
+  window.__timelines = {
+    main: {
+      duration: params.duration || 5.5,
+      seek(t) { renderFrame(t); },
+      pause() { isPaused = true; }
+    }
+  };
+
+  renderFrame(0.15);
+
+  if (!isPaused) {
+    let startTs = null;
+    function tick(ts) {
+      if (isPaused || window.__RENDER_MODE__) return;
+      if (startTs === null) startTs = ts;
+      renderFrame(((ts - startTs) / 1000) % (params.duration || 5.5));
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

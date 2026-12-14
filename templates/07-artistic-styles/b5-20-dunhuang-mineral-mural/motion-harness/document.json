@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "compositionId": "b5-20-dunhuang-mineral-mural",
+  "revision": 0,
+  "rootInstanceId": "ff2011f6-fab1-5394-9cbf-ff9c9bdda9fe",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "ff2011f6-fab1-5394-9cbf-ff9c9bdda9fe": {
+      "componentId": "b5-20-dunhuang-mineral-mural-scene",
+      "values": {
+        "title": "大漠流金",
+        "subtitle": "丝路华彩 · 敦煌矿物颜料鎏金壁画",
+        "sealText": "敦煌印记",
+        "tagLine": "石青石绿 · 泥金藻井",
+        "duration": 5.5,
+        "coverTime": 3.9,
+        "palette": {
+          "ochreWall": "#7E5132",
+          "deepWall": "#3D2215",
+          "azurite": "#1E5172",
+          "malachite": "#2D7A62",
+          "cinnabar": "#B93D28",
+          "goldLeaf": "#E9C063",
+          "goldBright": "#FFF1B8"
+        }
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

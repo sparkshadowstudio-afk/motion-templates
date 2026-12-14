@@ -1,0 +1,6 @@
+/* 3D立体城市街区路线自绘导航 (b5-13-city-3d-route-tracker) · 焕影双轨模板主题变量 */
+:root {
+  --template-slug: 'b5-13-city-3d-route-tracker';
+  --canvas-width: 1920px;
+  --canvas-height: 1080px;
+}

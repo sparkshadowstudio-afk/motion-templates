@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "compositionId": "b5-26-8mm-film-burn-countdown",
+  "revision": 0,
+  "rootInstanceId": "bfcc5f99-7eb5-57be-8371-718cc3050a02",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "bfcc5f99-7eb5-57be-8371-718cc3050a02": {
+      "componentId": "b5-26-8mm-film-burn-countdown-scene",
+      "values": {
+        "titleMain": "胶片记忆",
+        "titleSub": "放映开始",
+        "eyebrow": "8MM 复古放映机 · 18FPS · 胶片档案 026",
+        "footerNote": "REEL 01 · 暖调光晕 · 胶片片头",
+        "leaderTagLeft": "声画同步校准",
+        "leaderTagRight": "卷号 026 · 18 帧",
+        "burnColorCore": "#FFF4CC",
+        "burnColorMid": "#FF8C1A",
+        "burnColorEdge": "#C92A08",
+        "duration": 5.5
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

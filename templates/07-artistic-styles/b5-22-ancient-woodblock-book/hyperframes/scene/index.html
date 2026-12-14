@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>古籍线装书雕版活字印刷开篇</title>
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #1C130E;
+    font-family: 'Songti SC', 'STSong', 'SimSun', 'NotoSansSC', serif;
+  }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<script>
+(() => {
+  const W = 1920, H = 1080;
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutCubic = (x) => { const t = clamp(x, 0, 1); return 1 - Math.pow(1 - t, 3); };
+
+  // Book geometry constants (centered open ancient spread on walnut desk)
+  const BK = {
+    x: 118, y: 66, w: 1684, h: 948,
+    bindW: 116, // left indigo thread-bound spine margin
+    spineX: 1018, // center fold (版心)
+    spineW: 72
+  };
+
+  // Build static scholar desk + aged bamboo-paper book + thread binding + woodblock borders once
+  function buildBookBase(cfg) {
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const rand = mulberry32(220618);
+
+    // 1. Dark Zitan / Walnut Scholar's Desk Background
+    const deskGrad = g.createRadialGradient(W * 0.55, H * 0.45, 220, W * 0.5, H * 0.5, 1250);
+    deskGrad.addColorStop(0, '#36261B');
+    deskGrad.addColorStop(0.55, '#241811');
+    deskGrad.addColorStop(1, '#140C08');
+    g.fillStyle = deskGrad;
+    g.fillRect(0, 0, W, H);
+
+    // Fine woodgrain streaks on desk
+    g.strokeStyle = 'rgba(255, 220, 180, 0.032)';
+    for (let y = 0; y < H; y += 5) {
+      g.lineWidth = 1 + rand() * 1.5;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.bezierCurveTo(W * 0.33, y + (rand() - 0.5) * 16, W * 0.66, y + (rand() - 0.5) * 16, W, y + (rand() - 0.5) * 10);
+      g.stroke();
+    }
+
+    // Soft cast shadow beneath the ancient book
+    g.save();
+    g.shadowColor = 'rgba(5, 2, 1, 0.82)';
+    g.shadowBlur = 46;
+    g.shadowOffsetX = 14;
+    g.shadowOffsetY = 24;
+    g.fillStyle = '#D7C096';
+    g.fillRect(BK.x, BK.y, BK.w, BK.h);
+    g.restore();
+
+    // Stacked page thickness edges on bottom & right fore-edge
+    for (let i = 6; i >= 1; i--) {
+      g.fillStyle = i % 2 === 0 ? '#C7AF85' : '#B89E72';
+      g.fillRect(BK.x + BK.bindW + i * 2, BK.y + BK.h, BK.w - BK.bindW + i * 1.2, 4 + i * 1.6);
+      g.fillRect(BK.x + BK.w, BK.y + i * 2, 4 + i * 1.8, BK.h + i * 1.2);
+    }
+
+    // 2. Aged Bamboo Paper Spread (古旧竹纸)
+    const paperGrad = g.createLinearGradient(BK.x, BK.y, BK.x + BK.w, BK.y + BK.h);
+    paperGrad.addColorStop(0, '#EADBC0');
+    paperGrad.addColorStop(0.35, '#F0E3CA');
+    paperGrad.addColorStop(0.7, '#E6D4B3');
+    paperGrad.addColorStop(1, '#DEC79F');
+    g.fillStyle = paperGrad;
+    g.fillRect(BK.x, BK.y, BK.w, BK.h);
+
+    // Clip all paper textures to book area
+    g.save();
+    g.beginPath();
+    g.rect(BK.x, BK.y, BK.w, BK.h);
+    g.clip();
+
+    // Horizontal bamboo screen laid lines (手工竹纸帘纹)
+    g.strokeStyle = 'rgba(135, 102, 62, 0.065)';
+    g.lineWidth = 1;
+    for (let y = BK.y; y < BK.y + BK.h; y += 6) {
+      g.beginPath();
+      g.moveTo(BK.x, y);
+      g.lineTo(BK.x + BK.w, y);
+      g.stroke();
+    }
+    // Vertical chain lines every ~56px
+    g.strokeStyle = 'rgba(135, 102, 62, 0.05)';
+    for (let x = BK.x + 28; x < BK.x + BK.w; x += 56) {
+      g.beginPath();
+      g.moveTo(x, BK.y);
+      g.lineTo(x, BK.y + BK.h);
+      g.stroke();
+    }
+
+    // Subtle organic paper grain & foxing patina stains (岁月书渍)
+    for (let i = 0; i < 36; i++) {
+      const fx = BK.x + rand() * BK.w;
+      const fy = BK.y + rand() * BK.h;
+      const fr = 30 + rand() * 140;
+      const fg = g.createRadialGradient(fx, fy, 4, fx, fy, fr);
+      fg.addColorStop(0, `rgba(148, 106, 56, ${0.04 + rand() * 0.06})`);
+      fg.addColorStop(1, 'rgba(148, 106, 56, 0)');
+      g.fillStyle = fg;
+      g.beginPath();
+      g.arc(fx, fy, fr, 0, Math.PI * 2);
+      g.fill();
+    }
+    // Fine bamboo fibers embedded in paper
+    g.strokeStyle = 'rgba(122, 88, 48, 0.16)';
+    for (let i = 0; i < 550; i++) {
+      const x = BK.x + rand() * BK.w;
+      const y = BK.y + rand() * BK.h;
+      const len = 5 + rand() * 18;
+      const ang = rand() * Math.PI * 2;
+      g.lineWidth = 0.6 + rand() * 0.7;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      g.stroke();
+    }
+
+    // Edge aging vignette around paper perimeter
+    const edgeShade = g.createRadialGradient(BK.x + BK.w * 0.52, BK.y + BK.h * 0.5, 420, BK.x + BK.w * 0.52, BK.y + BK.h * 0.5, 1020);
+    edgeShade.addColorStop(0, 'rgba(120, 82, 40, 0)');
+    edgeShade.addColorStop(1, 'rgba(120, 82, 40, 0.20)');
+    g.fillStyle = edgeShade;
+    g.fillRect(BK.x, BK.y, BK.w, BK.h);
+
+    // 3. Left Indigo Cloth Binding Margin + Authentic 4-Hole Thread Stitching (四眼线装)
+    const bindGrad = g.createLinearGradient(BK.x, 0, BK.x + BK.bindW, 0);
+    bindGrad.addColorStop(0, '#1B2A3C');
+    bindGrad.addColorStop(0.65, '#253950');
+    bindGrad.addColorStop(0.95, '#1A2838');
+    bindGrad.addColorStop(1, '#111A26');
+    g.fillStyle = bindGrad;
+    g.fillRect(BK.x, BK.y, BK.bindW, BK.h);
+
+    // Fine linen weave on indigo binding cloth
+    g.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+    g.lineWidth = 1;
+    for (let x = BK.x; x < BK.x + BK.bindW; x += 4) {
+      g.beginPath(); g.moveTo(x, BK.y); g.lineTo(x, BK.y + BK.h); g.stroke();
+    }
+    for (let y = BK.y; y < BK.y + BK.h; y += 4) {
+      g.beginPath(); g.moveTo(BK.x, y); g.lineTo(BK.x + BK.bindW, y); g.stroke();
+    }
+
+    // Silk corner protectors (包角)
+    g.fillStyle = '#D9CBAE';
+    g.fillRect(BK.x, BK.y, 44, 64);
+    g.fillRect(BK.x, BK.y + BK.h - 64, 44, 64);
+
+    // 4-hole Chinese silk thread stitching (四眼白丝线装订)
+    const stitchX = BK.x + 68;
+    const holesY = [BK.y + 150, BK.y + 390, BK.y + 560, BK.y + 800];
+    g.strokeStyle = '#F2E7CF';
+    g.lineWidth = 4.2;
+    g.lineCap = 'round';
+    g.shadowColor = 'rgba(0,0,0,0.5)';
+    g.shadowBlur = 4;
+    g.shadowOffsetY = 2;
+
+    // Vertical main spine thread connecting all 4 holes
+    g.beginPath();
+    g.moveTo(stitchX, holesY[0]);
+    g.lineTo(stitchX, holesY[3]);
+    g.stroke();
+
+    // Horizontal wrap stitches to left book spine edge + top/bottom wrap stitches
+    for (const hy of holesY) {
+      g.beginPath();
+      g.moveTo(BK.x, hy);
+      g.lineTo(stitchX, hy);
+      g.stroke();
+    }
+    g.beginPath();
+    g.moveTo(stitchX, holesY[0]); g.lineTo(stitchX, BK.y);
+    g.moveTo(stitchX, holesY[3]); g.lineTo(stitchX, BK.y + BK.h);
+    g.stroke();
+
+    // Stitch holes
+    g.shadowBlur = 0;
+    for (const hy of holesY) {
+      g.fillStyle = '#0F1822';
+      g.beginPath(); g.arc(stitchX, hy, 4.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#F6EDD9';
+      g.beginPath(); g.arc(stitchX - 1, hy - 1, 2.2, 0, Math.PI * 2); g.fill();
+    }
+
+    // Binding fold shadow onto bamboo paper
+    const bindShadow = g.createLinearGradient(BK.x + BK.bindW, 0, BK.x + BK.bindW + 42, 0);
+    bindShadow.addColorStop(0, 'rgba(30, 18, 10, 0.34)');
+    bindShadow.addColorStop(1, 'rgba(30, 18, 10, 0)');
+    g.fillStyle = bindShadow;
+    g.fillRect(BK.x + BK.bindW, BK.y, 42, BK.h);
+
+    // 4. Woodblock Double Border (四周双边), Ruled Columns (乌丝栏) & Fishtail Spine (黑口双鱼尾版心)
+    const inkCol = '#2A241E';
+    const inkSoft = 'rgba(42, 36, 30, 0.78)';
+    const frameL = BK.x + BK.bindW + 58;
+    const frameR = BK.x + BK.w - 64;
+    const frameT = BK.y + 62;
+    const frameB = BK.y + BK.h - 68;
+    const frameW = frameR - frameL;
+    const frameH = frameB - frameT;
+
+    // Outer thick border
+    g.strokeStyle = inkCol;
+    g.lineWidth = 6.5;
+    g.strokeRect(frameL, frameT, frameW, frameH);
+    // Inner thin border (四周双边)
+    g.lineWidth = 2.2;
+    g.strokeRect(frameL + 10, frameT + 10, frameW - 20, frameH - 20);
+
+    // Center fold spine (版心) boundaries
+    const spL = BK.spineX - BK.spineW / 2;
+    const spR = BK.spineX + BK.spineW / 2;
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(spL, frameT + 10); g.lineTo(spL, frameB - 10);
+    g.moveTo(spR, frameT + 10); g.lineTo(spR, frameB - 10);
+    g.stroke();
+
+    // Black Mouth (黑口) top & bottom solid ink bars in center spine
+    g.fillStyle = inkCol;
+    g.fillRect(BK.spineX - 5, frameT + 10, 10, 86);
+    g.fillRect(BK.spineX - 5, frameB - 96, 10, 86);
+
+    // Double Black Fishtails (双黑鱼尾)
+    function drawFishtail(yPos, dir) {
+      g.save();
+      g.translate(BK.spineX, yPos);
+      g.scale(1, dir);
+      g.fillStyle = inkCol;
+      g.beginPath();
+      g.moveTo(-BK.spineW / 2 + 4, 0);
+      g.lineTo(BK.spineW / 2 - 4, 0);
+      g.lineTo(BK.spineW / 2 - 4, 34);
+      g.lineTo(0, 18);
+      g.lineTo(-BK.spineW / 2 + 4, 34);
+      g.closePath();
+      g.fill();
+      // Fine decorative horizontal rule under fishtail
+      g.strokeStyle = inkCol;
+      g.lineWidth = 1.8;
+      g.beginPath();
+      g.moveTo(-BK.spineW / 2 + 4, 42);
+      g.lineTo(BK.spineW / 2 - 4, 42);
+      g.stroke();
+      g.restore();
+    }
+    drawFishtail(frameT + 128, 1);
+    drawFishtail(frameB - 128, -1);
+
+    // Spine center running title (版心书名 + 卷次)
+    g.fillStyle = inkCol;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = "700 28px 'Songti SC', 'STSong', 'SimSun', 'NotoSansSC', serif";
+    const spChars = (cfg.spineTitle || '焕影刻本').split('');
+    for (let i = 0; i < spChars.length; i++) {
+      g.fillText(spChars[i], BK.spineX, frameT + 225 + i * 44);
+    }
+    g.font = "600 23px 'Songti SC', 'STSong', 'SimSun', 'NotoSansSC', serif";
+    const volChars = (cfg.volume || '卷之一').split('');
+    for (let i = 0; i < volChars.length; i++) {
+      g.fillText(volChars[i], BK.spineX, frameB - 315 + i * 34);
+    }
+    g.font = "600 22px 'Songti SC', 'STSong', 'SimSun', 'NotoSansSC', serif";
+    g.fillText('壹', BK.spineX, frameB - 180);
+
+    // Left page vertical ruled column lines (左页 6 列乌丝栏界行)
+    const leftAreaL = frameL + 10;
+    const leftAreaR = spL;
+    const leftCols = 6;
+    const leftColW = (leftAreaR - leftAreaL) / leftCols;
+    g.strokeStyle = inkSoft;
+    g.lineWidth = 1.6;
+    for (let i = 1; i < leftCols; i++) {
+      const lx = leftAreaL + i * leftColW;
+      g.beginPath();
+      g.moveTo(lx, frameT + 10);
+      g.lineTo(lx, frameB - 10);
+      g.stroke();
+    }
+
+    // Right page title cartouche (右页扉页牌记竖框)
+    const rightAreaL = spR;
+    const rightAreaR = frameR - 10;
+    const rightMidX = (rightAreaL + rightAreaR) / 2;
+    const cartW = 246, cartH = 668;
+    const cartX = rightMidX - cartW / 2;
+    const cartY = frameT + (frameH - cartH) / 2;
+
+    g.strokeStyle = inkCol;
+    g.lineWidth = 3.2;
+    g.strokeRect(cartX, cartY, cartW, cartH);
+    g.lineWidth = 1.4;
+    g.strokeRect(cartX + 8, cartY + 8, cartW - 16, cartH - 16);
+
+    // Subtle right-page side ruled guide lines
+    g.strokeStyle = 'rgba(42, 36, 30, 0.35)';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.moveTo(rightAreaL + 112, frameT + 10); g.lineTo(rightAreaL + 112, frameB - 10);
+    g.moveTo(rightAreaR - 112, frameT + 10); g.lineTo(rightAreaR - 112, frameB - 10);
+    g.stroke();
+
+    // Concave center book-gutter shadow (中缝折痕立体阴影)
+    const gutter = g.createLinearGradient(BK.spineX - 58, 0, BK.spineX + 58, 0);
+    gutter.addColorStop(0, 'rgba(48, 30, 14, 0)');
+    gutter.addColorStop(0.45, 'rgba(48, 30, 14, 0.14)');
+    gutter.addColorStop(0.5, 'rgba(28, 16, 8, 0.28)');
+    gutter.addColorStop(0.55, 'rgba(48, 30, 14, 0.11)');
+    gutter.addColorStop(1, 'rgba(48, 30, 14, 0)');
+    g.fillStyle = gutter;
+    g.fillRect(BK.spineX - 58, BK.y, 116, BK.h);
+
+    g.restore(); // end book clip
+
+    // Subtle brass scholar paperweight (古铜镇纸) resting peacefully on top-left corner of desk/margin
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,0.52)';
+    g.shadowBlur = 18;
+    g.shadowOffsetX = 6;
+    g.shadowOffsetY = 10;
+    const brGrad = g.createLinearGradient(156, 34, 490, 56);
+    brGrad.addColorStop(0, '#5E4625');
+    brGrad.addColorStop(0.35, '#9E7D44');
+    brGrad.addColorStop(0.55, '#C4A15E');
+    brGrad.addColorStop(1, '#543D1E');
+    g.fillStyle = brGrad;
+    g.fillRect(156, 30, 340, 26);
+    g.strokeStyle = 'rgba(255, 232, 175, 0.35)';
+    g.lineWidth = 1.2;
+    g.strokeRect(158, 32, 336, 22);
+    g.restore();
+
+    return {
+      canvas: c,
+      layout: {
+        frameL, frameR, frameT, frameB, frameW, frameH,
+        leftAreaL, leftAreaR, leftColW,
+        rightAreaL, rightAreaR, rightMidX, cartX, cartY, cartW, cartH
+      }
+    };
+  }
+
+  // Draw one woodblock-printed character with tactile stamp press, slight ink bleed & hand-inked charm
+  function drawWoodblockGlyph(g, ch, x, y, fontSize, progress, seed, isTitle = false) {
+    if (progress <= 0.001) return;
+    const rand = mulberry32(seed);
+    const jitterX = (rand() - 0.5) * (isTitle ? 1.8 : 1.4);
+    const jitterY = (rand() - 0.5) * (isTitle ? 1.8 : 1.4);
+    const inkVar = 0.84 + rand() * 0.16;
+
+    const press = easeOutCubic(clamp(progress, 0, 1));
+    // Tactile woodblock press scale: starts slightly raised (1.16) and stamps sharply to 1.0
+    const sc = lerp(1.16, 1.0, press);
+    const impactFlash = Math.sin(clamp(progress, 0, 1) * Math.PI);
+
+    g.save();
+    g.translate(x + jitterX, y + jitterY);
+    g.scale(sc, sc);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = `${isTitle ? '900' : '700'} ${fontSize}px 'Songti SC', 'STSong', 'SimSun', 'NotoSansSC', serif`;
+
+    // Faint square woodblock deboss impression flash during stamp moment
+    if (impactFlash > 0.02) {
+      g.fillStyle = `rgba(92, 64, 34, ${(impactFlash * 0.18).toFixed(3)})`;
+      g.fillRect(-fontSize * 0.56, -fontSize * 0.56, fontSize * 1.12, fontSize * 1.12);
+    }
+
+    // Fast organic ink bleed into bamboo paper fibers (墨晕, zero per-glyph shadowBlur overhead)
+    const baseA = clamp(press * 1.1, 0, 1) * inkVar;
+    g.globalAlpha = baseA * 0.24;
+    g.fillStyle = '#3A2E22';
+    g.fillText(ch, 1.3, 1.3);
+    g.fillText(ch, -1.1, 1.0);
+
+    // Subtle paper-tooth deboss rim (pressed edge highlight)
+    g.globalAlpha = baseA;
+    g.fillStyle = 'rgba(255, 246, 224, 0.24)';
+    g.fillText(ch, -0.8, -0.8);
+    g.fillStyle = isTitle ? '#1A1510' : '#241E18';
+    g.fillText(ch, 0, 0);
+
+    g.restore();
+  }
+
+  // Draw carved vermilion cinnabar collector seal (朱砂篆刻藏书印)
+  function drawCinnabarSeal(g, x, y, text, progress, isYin = false) {
+    if (progress <= 0.001) return;
+    const p = easeOutCubic(clamp(progress, 0, 1));
+    const sc = lerp(1.28, 1.0, p);
+    g.save();
+    g.translate(x, y);
+    g.scale(sc, sc);
+    g.globalAlpha = p * 0.92;
+
+    const sw = 64, sh = 92;
+    if (isYin) {
+      // Baiwen (白文印 - red block, ivory characters)
+      g.fillStyle = '#B82C1E';
+      g.fillRect(-sw/2, -sh/2, sw, sh);
+      g.strokeStyle = '#ECDAC0';
+      g.lineWidth = 2;
+      g.strokeRect(-sw/2 + 4, -sh/2 + 4, sw - 8, sh - 8);
+      g.fillStyle = '#F2E5CA';
+    } else {
+      // Zhuwen (朱文印 - red border & red characters on paper)
+      g.strokeStyle = '#B82C1E';
+      g.lineWidth = 4;
+      g.strokeRect(-sw/2, -sh/2, sw, sh);
+      g.lineWidth = 1.5;
+      g.strokeRect(-sw/2 + 6, -sh/2 + 6, sw - 12, sh - 12);
+      g.fillStyle = '#B82C1E';
+    }
+
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = "800 24px 'Songti SC', 'STSong', 'SimSun', 'NotoSansSC', serif";
+    const ch = text.slice(0, 4);
+    // Traditional right-to-left 2x2 seal layout
+    g.fillText(ch[0] || '', 13, -18);
+    g.fillText(ch[1] || '', 13, 18);
+    g.fillText(ch[2] || '', -13, -18);
+    g.fillText(ch[3] || '', -13, 18);
+
+    // Tiny vintage stone-carving speckles for authenticity
+    g.fillStyle = '#EBDDC2';
+    g.fillRect(-18, -32, 3, 2);
+    g.fillRect(20, 26, 2, 3);
+    g.restore();
+  }
+
+  // Draw realistic bottom-right soft curled page corner (右下角柔和纸张卷页阴影)
+  function drawPageCurl(g, curlSize) {
+    const rx = BK.x + BK.w;
+    const ry = BK.y + BK.h;
+    const s = curlSize;
+
+    g.save();
+    // 1. Reveal darker aged underlying sheet in the uncovered bottom-right triangle
+    g.fillStyle = '#D2BA8F';
+    g.beginPath();
+    g.moveTo(rx - s, ry);
+    g.lineTo(rx, ry - s);
+    g.lineTo(rx, ry);
+    g.closePath();
+    g.fill();
+
+    // Inner deep crease shadow cast onto underlying sheet
+    const underSh = g.createLinearGradient(rx - s * 0.5, ry - s * 0.5, rx, ry);
+    underSh.addColorStop(0, 'rgba(32, 18, 8, 0.42)');
+    underSh.addColorStop(0.5, 'rgba(32, 18, 8, 0.14)');
+    underSh.addColorStop(1, 'rgba(32, 18, 8, 0.04)');
+    g.fillStyle = underSh;
+    g.beginPath();
+    g.moveTo(rx - s, ry);
+    g.lineTo(rx, ry - s);
+    g.lineTo(rx, ry);
+    g.closePath();
+    g.fill();
+
+    // 2. Soft drop shadow cast by the curled flap onto the active page
+    g.save();
+    g.shadowColor = 'rgba(36, 20, 8, 0.38)';
+    g.shadowBlur = 24;
+    g.shadowOffsetX = -10;
+    g.shadowOffsetY = -8;
+
+    // Curled-back paper flap (showing warm illuminated underside of bamboo paper)
+    const flapGrad = g.createLinearGradient(rx - s, ry - s, rx - s * 0.25, ry - s * 0.25);
+    flapGrad.addColorStop(0, '#DFC89E');
+    flapGrad.addColorStop(0.35, '#F5EAD2');
+    flapGrad.addColorStop(0.75, '#E4CFA9');
+    flapGrad.addColorStop(1, '#C9AE82');
+
+    g.fillStyle = flapGrad;
+    g.beginPath();
+    g.moveTo(rx - s, ry);
+    g.quadraticCurveTo(rx - s * 0.62, ry - s * 0.82, rx - s * 0.94, ry - s * 0.94);
+    g.quadraticCurveTo(rx - s * 0.78, ry - s * 0.62, rx, ry - s);
+    g.quadraticCurveTo(rx - s * 0.48, ry - s * 0.48, rx - s, ry);
+    g.closePath();
+    g.fill();
+    g.restore();
+
+    // Crisp rim highlight along curved fold ridge
+    g.strokeStyle = 'rgba(255, 249, 232, 0.72)';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(rx - s, ry);
+    g.quadraticCurveTo(rx - s * 0.48, ry - s * 0.48, rx, ry - s);
+    g.stroke();
+
+    g.restore();
+  }
+
+  async function init() {
+    let cfg = {
+      title: '典籍印记',
+      subtitle: '明清线装雕版活字开篇',
+      spineTitle: '焕影刻本',
+      volume: '卷之一',
+      colophon: '古籍线装 · 雕版活字刊行',
+      sealTop: '焕影藏书',
+      sealBottom: '雕版珍本',
+      columns: [
+        '纸墨传千年，刀笔刻风华。',
+        '一字一印痕，万卷启新章。',
+        '乌丝栏界正，鱼尾版心明。',
+        '朱笔点句读，文脉自长青。',
+        '观古今之变，承匠心之道。',
+        '开卷见山河，细品书香远。'
+      ],
+      duration: 5.5,
+      coverTime: 3.9
+    };
+    try {
+      const res = await fetch('./params.json');
+      if (res.ok) cfg = { ...cfg, ...(await res.json()) };
+    } catch (_) {}
+
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    const base = buildBookBase(cfg);
+    const L = base.layout;
+
+    // Pre-compute glyph schedules so t=0.15s already has title started and book visually alive!
+    const titleChars = (cfg.title || '典籍印记').split('');
+    const subChars = (cfg.subtitle || '明清线装雕版活字开篇').split('');
+    const coloChars = (cfg.colophon || '古籍线装 · 雕版活字刊行').split('');
+    const cols = cfg.columns || [];
+
+    // Build flat list of left-page glyphs (right-to-left columns, top-to-bottom glyphs)
+    const leftGlyphs = [];
+    const punctMarks = []; // Cinnabar reading punctuation dots (朱砂句读圈点)
+    let glyphIdx = 0;
+    for (let c = 0; c < Math.min(6, cols.length); c++) {
+      // Right-to-left column order on left page
+      const colX = L.leftAreaR - (c + 0.5) * L.leftColW;
+      const rawChars = cols[c].split('');
+      let row = 0;
+      for (let k = 0; k < rawChars.length; k++) {
+        const ch = rawChars[k];
+        if (ch === '，' || ch === '。') {
+          // Record cinnabar reading dot at lower-right of previous character!
+          const py = L.frameT + 72 + (row - 1) * 72 + 24;
+          punctMarks.push({
+            x: colX + 26,
+            y: py,
+            isPeriod: ch === '。',
+            delay: 2.35 + punctMarks.length * 0.085
+          });
+          continue;
+        }
+        const gy = L.frameT + 72 + row * 72;
+        leftGlyphs.push({
+          ch, x: colX, y: gy,
+          delay: 0.35 + glyphIdx * 0.042,
+          seed: 22100 + glyphIdx * 37
+        });
+        glyphIdx++;
+        row++;
+      }
+    }
+
+    function renderAt(tRaw) {
+      const dur = cfg.duration || 5.5;
+      const t = clamp(tRaw, 0, dur);
+      const p = t / dur;
+
+      // Subtle scholar's camera float-in zoom (gentle & dignified)
+      const zoom = lerp(1.0, 1.032, smoothstep(0, 1, p));
+      const panX = lerp(-12, 10, smoothstep(0, 1, p));
+      const panY = lerp(8, -6, smoothstep(0, 1, p));
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.save();
+      ctx.translate(W / 2 + panX, H / 2 + panY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-W / 2, -H / 2);
+
+      // 1. Base ancient thread-bound book on walnut desk
+      ctx.drawImage(base.canvas, 0, 0);
+
+      // 2. Right Page (扉页): Monumental Woodblock Title「典籍印记」
+      // Note: first 2 chars begin stamping right at t=0.0 so t=0.15s is already bold and legible!
+      for (let i = 0; i < titleChars.length; i++) {
+        const delay = i * 0.24;
+        const prog = clamp((t + 0.14 - delay) / 0.38, 0, 1);
+        const ty = L.cartY + 116 + i * 148;
+        drawWoodblockGlyph(ctx, titleChars[i], L.rightMidX, ty, 118, prog, 22500 + i * 91, true);
+      }
+
+      // Right-of-cartouche vertical subtitle column (明清线装雕版活字开篇)
+      const subX = L.rightAreaR - 58;
+      for (let i = 0; i < subChars.length; i++) {
+        const prog = clamp((t - (0.55 + i * 0.08)) / 0.28, 0, 1);
+        const sy = L.frameT + 96 + i * 56;
+        drawWoodblockGlyph(ctx, subChars[i], subX, sy, 38, prog, 22600 + i * 53, false);
+      }
+
+      // Left-of-cartouche colophon column (古籍线装 · 雕版活字刊行) — cleanly clears bottom red seal
+      const coloX = L.rightAreaL + 58;
+      for (let i = 0; i < coloChars.length; i++) {
+        const prog = clamp((t - (0.95 + i * 0.07)) / 0.26, 0, 1);
+        const cy = L.frameT + 92 + i * 44;
+        drawWoodblockGlyph(ctx, coloChars[i], coloX, cy, 29, prog, 22700 + i * 41, false);
+      }
+
+      // 3. Left Page: Classical Prose Moveable-Type Stamping (右起竖排活字逐枚压印)
+      for (const gl of leftGlyphs) {
+        const prog = clamp((t - gl.delay) / 0.24, 0, 1);
+        drawWoodblockGlyph(ctx, gl.ch, gl.x, gl.y, 44, prog, gl.seed, false);
+      }
+
+      // 4. Vermilion Cinnabar Punctuation Marks (朱砂句读圈点)
+      for (const pm of punctMarks) {
+        const prog = clamp((t - pm.delay) / 0.25, 0, 1);
+        if (prog <= 0.001) continue;
+        const ep = easeOutCubic(prog);
+        ctx.save();
+        ctx.globalAlpha = ep * 0.88;
+        if (pm.isPeriod) {
+          // Hollow cinnabar circle (朱笔句圈)
+          ctx.strokeStyle = '#C42E20';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(pm.x, pm.y, 7.5 * lerp(1.3, 1.0, ep), 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          // Filled cinnabar pause drop (朱砂读点)
+          ctx.fillStyle = '#C42E20';
+          ctx.beginPath();
+          ctx.arc(pm.x, pm.y, 5.2 * lerp(1.3, 1.0, ep), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Delicate vermilion side emphasis dots next to opening couplet (朱笔密点)
+      const empProg = smoothstep(2.6, 3.3, t);
+      if (empProg > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = empProg * 0.78;
+        ctx.fillStyle = '#C42E20';
+        const firstColX = L.leftAreaR - 0.5 * L.leftColW;
+        for (let r = 0; r < 5; r++) {
+          ctx.beginPath();
+          ctx.arc(firstColX + 32, L.frameT + 72 + r * 72, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // 5. Carved Vermilion Collector Seals (朱砂印章落款)
+      drawCinnabarSeal(ctx, coloX, L.frameB - 132, cfg.sealTop || '焕影藏书', clamp((t - 2.35) / 0.42, 0, 1), true);
+      drawCinnabarSeal(ctx, subX, L.frameB - 132, cfg.sealBottom || '雕版珍本', clamp((t - 2.75) / 0.42, 0, 1), false);
+
+      // 6. Bottom-Right Soft Curled Page Corner (柔和卷页阴影 — gently lifting & breathing)
+      const curlSize = lerp(84, 138, smoothstep(0.0, 0.75, p)) + Math.sin(t * 1.4) * 5;
+      drawPageCurl(ctx, curlSize);
+
+      // 7. Warm Oblique Desk Lamp Lighting Sweeping Gently Across Spread
+      const lampX = lerp(1380, 920, smoothstep(0, 1, p));
+      const lampY = lerp(240, 380, Math.sin(p * Math.PI));
+      ctx.save();
+      ctx.globalCompositeOperation = 'soft-light';
+      const lamp = ctx.createRadialGradient(lampX, lampY, 60, lampX, lampY, 1180);
+      lamp.addColorStop(0, 'rgba(255, 244, 210, 0.42)');
+      lamp.addColorStop(0.55, 'rgba(235, 200, 140, 0.12)');
+      lamp.addColorStop(1, 'rgba(20, 12, 6, 0.34)');
+      ctx.fillStyle = lamp;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+
+      ctx.restore();
+
+      // Subtle outer table vignette
+      const vig = ctx.createRadialGradient(W/2, H/2, 640, W/2, H/2, 1260);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(12, 7, 4, 0.42)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    renderAt(0);
+
+    let rafId = null;
+    window.__timelines = {
+      main: {
+        duration: cfg.duration || 5.5,
+        seek(sec) { renderAt(sec); },
+        pause() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+      }
+    };
+
+    const isRender = new URLSearchParams(location.search).get('render') === '1';
+    if (!isRender) {
+      let start = performance.now();
+      const loop = (now) => {
+        if (window.__RENDER_MODE__) return;
+        renderAt(((now - start) / 1000) % (cfg.duration || 5.5));
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  init();
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

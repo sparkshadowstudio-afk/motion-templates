@@ -1,0 +1,21 @@
+{
+  "title": "城市智行 · 3D 街区导航",
+  "subtitle": "SPATIAL ROUTE VISUALIZATION",
+  "destination": "云港创客中心",
+  "startName": "滨江出发点",
+  "distanceKm": 3.6,
+  "minutes": 12,
+  "speedKmh": 18.4,
+  "unit": "km",
+  "accent": "#FF5A36",
+  "accentGlow": "#FF8C5A",
+  "places": [
+    "滨江绿道",
+    "中央生态公园",
+    "星海商业广场",
+    "云溪东岸",
+    "云溪河大桥"
+  ],
+  "seed": 42,
+  "duration": 5.5
+}

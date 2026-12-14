@@ -1,0 +1,17 @@
+{
+  "rank": 134,
+  "slug": "b5-14-hardware-exploded-anatomy",
+  "title_zh": "精密硬件逐层悬空解剖标注",
+  "subtitleTag": "硬件解剖标注",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 3.9,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
+  "hasStyleBible": true
+}

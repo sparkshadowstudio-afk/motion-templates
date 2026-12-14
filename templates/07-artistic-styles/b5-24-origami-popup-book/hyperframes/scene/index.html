@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>多层立体折纸建筑弹出绘本</title>
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #DACAB4;
+    font-family: 'NotoSansSC', 'Songti SC', serif;
+  }
+  #wrap { position: relative; width: 1920px; height: 1080px; }
+  canvas#gl { display: block; width: 1920px; height: 1080px; }
+  canvas#hud { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <canvas id="hud" width="1920" height="1080"></canvas>
+</div>
+<script src="../../../../shared/lib/three.min.js"></script>
+<script>
+(() => {
+  const W = 1920, H = 1080;
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutBack = (x) => {
+    const t = clamp(x, 0, 1);
+    const c1 = 1.35, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+  const easeOutCubic = (x) => { const t = clamp(x, 0, 1); return 1 - Math.pow(1 - t, 3); };
+
+  // Procedural pale oak tabletop texture
+  function createOakDeskTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    const rand = mulberry32(240101);
+    g.fillStyle = '#D7C5AC';
+    g.fillRect(0, 0, 512, 512);
+    for (let y = 0; y < 512; y += 3) {
+      g.strokeStyle = rand() > 0.5 ? 'rgba(155, 122, 86, 0.14)' : 'rgba(248, 238, 222, 0.14)';
+      g.lineWidth = 1 + rand() * 2.2;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.bezierCurveTo(170, y + (rand()-0.5)*10, 340, y + (rand()-0.5)*10, 512, y);
+      g.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 3);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  // Procedural fine cotton cardstock bump texture
+  function createPaperBump() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rand = mulberry32(240202);
+    const img = g.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 114 + rand() * 28;
+      img.data[i] = v; img.data[i+1] = v; img.data[i+2] = v; img.data[i+3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 3);
+    return tex;
+  }
+
+  // Procedural illustrated open book page texture (delicate contour lines, compass rose, river path)
+  function createPageSpreadTexture(isRight) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 640;
+    const g = c.getContext('2d');
+    const rand = mulberry32(isRight ? 2411 : 2412);
+
+    g.fillStyle = '#F7F0E2';
+    g.fillRect(0, 0, 512, 640);
+
+    // Subtle paper grain specks
+    for (let i = 0; i < 650; i++) {
+      g.fillStyle = rand() > 0.5 ? 'rgba(175,152,120,0.12)' : 'rgba(255,252,245,0.28)';
+      g.fillRect(rand() * 512, rand() * 640, 2, 2);
+    }
+
+    // Gold-sepia storybook page border frame
+    g.strokeStyle = 'rgba(182, 146, 86, 0.55)';
+    g.lineWidth = 4;
+    g.strokeRect(24, 24, 464, 592);
+    g.lineWidth = 1.5;
+    g.strokeRect(34, 34, 444, 572);
+
+    // Delicate topographic meadow contour arcs printed on paper
+    g.strokeStyle = 'rgba(135, 165, 148, 0.25)';
+    g.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+      g.beginPath();
+      g.arc(isRight ? 40 : 472, 340, 120 + i * 52, 0, Math.PI * 2);
+      g.stroke();
+    }
+
+    // Printed cerulean winding river ribbon across bottom-center of the page
+    g.fillStyle = '#89BCD6';
+    g.beginPath();
+    if (!isRight) {
+      g.moveTo(0, 410);
+      g.bezierCurveTo(180, 395, 340, 455, 512, 425);
+      g.lineTo(512, 495);
+      g.bezierCurveTo(330, 520, 180, 465, 0, 480);
+    } else {
+      g.moveTo(0, 425);
+      g.bezierCurveTo(170, 395, 340, 470, 512, 440);
+      g.lineTo(512, 510);
+      g.bezierCurveTo(340, 535, 170, 465, 0, 495);
+    }
+    g.closePath();
+    g.fill();
+
+    // Subtle paper crease guide lines
+    g.strokeStyle = 'rgba(185, 162, 130, 0.35)';
+    g.setLineDash([6, 6]);
+    g.beginPath();
+    g.moveTo(isRight ? 0 : 512, 320);
+    g.lineTo(isRight ? 480 : 32, 320);
+    g.stroke();
+    g.setLineDash([]);
+
+    // Small decorative compass star in outer corner
+    const cx = isRight ? 430 : 82, cy = 86;
+    g.strokeStyle = 'rgba(190, 148, 78, 0.65)';
+    g.lineWidth = 1.8;
+    g.beginPath(); g.arc(cx, cy, 22, 0, Math.PI * 2); g.stroke();
+    g.beginPath();
+    g.moveTo(cx, cy - 26); g.lineTo(cx, cy + 26);
+    g.moveTo(cx - 26, cy); g.lineTo(cx + 26, cy);
+    g.stroke();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  // Create folded cardstock title plaque texture (纸艺奇境)
+  function createTitleCardTexture(cfg) {
+    const w = 1024, h = 290;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+
+    // Cream matte 300gsm cardstock with subtle center vertical fold shading
+    const bg = g.createLinearGradient(0, 0, w, 0);
+    bg.addColorStop(0, '#F6EFE1');
+    bg.addColorStop(0.49, '#FCF7EC');
+    bg.addColorStop(0.505, '#E7DBC5');
+    bg.addColorStop(0.52, '#F2E8D6');
+    bg.addColorStop(1, '#EFE3CE');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Gold-foil filigree border
+    g.strokeStyle = '#C99842';
+    g.lineWidth = 6;
+    g.strokeRect(18, 18, w - 36, h - 36);
+    g.strokeStyle = 'rgba(41, 75, 92, 0.45)';
+    g.lineWidth = 2;
+    g.strokeRect(30, 30, w - 60, h - 60);
+
+    // Subtle geometric origami corner triangles
+    g.fillStyle = '#D86A50';
+    g.beginPath(); g.moveTo(30, 30); g.lineTo(76, 30); g.lineTo(30, 76); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(w - 30, 30); g.lineTo(w - 76, 30); g.lineTo(w - 30, 76); g.closePath(); g.fill();
+    g.fillStyle = '#294B5C';
+    g.beginPath(); g.moveTo(30, h - 30); g.lineTo(76, h - 30); g.lineTo(30, h - 76); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(w - 30, h - 30); g.lineTo(w - 76, h - 30); g.lineTo(w - 30, h - 76); g.closePath(); g.fill();
+
+    // Crisp editorial serif main title「纸艺奇境」
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = "900 116px 'Songti SC', 'STSong', 'SimSun', 'NotoSansSC', serif";
+    const spaced = (cfg.title || '纸艺奇境').split('').join(' ');
+    g.fillStyle = 'rgba(26, 48, 60, 0.16)';
+    g.fillText(spaced, w / 2 + 3, 120);
+    g.fillStyle = '#224254';
+    g.fillText(spaced, w / 2, 116);
+
+    // Gold hairline divider
+    g.strokeStyle = '#C99842';
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.moveTo(w / 2 - 210, 186); g.lineTo(w / 2 + 210, 186);
+    g.stroke();
+
+    // Subtitle
+    g.font = "600 32px 'NotoSansSC', serif";
+    g.fillStyle = '#9E563B';
+    g.fillText((cfg.subtitle || '多层立体折纸建筑弹出绘本') + '  ·  ' + (cfg.tagLine || '折痕生万象'), w / 2, 226);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  async function init() {
+    let cfg = {
+      title: '纸艺奇境',
+      subtitle: '多层立体折纸建筑弹出绘本',
+      tagLine: '折痕生万象 · 纸上微缩城',
+      duration: 5.5,
+      coverTime: 3.9
+    };
+    try {
+      const res = await fetch('./params.json');
+      if (res.ok) cfg = { ...cfg, ...(await res.json()) };
+    } catch (_) {}
+
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    const glCanvas = document.getElementById('gl');
+    const hudCanvas = document.getElementById('hud');
+    const hctx = hudCanvas.getContext('2d');
+
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(W, H, false);
+    renderer.setPixelRatio(1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#E3D5C1');
+    scene.fog = new THREE.Fog('#E3D5C1', 22, 48);
+
+    const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 100);
+
+    // Warm Morning Window Sunlight + Cool Sky Fill (makes flat-shaded origami facets pop!)
+    const hemi = new THREE.HemisphereLight('#FFF9EE', '#B89E82', 0.82);
+    scene.add(hemi);
+
+    const sunLight = new THREE.DirectionalLight('#FFF1D4', 1.85);
+    sunLight.position.set(8.5, 13.0, 7.5);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 34;
+    sunLight.shadow.camera.left = -10;
+    sunLight.shadow.camera.right = 10;
+    sunLight.shadow.camera.top = 9;
+    sunLight.shadow.camera.bottom = -8;
+    sunLight.shadow.bias = -0.0005;
+    sunLight.shadow.radius = 3.5;
+    scene.add(sunLight);
+
+    const coolRim = new THREE.DirectionalLight('#C8E4F8', 0.62);
+    coolRim.position.set(-8.5, 6.5, -6.0);
+    scene.add(coolRim);
+
+    const paperBump = createPaperBump();
+    function makeCardMat(hex, roughness = 0.86) {
+      return new THREE.MeshStandardMaterial({
+        color: new THREE.Color(hex),
+        roughness,
+        metalness: 0.01,
+        flatShading: true,
+        bumpMap: paperBump,
+        bumpScale: 0.014,
+        side: THREE.DoubleSide
+      });
+    }
+
+    // 1. Sunlit Pale Oak Studio Tabletop
+    const deskTex = createOakDeskTexture();
+    const desk = new THREE.Mesh(
+      new THREE.PlaneGeometry(60, 48),
+      new THREE.MeshStandardMaterial({ map: deskTex, roughness: 0.84, metalness: 0.02 })
+    );
+    desk.rotation.x = -Math.PI / 2;
+    desk.position.y = -0.02;
+    desk.receiveShadow = true;
+    scene.add(desk);
+
+    // Soft studio paper backdrop
+    const backdrop = new THREE.Mesh(
+      new THREE.PlaneGeometry(54, 24),
+      new THREE.MeshStandardMaterial({ color: '#E8DCC9', roughness: 0.95 })
+    );
+    backdrop.position.set(0, 10, -13);
+    scene.add(backdrop);
+
+    // 2. Hardcover Cloth-Bound Pop-Up Book (with real left & right hinged covers/pages!)
+    const bookRoot = new THREE.Group();
+    scene.add(bookRoot);
+
+    const coverMat = makeCardMat('#284B5C', 0.82);
+    const goldMat = new THREE.MeshStandardMaterial({ color: '#D9AE57', roughness: 0.42, metalness: 0.45, flatShading: true });
+    const pageSideMat = makeCardMat('#EBE0CC', 0.88);
+    const leftPageMat = new THREE.MeshStandardMaterial({ map: createPageSpreadTexture(false), roughness: 0.86, bumpMap: paperBump, bumpScale: 0.012 });
+    const rightPageMat = new THREE.MeshStandardMaterial({ map: createPageSpreadTexture(true), roughness: 0.86, bumpMap: paperBump, bumpScale: 0.012 });
+
+    // Center cloth spine base
+    const spineMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 7.6), coverMat);
+    spineMesh.position.set(0, 0.07, 0);
+    spineMesh.castShadow = true; spineMesh.receiveShadow = true;
+    bookRoot.add(spineMesh);
+
+    // Left Hinged Half-Book
+    const leftPivot = new THREE.Group();
+    leftPivot.position.set(-0.18, 0.14, 0);
+    bookRoot.add(leftPivot);
+
+    const leftBoard = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 7.6), coverMat);
+    leftBoard.position.set(-2.8, -0.06, 0);
+    leftBoard.castShadow = true; leftBoard.receiveShadow = true;
+    leftPivot.add(leftBoard);
+
+    const leftPages = new THREE.Mesh(
+      new THREE.BoxGeometry(5.32, 0.24, 7.2),
+      [pageSideMat, pageSideMat, leftPageMat, pageSideMat, pageSideMat, pageSideMat]
+    );
+    leftPages.position.set(-2.68, 0.12, 0);
+    leftPages.castShadow = true; leftPages.receiveShadow = true;
+    leftPivot.add(leftPages);
+
+    // Right Hinged Half-Book
+    const rightPivot = new THREE.Group();
+    rightPivot.position.set(0.18, 0.14, 0);
+    bookRoot.add(rightPivot);
+
+    const rightBoard = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.12, 7.6), coverMat);
+    rightBoard.position.set(2.8, -0.06, 0);
+    rightBoard.castShadow = true; rightBoard.receiveShadow = true;
+    rightPivot.add(rightBoard);
+
+    const rightPages = new THREE.Mesh(
+      new THREE.BoxGeometry(5.32, 0.24, 7.2),
+      [pageSideMat, pageSideMat, rightPageMat, pageSideMat, pageSideMat, pageSideMat]
+    );
+    rightPages.position.set(2.68, 0.12, 0);
+    rightPages.castShadow = true; rightPages.receiveShadow = true;
+    rightPivot.add(rightPages);
+
+    // Gold decorative corner trims on hardcover boards
+    const trimGeo = new THREE.BoxGeometry(0.12, 0.14, 7.56);
+    const lTrim = new THREE.Mesh(trimGeo, goldMat); lTrim.position.set(-5.58, -0.05, 0); leftPivot.add(lTrim);
+    const rTrim = new THREE.Mesh(trimGeo, goldMat); rTrim.position.set(5.58, -0.05, 0); rightPivot.add(rTrim);
+
+    // 3. POP-UP ARCHITECTURAL MECHANISMS (mounted on spine/page fold hinges!)
+    const popupRoot = new THREE.Group();
+    popupRoot.position.set(0, 0.38, 0);
+    bookRoot.add(popupRoot);
+
+    // --- LAYER A: Faceted Folded Origami Mountain Range (Back) ---
+    const mountainHinge = new THREE.Group();
+    mountainHinge.position.set(0, 0, -2.05);
+    popupRoot.add(mountainHinge);
+
+    function addOrigamiPeak(parent, x, z, r, h, sides, hex, rotY = 0) {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, sides), makeCardMat(hex, 0.84));
+      m.position.set(x, h * 0.5, z);
+      m.rotation.y = rotY;
+      m.scale.set(1.0, 1.0, 0.62); // Flattened slightly like real folded pop-up mountain cards!
+      m.castShadow = true; m.receiveShadow = true;
+      parent.add(m);
+
+      // Snow/ivory origami cap facet
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(r * 0.36, h * 0.36, sides), makeCardMat('#FCF8EF', 0.85));
+      cap.position.set(x, h * 0.825, z);
+      cap.rotation.y = rotY;
+      cap.scale.set(1.0, 1.0, 0.62);
+      cap.castShadow = true;
+      parent.add(cap);
+    }
+
+    addOrigamiPeak(mountainHinge, -2.9, -0.4, 1.85, 2.75, 4, '#9BC3D8', 0.35);
+    addOrigamiPeak(mountainHinge, -1.0, -0.7, 2.15, 3.45, 5, '#F5EFE3', 0.2);
+    addOrigamiPeak(mountainHinge,  1.2, -0.65, 2.05, 3.15, 4, '#EFC9A2', 0.48);
+    addOrigamiPeak(mountainHinge,  3.1, -0.35, 1.75, 2.55, 5, '#A7CBE0', 0.15);
+    addOrigamiPeak(mountainHinge, -3.9, 0.15, 1.25, 1.65, 4, '#EFE6D5', 0.4);
+    addOrigamiPeak(mountainHinge,  4.0, 0.2, 1.20, 1.58, 4, '#F4ECDC', 0.25);
+
+    // --- LAYER B: Multi-Tiered Origami Pagoda / Architectural Tower (Center-Right) ---
+    const towerHinge = new THREE.Group();
+    towerHinge.position.set(2.15, 0, -0.15);
+    popupRoot.add(towerHinge);
+
+    const ivoryMat = makeCardMat('#FAF4E8', 0.84);
+    const terraMat = makeCardMat('#D86A50', 0.82);
+    const darkWinMat = makeCardMat('#264454', 0.9);
+    const apricotMat = makeCardMat('#EEC59B', 0.84);
+
+    // Base plinth
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.12, 0.32, 6), apricotMat);
+    plinth.position.y = 0.16; plinth.castShadow = true; plinth.receiveShadow = true;
+    towerHinge.add(plinth);
+
+    const tiers = [
+      { y: 0.32, rBody: 0.72, hBody: 0.92, rRoof: 1.15, hRoof: 0.46 },
+      { y: 1.24, rBody: 0.56, hBody: 0.80, rRoof: 0.94, hRoof: 0.42 },
+      { y: 2.04, rBody: 0.42, hBody: 0.68, rRoof: 0.74, hRoof: 0.40 }
+    ];
+    tiers.forEach((tr) => {
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(tr.rBody, tr.rBody * 1.06, tr.hBody, 6), ivoryMat);
+      body.position.y = tr.y + tr.hBody / 2;
+      body.castShadow = true; body.receiveShadow = true;
+      towerHinge.add(body);
+
+      // Tiny recessed window cards on front faces
+      for (let k = -1; k <= 1; k++) {
+        const ang = k * (Math.PI / 3);
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(tr.rBody * 0.32, tr.hBody * 0.46), darkWinMat);
+        win.position.set(Math.sin(ang) * (tr.rBody * 0.93), tr.y + tr.hBody * 0.52, Math.cos(ang) * (tr.rBody * 0.93));
+        win.rotation.y = ang;
+        towerHinge.add(win);
+      }
+
+      // Faceted origami roof
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(tr.rRoof, tr.hRoof, 6), terraMat);
+      roof.position.y = tr.y + tr.hBody + tr.hRoof * 0.45;
+      roof.castShadow = true; roof.receiveShadow = true;
+      towerHinge.add(roof);
+    });
+    // Gold origami spire
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.10, 0.72, 4), goldMat);
+    spire.position.y = 3.25; spire.castShadow = true;
+    towerHinge.add(spire);
+
+    // --- LAYER C: Curved Faceted Origami Arch Bridge & Miniature Paper Village (Center-Left & Front) ---
+    const bridgeHinge = new THREE.Group();
+    bridgeHinge.position.set(-0.35, 0, 1.48);
+    popupRoot.add(bridgeHinge);
+
+    // Faceted arch segments forming a crisp folded paper bridge spanning the painted river
+    const segCount = 9;
+    const bridgeW = 3.1;
+    for (let i = 0; i < segCount; i++) {
+      const u0 = i / segCount, u1 = (i + 1) / segCount;
+      const um = (u0 + u1) / 2;
+      const x = lerp(-bridgeW / 2, bridgeW / 2, um);
+      const y = Math.sin(um * Math.PI) * 0.78 + 0.14;
+      const slope = Math.cos(um * Math.PI) * 0.65;
+      const plank = new THREE.Mesh(new THREE.BoxGeometry(bridgeW / segCount + 0.04, 0.11, 0.86), i % 2 === 0 ? ivoryMat : apricotMat);
+      plank.position.set(x, y, 0);
+      plank.rotation.z = slope;
+      plank.castShadow = true; plank.receiveShadow = true;
+      bridgeHinge.add(plank);
+
+      // Folded origami balustrade posts on front & back of bridge
+      if (i % 2 === 0) {
+        for (const bz of [-0.38, 0.38]) {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.34, 0.08), terraMat);
+          post.position.set(x, y + 0.18, bz);
+          post.castShadow = true;
+          bridgeHinge.add(post);
+        }
+      }
+    }
+    // Bridge arched side skirt panels (folded paper silhouette)
+    const archGeo = new THREE.TorusGeometry(1.18, 0.08, 4, 14, Math.PI);
+    for (const bz of [-0.40, 0.40]) {
+      const rib = new THREE.Mesh(archGeo, terraMat);
+      rib.position.set(0, 0.05, bz);
+      rib.scale.set(1.28, 0.72, 1);
+      rib.castShadow = true;
+      bridgeHinge.add(rib);
+    }
+
+    // Miniature Origami Village Houses (left meadow)
+    const villageHinge = new THREE.Group();
+    villageHinge.position.set(-2.45, 0, 0.18);
+    popupRoot.add(villageHinge);
+
+    function addOrigamiHouse(parent, x, z, w, h, d, roofHex, rotY = 0) {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), ivoryMat);
+      body.position.y = h / 2;
+      body.castShadow = true; body.receiveShadow = true;
+      g.add(body);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * 0.82, h * 0.85, 4), makeCardMat(roofHex, 0.82));
+      roof.position.y = h + h * 0.42;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true; roof.receiveShadow = true;
+      g.add(roof);
+      const door = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.28, h * 0.45), darkWinMat);
+      door.position.set(0, h * 0.25, d / 2 + 0.01);
+      g.add(door);
+      g.position.set(x, 0, z);
+      g.rotation.y = rotY;
+      parent.add(g);
+    }
+    addOrigamiHouse(villageHinge, -0.55, -0.25, 0.92, 0.82, 0.85, '#D86A50', 0.22);
+    addOrigamiHouse(villageHinge, 0.45, 0.22, 0.76, 0.68, 0.74, '#7BAFD0', -0.18);
+    addOrigamiHouse(villageHinge, -0.05, -0.95, 0.72, 1.05, 0.72, '#E6B254', 0.1);
+
+    // --- LAYER D: Pleated Origami Pine Trees across both pages ---
+    const treesHinge = new THREE.Group();
+    popupRoot.add(treesHinge);
+    function addOrigamiTree(x, z, sc, hex) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.35, 5), makeCardMat('#9B7455', 0.88));
+      trunk.position.y = 0.17; trunk.castShadow = true; g.add(trunk);
+      const m = makeCardMat(hex, 0.84);
+      const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.68, 5), m); c1.position.y = 0.62; c1.castShadow = true; g.add(c1);
+      const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.58, 5), m); c2.position.y = 1.02; c2.castShadow = true; g.add(c2);
+      const c3 = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.46, 5), m); c3.position.y = 1.36; c3.castShadow = true; g.add(c3);
+      g.position.set(x, 0, z);
+      g.scale.setScalar(sc);
+      treesHinge.add(g);
+      return g;
+    }
+    addOrigamiTree(-3.85, 0.95, 1.05, '#74A383');
+    addOrigamiTree(-3.25, 1.95, 0.82, '#5F8D70');
+    addOrigamiTree(-1.55, -0.85, 0.92, '#87B594');
+    addOrigamiTree(3.55, 0.85, 1.02, '#74A383');
+    addOrigamiTree(3.95, -0.45, 0.86, '#5F8D70');
+    addOrigamiTree(2.95, 2.05, 0.78, '#87B594');
+    addOrigamiTree(0.85, -1.15, 0.85, '#6B997A');
+
+    // --- LAYER E: Faceted Origami Hot-Air Balloons & Articulated Flapping Paper Cranes ---
+    function buildOrigamiBalloon(col1, col2) {
+      const grp = new THREE.Group();
+      const env = new THREE.Mesh(new THREE.IcosahedronGeometry(0.56, 0), makeCardMat(col1, 0.8));
+      env.scale.set(0.95, 1.18, 0.95);
+      env.position.y = 0.72;
+      env.castShadow = true;
+      grp.add(env);
+
+      // Decorative paper equator band
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.50, 0.16, 6), makeCardMat(col2, 0.82));
+      band.position.y = 0.72;
+      grp.add(band);
+
+      const basket = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.20, 0.22), makeCardMat('#C29364', 0.86));
+      basket.position.y = 0;
+      basket.castShadow = true;
+      grp.add(basket);
+
+      // Thin paper pop-tab suspension strings
+      const strMat = makeCardMat('#EAE0CD', 0.9);
+      for (const sx of [-0.09, 0.09]) {
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.36, 4), strMat);
+        st.position.set(sx, 0.22, 0);
+        grp.add(st);
+      }
+      popupRoot.add(grp);
+      return grp;
+    }
+
+    const balloon1 = buildOrigamiBalloon('#D86A50', '#F5E8CC');
+    const balloon2 = buildOrigamiBalloon('#7EB4D4', '#E8B658');
+
+    // Articulated Origami Paper Crane (with flapping faceted wings!)
+    function buildOrigamiCrane(hex, sc = 1) {
+      const grp = new THREE.Group();
+      const mat = makeCardMat(hex, 0.82);
+
+      // Diamond origami body
+      const body = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), mat);
+      body.scale.set(0.65, 0.55, 1.35);
+      body.castShadow = true;
+      grp.add(body);
+
+      // Folded slender neck & head pointing +Z
+      const neck = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.52, 4), mat);
+      neck.position.set(0, 0.16, 0.36);
+      neck.rotation.x = Math.PI * 0.34;
+      neck.castShadow = true;
+      grp.add(neck);
+
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.22, 4), mat);
+      head.position.set(0, 0.28, 0.58);
+      head.rotation.x = Math.PI * 0.62;
+      grp.add(head);
+
+      // Tail pointing -Z
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.50, 4), mat);
+      tail.position.set(0, 0.15, -0.36);
+      tail.rotation.x = -Math.PI * 0.32;
+      tail.castShadow = true;
+      grp.add(tail);
+
+      // Left & right triangular folded wings hinged at body centerline
+      const wingGeo = new THREE.BufferGeometry();
+      wingGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+        0, 0,  0.18,
+        0, 0, -0.18,
+        0.78, 0.08, -0.05
+      ]), 3));
+      wingGeo.computeVertexNormals();
+
+      const wingR = new THREE.Mesh(wingGeo, mat);
+      wingR.castShadow = true;
+      grp.add(wingR);
+
+      const wingLGeo = new THREE.BufferGeometry();
+      wingLGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([
+        0, 0, -0.18,
+        0, 0,  0.18,
+       -0.78, 0.08, -0.05
+      ]), 3));
+      wingLGeo.computeVertexNormals();
+
+      const wingL = new THREE.Mesh(wingLGeo, mat);
+      wingL.castShadow = true;
+      grp.add(wingL);
+
+      grp.scale.setScalar(sc);
+      popupRoot.add(grp);
+      return { grp, wingL, wingR };
+    }
+
+    const cranes = [
+      { ...buildOrigamiCrane('#FCF7EC', 0.92), cx: -0.6, cy: 3.45, cz: 0.4, rx: 1.5, rz: 0.7, speed: 0.75, phase: 0.2 },
+      { ...buildOrigamiCrane('#F2CEAA', 0.76), cx:  1.4, cy: 3.85, cz: -0.6, rx: 1.3, rz: 0.65, speed: 0.88, phase: 2.3 },
+      { ...buildOrigamiCrane('#A8CEE3', 0.68), cx: -2.2, cy: 3.15, cz: -0.4, rx: 1.1, rz: 0.55, speed: 0.95, phase: 4.1 }
+    ];
+
+    // --- LAYER F: Folded Cardstock Pop-Up Title Arch Banner (纸艺奇境) ---
+    const titleHinge = new THREE.Group();
+    titleHinge.position.set(0, 0.05, 3.05);
+    popupRoot.add(titleHinge);
+
+    const titleTex = createTitleCardTexture(cfg);
+    const titleFrontMat = new THREE.MeshStandardMaterial({
+      map: titleTex,
+      roughness: 0.82,
+      metalness: 0.02,
+      bumpMap: paperBump,
+      bumpScale: 0.012
+    });
+    const titleCard = new THREE.Mesh(
+      new THREE.BoxGeometry(5.2, 1.48, 0.06),
+      [ivoryMat, ivoryMat, ivoryMat, ivoryMat, titleFrontMat, ivoryMat]
+    );
+    titleCard.position.set(0, 0.88, 0);
+    titleCard.castShadow = true;
+    titleCard.receiveShadow = true;
+    titleHinge.add(titleCard);
+
+    // Subtle warm paper-studio vignette on 2D overlay
+    function drawOverlay() {
+      hctx.clearRect(0, 0, W, H);
+      const vig = hctx.createRadialGradient(W / 2, H / 2, 620, W / 2, H / 2, 1280);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(42, 30, 18, 0.22)');
+      hctx.fillStyle = vig;
+      hctx.fillRect(0, 0, W, H);
+    }
+
+    function renderAt(tRaw) {
+      const dur = cfg.duration || 5.5;
+      const t = clamp(tRaw, 0, dur);
+      const p = t / dur;
+
+      // Book opens smoothly from ~58% open at t=0 (already visually dramatic at t=0.15s!) to 100% full flat spread by t=2.2s
+      const openEase = easeOutCubic(clamp((t + 0.92) / 3.1, 0, 1));
+      const coverAngle = lerp(0.68, 0.04, openEase); // radians tilted up from flat
+      leftPivot.rotation.z = -coverAngle;
+      rightPivot.rotation.z = coverAngle;
+
+      // Subtle golden sunlight sweep across origami facets
+      sunLight.position.set(lerp(6.2, 10.5, p), 13.0, lerp(8.5, 6.2, p));
+
+      // Editorial 3/4 showcase camera orbit & subtle push-in
+      const camYaw = lerp(-0.32, 0.20, smoothstep(0, 1, p));
+      const camElev = lerp(5.8, 6.5, smoothstep(0, 1, p));
+      const camRad = lerp(13.8, 12.6, smoothstep(0, 1, p));
+      camera.position.set(Math.sin(camYaw) * camRad, camElev, Math.cos(camYaw) * camRad);
+      camera.lookAt(0, 1.38, 0.15);
+
+      // Fold-up hinge physics for every paper mechanism (real crease unfolding!)
+      const mOpen = easeOutBack(clamp((t + 0.55) / 2.05, 0, 1));
+      mountainHinge.rotation.x = lerp(-Math.PI * 0.48, 0, clamp(mOpen, 0, 1.04));
+      mountainHinge.scale.y = clamp(lerp(0.15, 1.0, mOpen), 0.1, 1.08);
+
+      const tOpen = easeOutBack(clamp((t + 0.35) / 2.0, 0, 1));
+      towerHinge.scale.set(
+        clamp(lerp(0.35, 1.0, tOpen), 0.1, 1.06),
+        clamp(lerp(0.12, 1.0, tOpen), 0.05, 1.08),
+        clamp(lerp(0.35, 1.0, tOpen), 0.1, 1.06)
+      );
+      towerHinge.rotation.z = lerp(0.38, 0, clamp(tOpen, 0, 1));
+
+      const bOpen = easeOutBack(clamp((t + 0.2) / 1.9, 0, 1));
+      bridgeHinge.rotation.x = lerp(Math.PI * 0.44, 0, clamp(bOpen, 0, 1.03));
+      bridgeHinge.scale.y = clamp(lerp(0.12, 1.0, bOpen), 0.05, 1.06);
+
+      const vOpen = easeOutBack(clamp((t + 0.15) / 1.95, 0, 1));
+      villageHinge.scale.setScalar(clamp(lerp(0.15, 1.0, vOpen), 0.08, 1.06));
+      villageHinge.rotation.z = lerp(-0.32, 0, clamp(vOpen, 0, 1));
+
+      const trOpen = easeOutBack(clamp((t + 0.1) / 1.85, 0, 1));
+      treesHinge.scale.y = clamp(lerp(0.1, 1.0, trOpen), 0.05, 1.06);
+
+      // Hot-air balloons rise gently out of the spread and float
+      const balOpen = easeOutCubic(clamp((t - 0.15) / 2.2, 0, 1));
+      balloon1.scale.setScalar(clamp(lerp(0.2, 1.0, balOpen), 0.1, 1));
+      balloon1.position.set(-3.05 + Math.sin(t * 0.9) * 0.16, lerp(0.4, 2.72, balOpen) + Math.sin(t * 1.6) * 0.12, -1.05);
+      balloon1.rotation.y = t * 0.35;
+
+      balloon2.scale.setScalar(clamp(lerp(0.2, 0.82, balOpen), 0.1, 0.82));
+      balloon2.position.set(3.55 + Math.cos(t * 0.8) * 0.14, lerp(0.3, 2.38, balOpen) + Math.cos(t * 1.5) * 0.10, -1.25);
+      balloon2.rotation.y = -t * 0.3;
+
+      // Origami cranes glide & flap their folded wings gracefully
+      cranes.forEach((cr, idx) => {
+        const ang = t * cr.speed + cr.phase;
+        const x = cr.cx + Math.cos(ang) * cr.rx;
+        const z = cr.cz + Math.sin(ang) * cr.rz;
+        const y = cr.cy + Math.sin(t * 2.2 + idx * 1.4) * 0.16;
+        cr.grp.position.set(x, y, z);
+        // Face tangent direction of flight
+        const dx = -Math.sin(ang) * cr.rx;
+        const dz = Math.cos(ang) * cr.rz;
+        cr.grp.rotation.y = Math.atan2(dx, dz);
+        cr.grp.rotation.z = Math.sin(ang) * 0.14;
+
+        const flap = Math.sin(t * 6.5 + idx * 2.1) * 0.48;
+        cr.wingR.rotation.z = flap;
+        cr.wingL.rotation.z = -flap;
+      });
+
+      // Pop-Up Cardstock Title Plaque unfolds cleanly at front edge of book (tilted slightly toward camera!)
+      const titleOpen = easeOutBack(clamp((t - 1.35) / 1.25, 0, 1));
+      titleHinge.visible = t > 1.3;
+      titleHinge.rotation.x = lerp(Math.PI * 0.48, -0.22, clamp(titleOpen, 0, 1.03));
+      titleHinge.scale.setScalar(clamp(lerp(0.4, 1.0, titleOpen), 0.1, 1.04));
+
+      renderer.render(scene, camera);
+      drawOverlay();
+    }
+
+    renderAt(0);
+
+    let rafId = null;
+    window.__timelines = {
+      main: {
+        duration: cfg.duration || 5.5,
+        seek(sec) { renderAt(sec); },
+        pause() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+      }
+    };
+
+    const isRender = new URLSearchParams(location.search).get('render') === '1';
+    if (!isRender) {
+      let start = performance.now();
+      const loop = (now) => {
+        if (window.__RENDER_MODE__) return;
+        renderAt(((now - start) / 1000) % (cfg.duration || 5.5));
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  init();
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "compositionId": "b5-24-origami-popup-book",
+  "revision": 0,
+  "rootInstanceId": "99878cc8-480c-567f-87ff-1a5082314da7",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "99878cc8-480c-567f-87ff-1a5082314da7": {
+      "componentId": "b5-24-origami-popup-book-scene",
+      "values": {
+        "title": "纸艺奇境",
+        "subtitle": "多层立体折纸建筑弹出绘本",
+        "tagLine": "折痕生万象 · 纸上微缩城",
+        "duration": 5.5,
+        "coverTime": 3.9,
+        "palette": {
+          "coverTeal": "#294B5C",
+          "paperCream": "#F7F0E2",
+          "apricot": "#EFC79E",
+          "skyBlue": "#93BED6",
+          "terracotta": "#D86A50",
+          "sage": "#78A386",
+          "gold": "#D4A64E"
+        }
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

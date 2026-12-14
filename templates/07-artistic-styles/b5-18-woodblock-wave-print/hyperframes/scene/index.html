@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>东方木刻浮世绘海浪版画动效</title>
+<style>
+@font-face {
+  font-family: 'NotoSansSC';
+  src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #efe2c7;
+}
+#c {
+  display: block;
+  width: 1920px;
+  height: 1080px;
+}
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+(async function () {
+  const DEFAULTS = {
+    title: '惊涛拍岸',
+    subtitle: '浮世绘卷 · 木刻套印',
+    sealText: '焕影',
+    paperBase: '#EFE2C7',
+    prussianDark: '#143559',
+    prussianMid: '#2A608F',
+    prussianLight: '#5E93BA',
+    vermilion: '#C93D29',
+    foamCream: '#F7F0DE',
+    sumiBlack: '#17191C',
+    seed: 1831,
+    duration: 5.5
+  };
+
+  let P = { ...DEFAULTS };
+  try {
+    const res = await fetch('./params.json', { cache: 'no-store' });
+    if (res.ok) P = { ...DEFAULTS, ...(await res.json()) };
+  } catch (_) {}
+
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+  const W = 1920, H = 1080;
+  const DUR = Number(P.duration) || 5.5;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  // Deterministic PRNG
+  let seed = (Number(P.seed) || 1831) >>> 0;
+  function rnd() {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+
+  // =========================================================================
+  // 1. Pre-bake Kozo Paper & Carved Cherrywood Grain Overlay (楮纸木纹肌理)
+  // =========================================================================
+  const paperCanvas = document.createElement('canvas');
+  paperCanvas.width = W; paperCanvas.height = H;
+  const pctx = paperCanvas.getContext('2d');
+  {
+    const g = pctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#F3E8D0');
+    g.addColorStop(0.55, '#EFE1C4');
+    g.addColorStop(1, '#E6D4B0');
+    pctx.fillStyle = g;
+    pctx.fillRect(0, 0, W, H);
+
+    // Subtle organic woodgrain horizontal bands (樱木板横向木纹)
+    for (let y = 0; y < H; y += 4) {
+      const wave = Math.sin(y * 0.032) * 0.5 + 0.5;
+      pctx.fillStyle = `rgba(142, 108, 66, ${0.018 + wave * 0.028})`;
+      pctx.fillRect(0, y, W, 1.5);
+    }
+    // Wavy carved wood rings
+    pctx.strokeStyle = 'rgba(130, 98, 58, 0.055)';
+    pctx.lineWidth = 1.4;
+    for (let i = 0; i < 36; i++) {
+      const baseY = (i / 36) * H;
+      pctx.beginPath();
+      for (let x = 0; x <= W; x += 40) {
+        const yy = baseY + Math.sin(x * 0.004 + i * 0.7) * 14 + Math.cos(x * 0.011 - i) * 5;
+        if (x === 0) pctx.moveTo(x, yy); else pctx.lineTo(x, yy);
+      }
+      pctx.stroke();
+    }
+    // Kozo mulberry paper fibers
+    for (let i = 0; i < 2400; i++) {
+      const x = rnd() * W, y = rnd() * H;
+      const len = 6 + rnd() * 20;
+      const a = rnd() * Math.PI * 2;
+      pctx.strokeStyle = rnd() < 0.55 ? 'rgba(128,98,60,0.065)' : 'rgba(255,250,236,0.08)';
+      pctx.lineWidth = 0.9;
+      pctx.beginPath();
+      pctx.moveTo(x, y);
+      pctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      pctx.stroke();
+    }
+  }
+
+  // Subtle woodblock ink-porosity overlay (applied on top of painted ink so paper grain breathes through!)
+  const grainOverlay = document.createElement('canvas');
+  grainOverlay.width = W; grainOverlay.height = H;
+  const gctx = grainOverlay.getContext('2d');
+  {
+    for (let y = 0; y < H; y += 5) {
+      gctx.fillStyle = `rgba(239, 226, 199, ${0.03 + 0.035 * Math.abs(Math.sin(y * 0.045))})`;
+      gctx.fillRect(0, y, W, 1.4);
+    }
+    for (let i = 0; i < 3600; i++) {
+      gctx.fillStyle = `rgba(242, 232, 208, ${0.06 + rnd() * 0.11})`;
+      gctx.fillRect(rnd() * W, rnd() * H, 1.8 + rnd() * 3.2, 1.2);
+    }
+  }
+
+  // Deterministic flying spray droplets bursting from curling wave claws
+  const sprays = Array.from({ length: 78 }, () => ({
+    origin: rnd() < 0.65 ? 0 : 1, // 0 = hero left wave, 1 = right counter wave
+    angle: -Math.PI * 0.12 - rnd() * Math.PI * 0.62,
+    speed: 65 + rnd() * 240,
+    r: 3.2 + rnd() * 8.2,
+    phase: rnd(),
+    offX: (rnd() - 0.5) * 140,
+    offY: (rnd() - 0.5) * 90
+  }));
+
+  // =========================================================================
+  // 2. Woodblock Artwork Drawing Primitives (4-Color Overprint Style)
+  // =========================================================================
+  const PAD = 38; // Authentic print paper margin
+
+  function drawSkyAndClouds(t) {
+    // Upper Ichimonji Bokashi (一文字天蓝擦色渐变)
+    const skyG = ctx.createLinearGradient(0, PAD, 0, 390);
+    skyG.addColorStop(0.0, 'rgba(20, 53, 89, 0.78)');
+    skyG.addColorStop(0.28, 'rgba(42, 96, 143, 0.52)');
+    skyG.addColorStop(0.62, 'rgba(94, 147, 186, 0.20)');
+    skyG.addColorStop(1.0, 'rgba(239, 226, 199, 0.0)');
+    ctx.fillStyle = skyG;
+    ctx.fillRect(PAD, PAD, W - PAD * 2, 370);
+
+    // Warm vermilion horizon bokashi glow behind sun
+    const horG = ctx.createLinearGradient(0, 420, 0, 740);
+    horG.addColorStop(0, 'rgba(201, 61, 41, 0)');
+    horG.addColorStop(0.55, 'rgba(201, 61, 41, 0.14)');
+    horG.addColorStop(1, 'rgba(201, 61, 41, 0.24)');
+    ctx.fillStyle = horG;
+    ctx.fillRect(PAD, 420, W - PAD * 2, 320);
+
+    // Stylized East Asian Woodblock Cloud Ribbons (木刻层云)
+    const drawCloudBand = (cx, cy, sc, drift) => {
+      ctx.save();
+      ctx.translate(cx + t * drift, cy);
+      ctx.scale(sc, sc);
+      ctx.beginPath();
+      ctx.moveTo(-240, 26);
+      ctx.bezierCurveTo(-190, -24, -120, -28, -72, -10);
+      ctx.bezierCurveTo(-30, -48, 55, -52, 98, -14);
+      ctx.bezierCurveTo(148, -32, 212, -16, 250, 22);
+      ctx.bezierCurveTo(185, 34, 80, 22, 0, 32);
+      ctx.bezierCurveTo(-90, 22, -170, 38, -240, 26);
+      ctx.closePath();
+      // Slight 2px woodblock registration shift on fill
+      ctx.save();
+      ctx.translate(2, 2);
+      ctx.fillStyle = '#F6EED9';
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = P.sumiBlack;
+      ctx.lineWidth = 2.6;
+      ctx.stroke();
+
+      // Inner subtle warm ochre cloud shadow line
+      ctx.beginPath();
+      ctx.moveTo(-185, 16);
+      ctx.quadraticCurveTo(-40, 4, 175, 14);
+      ctx.strokeStyle = 'rgba(201, 61, 41, 0.28)';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawCloudBand(410, 245, 1.05, 10);
+    drawCloudBand(1160, 205, 0.92, -8);
+    drawCloudBand(1450, 365, 0.72, 6);
+  }
+
+  function drawRisingVermilionSun(t) {
+    // Rising steadily from lower horizon (already 60% visible at t=0.15s!) to heroic upper-center at t=3.8s
+    const rise = smooth(0.0, 3.6, t);
+    const sx = 1095;
+    const sy = lerp(555, 392, rise);
+    const sr = 186;
+
+    ctx.save();
+    // Subtle sun aura halo printed in pale vermilion
+    const halo = ctx.createRadialGradient(sx, sy, sr * 0.88, sx, sy, sr * 1.48);
+    halo.addColorStop(0, 'rgba(201, 61, 41, 0.24)');
+    halo.addColorStop(1, 'rgba(201, 61, 41, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr * 1.48, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Main Vermilion Woodblock Sun Disc (with 2px offset hand-pressed key edge)
+    ctx.fillStyle = P.vermilion;
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle concentric baren-rubbing texture rings inside the sun disc
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.strokeStyle = 'rgba(247, 240, 222, 0.10)';
+    ctx.lineWidth = 2.4;
+    for (let r = 28; r < sr; r += 26) {
+      ctx.beginPath();
+      ctx.arc(sx - 6, sy + 4, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Fine carved outline around sun
+    ctx.strokeStyle = 'rgba(23, 25, 28, 0.45)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(sx - 1.5, sy - 1.0, sr, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawDistantMountain(t) {
+    // Original coastal island peak on distant horizon (left-of-center balancing the sun)
+    const mx = 1095 - 12 * Math.sin(t * 0.4);
+    const baseY = 745;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(mx - 295, baseY);
+    ctx.quadraticCurveTo(mx - 125, baseY - 75, mx - 42, baseY - 195);
+    ctx.lineTo(mx + 42, baseY - 195);
+    ctx.quadraticCurveTo(mx + 125, baseY - 75, mx + 295, baseY);
+    ctx.closePath();
+
+    const mg = ctx.createLinearGradient(0, baseY - 195, 0, baseY);
+    mg.addColorStop(0, '#143559');
+    mg.addColorStop(0.6, '#2A608F');
+    mg.addColorStop(1, '#143559');
+    ctx.fillStyle = mg;
+    ctx.fill();
+
+    // Carved crisp cream snow-cap ridges
+    ctx.beginPath();
+    ctx.moveTo(mx - 42, baseY - 195);
+    ctx.lineTo(mx + 42, baseY - 195);
+    ctx.lineTo(mx + 92, baseY - 118);
+    ctx.lineTo(mx + 56, baseY - 134);
+    ctx.lineTo(mx + 22, baseY - 102);
+    ctx.lineTo(mx - 6, baseY - 132);
+    ctx.lineTo(mx - 42, baseY - 106);
+    ctx.lineTo(mx - 88, baseY - 122);
+    ctx.closePath();
+    ctx.fillStyle = P.foamCream;
+    ctx.fill();
+
+    // Bold Sumi keyblock contour
+    ctx.beginPath();
+    ctx.moveTo(mx - 295, baseY);
+    ctx.quadraticCurveTo(mx - 125, baseY - 75, mx - 42, baseY - 195);
+    ctx.lineTo(mx + 42, baseY - 195);
+    ctx.quadraticCurveTo(mx + 125, baseY - 75, mx + 295, baseY);
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 4.0;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Helper: Draw a stylized woodblock foam claw cluster (木刻浪爪)
+  function drawWaveClaw(x, y, ang, sc, flip = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.scale(sc * flip, sc);
+
+    // Sculpted 5-fingered serrated wave claw in Cream White + Sumi Black outline
+    ctx.beginPath();
+    ctx.moveTo(-58, 22);
+    ctx.bezierCurveTo(-48, -12, -16, -34, 16, -32);
+    // Finger 1
+    ctx.bezierCurveTo(38, -32, 62, -46, 78, -26);
+    ctx.bezierCurveTo(60, -22, 46, -16, 40, -10);
+    // Finger 2
+    ctx.bezierCurveTo(62, -10, 82, -12, 92, 6);
+    ctx.bezierCurveTo(72, 6, 54, 4, 42, 10);
+    // Finger 3
+    ctx.bezierCurveTo(60, 14, 72, 24, 68, 38);
+    ctx.bezierCurveTo(52, 28, 36, 22, 22, 24);
+    // Finger 4
+    ctx.bezierCurveTo(32, 34, 34, 48, 22, 54);
+    ctx.bezierCurveTo(12, 40, 0, 32, -16, 30);
+    ctx.bezierCurveTo(-36, 30, -52, 34, -58, 22);
+    ctx.closePath();
+
+    ctx.fillStyle = P.foamCream;
+    ctx.fill();
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 3.6;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Inner tiny foam bubble notches
+    ctx.fillStyle = P.foamCream;
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 2.4;
+    [[96, -12, 6], [108, 14, 5], [84, 34, 4.5]].forEach(([bx, by, br]) => {
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  // Layer 1: Distant Rolling Sea Swell
+  function drawBackSeaWave(t) {
+    const dx = -t * 38;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(PAD, H - PAD);
+    for (let x = PAD; x <= W - PAD + 20; x += 24) {
+      const y = 708 + Math.sin((x - dx) * 0.0085) * 32 + Math.cos((x - dx) * 0.017) * 14;
+      ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W - PAD, H - PAD);
+    ctx.closePath();
+    ctx.fillStyle = P.prussianLight;
+    ctx.fill();
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 3.2;
+    ctx.stroke();
+
+    // Carved parallel woodcut flow stripes inside back sea
+    ctx.strokeStyle = 'rgba(20, 53, 89, 0.55)';
+    ctx.lineWidth = 2.4;
+    for (let k = 1; k <= 4; k++) {
+      ctx.beginPath();
+      for (let x = PAD; x <= W - PAD; x += 28) {
+        const y = 708 + k * 24 + Math.sin((x - dx) * 0.0085 + k * 0.35) * 26;
+        if (x === PAD) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Layer 2: Hero Towering Curling Giant Wave (Left -> Sweeping Over Center)
+  function drawHeroGiantWave(t) {
+    // Swells dynamically upward and curls forward with rhythmic ocean power
+    const swell = Math.sin(t * 1.15 - 0.35);
+    const surgeX = -32 + t * 24 + swell * 16;
+    const surgeY = 18 - swell * 22;
+
+    ctx.save();
+    ctx.translate(surgeX, surgeY);
+
+    // Main Giant Arching Wave Body Silhouette
+    const makeWavePath = () => {
+      ctx.beginPath();
+      ctx.moveTo(-60, 1120);
+      ctx.lineTo(-60, 540);
+      // Sweeping tall left shoulder rising into dramatic curling crest
+      ctx.bezierCurveTo(110, 410, 290, 215, 535, 198);
+      ctx.bezierCurveTo(705, 186, 845, 268, 912, 392);
+      // Deep inner hollow barrel curve (巨浪内拱空腔)
+      ctx.bezierCurveTo(805, 345, 675, 355, 608, 462);
+      ctx.bezierCurveTo(540, 570, 625, 705, 845, 765);
+      // Trailing trough sweeping rightward
+      ctx.bezierCurveTo(1010, 810, 1190, 775, 1360, 840);
+      ctx.lineTo(1360, 1120);
+      ctx.closePath();
+    };
+
+    // Woodblock 2px color-block fill with 3-band Prussian Indigo shading
+    ctx.save();
+    ctx.translate(2.5, 2.0);
+    makeWavePath();
+    const wg = ctx.createLinearGradient(120, 200, 760, 960);
+    wg.addColorStop(0.0, P.prussianLight);
+    wg.addColorStop(0.38, P.prussianMid);
+    wg.addColorStop(0.72, P.prussianDark);
+    wg.addColorStop(1.0, '#0E243D');
+    ctx.fillStyle = wg;
+    ctx.fill();
+    ctx.clip();
+
+    // Inner carved woodblock current lines (流线木刻条纹)
+    for (let i = 0; i < 11; i++) {
+      const off = i * 38;
+      ctx.beginPath();
+      ctx.moveTo(-40, 640 + off * 0.9);
+      ctx.bezierCurveTo(180, 440 + off * 0.72, 420, 265 + off * 0.65, 740, 275 + off * 0.85);
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(247, 240, 222, 0.36)' : 'rgba(20, 53, 89, 0.78)';
+      ctx.lineWidth = i % 3 === 0 ? 7.5 : 4.2;
+      ctx.stroke();
+    }
+
+    // Thick white foam crest collar hugging the curling arch
+    ctx.beginPath();
+    ctx.moveTo(210, 340);
+    ctx.bezierCurveTo(360, 215, 580, 180, 780, 268);
+    ctx.bezierCurveTo(860, 304, 905, 365, 920, 412);
+    ctx.bezierCurveTo(820, 338, 690, 325, 560, 365);
+    ctx.bezierCurveTo(420, 405, 305, 390, 210, 340);
+    ctx.closePath();
+    ctx.fillStyle = P.foamCream;
+    ctx.fill();
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 3.4;
+    ctx.stroke();
+    ctx.restore();
+
+    // Crisp Sumi Black Keyblock Outline over entire hero wave
+    makeWavePath();
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 5.2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // Sculpted Dramatic Wave Claws (翻涌浪爪群) crowning the arching crest
+    const clawFlex = 0.06 * Math.sin(t * 2.4);
+    drawWaveClaw(475, 215, -0.32 + clawFlex, 1.08, 1);
+    drawWaveClaw(630, 212, -0.05 + clawFlex, 1.24, 1);
+    drawWaveClaw(768, 262,  0.34 + clawFlex, 1.32, 1);
+    drawWaveClaw(862, 348,  0.72 + clawFlex, 1.18, 1);
+    drawWaveClaw(345, 285, -0.58 + clawFlex, 0.92, 1);
+    drawWaveClaw(705, 328,  0.48 - clawFlex, 0.88, 1);
+
+    ctx.restore();
+  }
+
+  // Layer 3: Counter-Right Surging Wave (framing the Vermilion Sun from right)
+  function drawRightCounterWave(t) {
+    const swell = Math.cos(t * 1.25 + 0.4);
+    const sx = 24 - t * 20 - swell * 14;
+    const sy = 14 + swell * 18;
+
+    ctx.save();
+    ctx.translate(sx, sy);
+
+    const makeRightPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(W + 60, 1120);
+      ctx.lineTo(W + 60, 560);
+      ctx.bezierCurveTo(1760, 465, 1610, 430, 1455, 495);
+      ctx.bezierCurveTo(1345, 542, 1285, 622, 1255, 695);
+      ctx.bezierCurveTo(1355, 650, 1455, 675, 1485, 760);
+      ctx.bezierCurveTo(1360, 815, 1180, 835, 980, 885);
+      ctx.lineTo(980, 1120);
+      ctx.closePath();
+    };
+
+    ctx.save();
+    ctx.translate(-2, 2);
+    makeRightPath();
+    const rg = ctx.createLinearGradient(1250, 450, 1850, 1020);
+    rg.addColorStop(0, P.prussianMid);
+    rg.addColorStop(0.55, P.prussianDark);
+    rg.addColorStop(1, '#0C2138');
+    ctx.fillStyle = rg;
+    ctx.fill();
+    ctx.clip();
+
+    // Woodblock carved current striations
+    for (let i = 0; i < 8; i++) {
+      const off = i * 36;
+      ctx.beginPath();
+      ctx.moveTo(W + 40, 610 + off);
+      ctx.bezierCurveTo(1700, 520 + off * 0.85, 1520, 510 + off * 0.8, 1300, 660 + off * 0.85);
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(247, 240, 222, 0.32)' : 'rgba(14, 38, 66, 0.72)';
+      ctx.lineWidth = 4.6;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    makeRightPath();
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 4.8;
+    ctx.stroke();
+
+    // Left-curling wave claws facing into the sun bay
+    const cf = 0.06 * Math.sin(t * 2.2 + 1.1);
+    drawWaveClaw(1470, 505, 0.25 + cf, 1.02, -1);
+    drawWaveClaw(1355, 568, -0.18 + cf, 1.12, -1);
+    drawWaveClaw(1285, 655, -0.58 + cf, 0.90, -1);
+    ctx.restore();
+  }
+
+  // Layer 4: Foreground Deep Prussian Billowing Wave Base
+  function drawForegroundBillows(t) {
+    const dx = t * 72;
+    ctx.save();
+    const makeForePath = () => {
+      ctx.beginPath();
+      ctx.moveTo(PAD - 20, H - PAD + 20);
+      ctx.lineTo(PAD - 20, 880);
+      for (let x = PAD - 20; x <= W - PAD + 40; x += 28) {
+        const y = 895
+          + Math.sin((x + dx) * 0.0075) * 44
+          + Math.sin((x + dx) * 0.018 + 1.2) * 18;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W - PAD + 40, H - PAD + 20);
+      ctx.closePath();
+    };
+
+    ctx.save();
+    makeForePath();
+    const fg = ctx.createLinearGradient(0, 840, 0, H);
+    fg.addColorStop(0, '#1D4973');
+    fg.addColorStop(0.45, P.prussianDark);
+    fg.addColorStop(1, '#0A1C30');
+    ctx.fillStyle = fg;
+    ctx.fill();
+    ctx.clip();
+
+    // Crisp cream scalloped foam lip along foreground wave crests
+    for (let k = 0; k < 4; k++) {
+      ctx.beginPath();
+      for (let x = PAD - 20; x <= W - PAD + 40; x += 24) {
+        const y = 902 + k * 30
+          + Math.sin((x + dx) * 0.0075 + k * 0.25) * 42
+          + Math.sin((x + dx) * 0.018 + 1.2) * 16;
+        if (x === PAD - 20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = k === 0 ? P.foamCream : 'rgba(247, 240, 222, 0.28)';
+      ctx.lineWidth = k === 0 ? 11 : 3.2;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    makeForePath();
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 4.6;
+    ctx.stroke();
+
+    // Sculpted foam crests anchored cleanly along the foreground wave peaks
+    const foreY = (x) => 895 + Math.sin((x + dx) * 0.0075) * 44 + Math.sin((x + dx) * 0.018 + 1.2) * 18;
+    drawWaveClaw(280, foreY(280) - 6, -0.22, 0.64, 1);
+    drawWaveClaw(1020, foreY(1020) - 6, 0.14, 0.68, -1);
+    drawWaveClaw(1640, foreY(1640) - 6, -0.18, 0.64, -1);
+    ctx.restore();
+  }
+
+  // Dynamic Arcing Carved Foam Spray Droplets (飞溅浪花珠)
+  function drawFoamSprays(t) {
+    ctx.save();
+    for (const sp of sprays) {
+      const cycle = (sp.phase + t * 0.34) % 1;
+      const ox = sp.origin === 0 ? 790 + sp.offX : 1320 + sp.offX;
+      const oy = sp.origin === 0 ? 290 + sp.offY : 560 + sp.offY;
+      const vx = Math.cos(sp.angle) * sp.speed * (sp.origin === 0 ? 1 : -1);
+      const vy = Math.sin(sp.angle) * sp.speed;
+      const px = ox + vx * cycle;
+      const py = oy + vy * cycle + 135 * cycle * cycle;
+      const scale = Math.sin(cycle * Math.PI);
+      const rad = sp.r * (0.45 + 0.65 * scale);
+      if (rad < 1.2) continue;
+
+      ctx.fillStyle = P.foamCream;
+      ctx.strokeStyle = P.sumiBlack;
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 3. Classic Vertical Woodblock Title Cartouche (竖版木刻题签与落印)
+  // =========================================================================
+  function drawCartouche(t) {
+    const rev = smooth(0.45, 1.85, t);
+    const subRev = smooth(1.25, 2.35, t);
+    const sealRev = smooth(2.15, 2.75, t);
+
+    // Main Vertical Cartouche (Upper-Right breathing space)
+    const cx = W - 166, cy = 112, cw = 84, ch = 398;
+    ctx.save();
+    ctx.globalAlpha = 0.25 + 0.75 * rev;
+    const dropY = (1 - rev) * -18;
+    ctx.translate(0, dropY);
+
+    // Subtle woodblock cast shadow
+    ctx.fillStyle = 'rgba(23, 25, 28, 0.22)';
+    ctx.fillRect(cx + 6, cy + 6, cw, ch);
+
+    // Vermilion top header cap + Cream ivory paper tablet
+    ctx.fillStyle = P.foamCream;
+    ctx.fillRect(cx, cy, cw, ch);
+    ctx.fillStyle = P.vermilion;
+    ctx.fillRect(cx + 5, cy + 5, cw - 10, 42);
+
+    // Double carved Sumi keyblock border
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 4.2;
+    ctx.strokeRect(cx, cy, cw, ch);
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(cx + 6, cy + 6, cw - 12, ch - 12);
+
+    // Tiny decorative wave motif inside top vermilion header
+    ctx.fillStyle = P.foamCream;
+    ctx.font = `700 18px 'SimSun', 'STSong', 'NotoSansSC', serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('木刻', cx + cw / 2, cy + 27);
+
+    // Bold Vertical Woodcut Title: 惊涛拍岸
+    ctx.fillStyle = P.sumiBlack;
+    ctx.font = `900 62px 'SimSun', 'STSong', 'Songti SC', 'NotoSansSC', serif`;
+    const chars = Array.from(P.title);
+    chars.forEach((chItem, idx) => {
+      const ca = clamp(rev * chars.length - idx * 0.55, 0.2, 1);
+      ctx.save();
+      ctx.globalAlpha = ca;
+      ctx.fillText(chItem, cx + cw / 2, cy + 98 + idx * 80);
+      ctx.restore();
+    });
+    ctx.restore();
+
+    // Companion Slim Sub-Cartouche beside Main Cartouche: 浮世绘卷·木刻套印
+    if (subRev > 0.01) {
+      const subChars = Array.from((P.subtitle || '').replace(/\s+/g, ''));
+      const sx = W - 238, sy = 122, sw = 48, sh = 358;
+      ctx.save();
+      ctx.globalAlpha = subRev;
+      ctx.fillStyle = 'rgba(23, 25, 28, 0.16)';
+      ctx.fillRect(sx + 4, sy + 4, sw, sh);
+
+      ctx.fillStyle = P.foamCream;
+      ctx.fillRect(sx, sy, sw, sh);
+      ctx.strokeStyle = P.sumiBlack;
+      ctx.lineWidth = 3.0;
+      ctx.strokeRect(sx, sy, sw, sh);
+
+      ctx.fillStyle = P.prussianDark;
+      ctx.font = `700 24px 'SimSun', 'STSong', 'NotoSansSC', serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const step = (sh - 48) / Math.max(1, subChars.length - 1);
+      subChars.forEach((sc, i) => {
+        ctx.fillText(sc, sx + sw / 2, sy + 24 + i * step);
+      });
+      ctx.restore();
+    }
+
+    // Carved Vermilion Collector Seal below Cartouche ("焕影")
+    if (sealRev > 0.01) {
+      const rx = cx + cw / 2, ry = cy + ch + 52, sz = 58;
+      const sc = lerp(1.28, 1.0, sealRev);
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.scale(sc, sc);
+      ctx.globalAlpha = sealRev;
+      ctx.fillStyle = P.vermilion;
+      ctx.beginPath();
+      ctx.roundRect(-sz / 2, -sz / 2, sz, sz, 4);
+      ctx.fill();
+      ctx.strokeStyle = P.foamCream;
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(-sz / 2 + 5, -sz / 2 + 5, sz - 10, sz - 10);
+      ctx.fillStyle = P.foamCream;
+      ctx.font = `700 24px 'SimSun', 'STSong', 'NotoSansSC', serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const scArr = Array.from(P.sealText || '焕影');
+      if (scArr.length >= 2) {
+        ctx.fillText(scArr[0], 0, -11);
+        ctx.fillText(scArr[1], 0, 12);
+      } else {
+        ctx.fillText(P.sealText, 0, 1);
+      }
+      ctx.restore();
+    }
+  }
+
+  // Outer Museum Print Frame (版画宽边与墨框)
+  function drawPrintFrame() {
+    // Clean Kozo paper outer margin
+    ctx.save();
+    ctx.fillStyle = '#EFE2C7';
+    ctx.fillRect(0, 0, W, PAD);
+    ctx.fillRect(0, H - PAD, W, PAD);
+    ctx.fillRect(0, 0, PAD, H);
+    ctx.fillRect(W - PAD, 0, PAD, H);
+
+    // Subtle paper-grain on outer border
+    ctx.globalAlpha = 0.45;
+    ctx.drawImage(paperCanvas, 0, 0, W, PAD, 0, 0, W, PAD);
+    ctx.drawImage(paperCanvas, 0, H - PAD, W, PAD, 0, H - PAD, W, PAD);
+    ctx.globalAlpha = 1;
+
+    // Bold Carved Sumi Keyblock Print Border
+    ctx.strokeStyle = P.sumiBlack;
+    ctx.lineWidth = 5.0;
+    ctx.strokeRect(PAD, PAD, W - PAD * 2, H - PAD * 2);
+
+    ctx.strokeStyle = 'rgba(23, 25, 28, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(PAD - 8, PAD - 8, W - (PAD - 8) * 2, H - (PAD - 8) * 2);
+
+    // Tiny subtle lower-left edition colophon stamp on paper margin
+    ctx.fillStyle = 'rgba(23, 25, 28, 0.55)';
+    ctx.font = `600 14px 'SimSun', 'NotoSansSC', serif`;
+    ctx.textAlign = 'left';
+    ctx.fillText('焕影版画馆 · 四色木刻套印珍藏版', PAD, H - 13);
+    ctx.textAlign = 'right';
+    ctx.fillText('WOODBLOCK EDITION · NO. 018', W - PAD, H - 13);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 4. Deterministic renderAt(t)
+  // =========================================================================
+  function renderAt(t) {
+    t = clamp(Number(t) || 0, 0, DUR);
+
+    // 1. Aged Kozo Paper & Cherrywood Grain Base
+    ctx.drawImage(paperCanvas, 0, 0);
+
+    // Clip inner print composition inside woodblock frame
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(PAD, PAD, W - PAD * 2, H - PAD * 2);
+    ctx.clip();
+
+    // 2. Bokashi Sky & Woodblock Clouds
+    drawSkyAndClouds(t);
+
+    // 3. Rising Vermilion Sun Disc
+    drawRisingVermilionSun(t);
+
+    // 4. Distant Coastal Snow-Capped Peak
+    drawDistantMountain(t);
+
+    // 5. Four Multi-Layer Parallax Surging Woodblock Waves + Spray
+    drawBackSeaWave(t);
+    drawRightCounterWave(t);
+    drawHeroGiantWave(t);
+    drawFoamSprays(t);
+    drawForegroundBillows(t);
+
+    // 6. Vertical Woodblock Title Cartouche & Seal
+    drawCartouche(t);
+
+    // 7. Woodblock Ink Porosity / Cherrywood Grain Overlay across entire print!
+    ctx.drawImage(grainOverlay, 0, 0);
+
+    ctx.restore();
+
+    // 8. Outer Kozo Paper Margin & Bold Sumi Keyblock Frame
+    drawPrintFrame();
+  }
+
+  renderAt(0);
+
+  let rafId = 0;
+  let playing = !window.location.search.includes('render=1');
+  const startMs = performance.now();
+  function loop(now) {
+    if (!playing || window.__RENDER_MODE__) return;
+    renderAt(((now - startMs) / 1000) % DUR);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.__timelines = {
+    main: {
+      duration: DUR,
+      seek(t) {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        renderAt(t);
+      },
+      pause() {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+    }
+  };
+  if (playing) rafId = requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

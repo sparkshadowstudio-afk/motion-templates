@@ -1,0 +1,18 @@
+{
+  "title": "任务达成",
+  "subtitle": "声望 +100% · 街头传奇",
+  "rewardText": "+ ¥50,000",
+  "promptText": "手刹漂移过弯",
+  "promptButton": "×",
+  "cashBase": 48500,
+  "cashBonus": 50000,
+  "clockText": "23:48",
+  "districtText": "霓虹东街 · 核心区",
+  "starsCount": 5,
+  "heroCarColor": "#e2c48c",
+  "heroAccentColor": "#d9435f",
+  "neonPrimary": "#ff3b7f",
+  "neonSecondary": "#00e5ff",
+  "neonWarm": "#ffb32c",
+  "plateText": "HY-2004"
+}

@@ -1,0 +1,907 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>宋画青绿山水宣纸长卷展开</title>
+<style>
+@font-face {
+  font-family: 'NotoSansSC';
+  src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #231b13;
+}
+#c {
+  display: block;
+  width: 1920px;
+  height: 1080px;
+}
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+(async function () {
+  const DEFAULTS = {
+    title: '千里青绿',
+    subtitle: '见山见水 · 宋韵长卷',
+    inscription: '岁次丙午 · 焕影雅集制',
+    sealText: '焕影',
+    sealSub: '青绿',
+    silkBase: '#E5D5B0',
+    azurite: '#1C4F63',
+    malachite: '#367E66',
+    ochre: '#B6824C',
+    vermilion: '#B92B22',
+    seed: 1113,
+    duration: 5.5
+  };
+
+  let P = { ...DEFAULTS };
+  try {
+    const res = await fetch('./params.json', { cache: 'no-store' });
+    if (res.ok) P = { ...DEFAULTS, ...(await res.json()) };
+  } catch (_) {}
+
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+  const W = 1920, H = 1080;
+  const DUR = Number(P.duration) || 5.5;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  // Deterministic PRNG & 1D/2D Value Noise
+  let seed = (Number(P.seed) || 1113) >>> 0;
+  function rnd() {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+
+  function hash1(n) {
+    let x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+  function noise1(x) {
+    const i = Math.floor(x), f = x - i;
+    const u = f * f * (3 - 2 * f);
+    return lerp(hash1(i), hash1(i + 1), u);
+  }
+  function ridgedFbm(x, octaves, freq, offset) {
+    let v = 0, amp = 0.55, f = freq;
+    for (let o = 0; o < octaves; o++) {
+      let n = noise1(x * f + offset + o * 19.37);
+      n = 1.0 - Math.abs(n * 2.0 - 1.0);
+      n = n * n;
+      v += n * amp;
+      f *= 2.08;
+      amp *= 0.48;
+    }
+    return v;
+  }
+
+  // =========================================================================
+  // 1. Pre-bake Aged Woven Silk Texture (古绢丝织底纹)
+  // =========================================================================
+  const silkCanvas = document.createElement('canvas');
+  silkCanvas.width = W; silkCanvas.height = H;
+  const sctx = silkCanvas.getContext('2d');
+  {
+    const g = sctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#E8DAB7');
+    g.addColorStop(0.38, '#E4D3AB');
+    g.addColorStop(0.72, '#DEC89B');
+    g.addColorStop(1, '#D3BA8A');
+    sctx.fillStyle = g;
+    sctx.fillRect(0, 0, W, H);
+
+    // Subtle antique tonal clouds (aged mineral patina)
+    for (let i = 0; i < 42; i++) {
+      const cx = rnd() * W, cy = rnd() * H, r = 140 + rnd() * 340;
+      const rg = sctx.createRadialGradient(cx, cy, 10, cx, cy, r);
+      const warm = rnd() < 0.5;
+      rg.addColorStop(0, warm ? 'rgba(176,138,84,0.065)' : 'rgba(255,248,228,0.08)');
+      rg.addColorStop(1, 'rgba(176,138,84,0)');
+      sctx.fillStyle = rg;
+      sctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+
+    // Fine horizontal & vertical silk warp/weft fibers
+    sctx.fillStyle = 'rgba(118, 92, 54, 0.045)';
+    for (let y = 0; y < H; y += 3) sctx.fillRect(0, y, W, 1);
+    sctx.fillStyle = 'rgba(118, 92, 54, 0.035)';
+    for (let x = 0; x < W; x += 4) sctx.fillRect(x, 0, 1, H);
+
+    // Subtle organic fiber flecks
+    for (let i = 0; i < 2400; i++) {
+      const x = rnd() * W, y = rnd() * H;
+      sctx.fillStyle = rnd() < 0.5 ? 'rgba(105,78,42,0.06)' : 'rgba(255,250,235,0.08)';
+      sctx.fillRect(x, y, 2 + rnd() * 5, 1);
+    }
+  }
+
+  // =========================================================================
+  // 2. Pre-bake 6 Parallax Blue-Green Mineral Mountain Layers (六层青绿峰峦)
+  // =========================================================================
+  function buildMountainLayer(cfg) {
+    const cw = cfg.width, ch = 820;
+    const cv = document.createElement('canvas');
+    cv.width = cw; cv.height = ch;
+    const c = cv.getContext('2d');
+
+    const step = 6;
+    const pts = [];
+    for (let x = 0; x <= cw; x += step) {
+      // Envelope to create dramatic rhythmic mountain clusters + breathing valleys
+      const env = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(x * cfg.clusterFreq + cfg.clusterPhase), 1.35);
+      const ridge = ridgedFbm(x, 5, cfg.freq, cfg.offset);
+      const h = (cfg.minH + ridge * cfg.ampH) * env;
+      pts.push([x, ch - cfg.basePad - h]);
+    }
+
+    // Fill main mountain silhouette with Song mineral vertical gradient (Azurite -> Malachite -> Ochre)
+    c.save();
+    c.beginPath();
+    c.moveTo(0, ch);
+    for (const [x, y] of pts) c.lineTo(x, y);
+    c.lineTo(cw, ch);
+    c.closePath();
+
+    const grad = c.createLinearGradient(0, ch - cfg.basePad - cfg.ampH - cfg.minH, 0, ch - cfg.basePad + 40);
+    grad.addColorStop(0.0, cfg.topColor);
+    grad.addColorStop(0.32, cfg.midColor);
+    grad.addColorStop(0.68, cfg.lowColor);
+    grad.addColorStop(0.92, cfg.ochreColor);
+    grad.addColorStop(1.0, cfg.fadeColor);
+    c.fillStyle = grad;
+    c.fill();
+    c.clip();
+
+    // Inner secondary ridge folds (叠嶂层次)
+    for (let fold = 0; fold < cfg.folds; fold++) {
+      const fOff = fold * 37.5 + cfg.offset * 1.7;
+      const yShift = 28 + fold * 46;
+      c.beginPath();
+      c.moveTo(0, ch);
+      for (let i = 0; i < pts.length; i++) {
+        const [x, y] = pts[i];
+        const dy = yShift + (ridgedFbm(x, 4, cfg.freq * 1.35, fOff) - 0.35) * 95;
+        c.lineTo(x, y + dy);
+      }
+      c.lineTo(cw, ch);
+      c.closePath();
+
+      const fg = c.createLinearGradient(0, ch - cfg.ampH, 0, ch);
+      fg.addColorStop(0, fold % 2 === 0 ? cfg.foldDark : cfg.foldMineral);
+      fg.addColorStop(0.6, cfg.ochreColor);
+      fg.addColorStop(1, 'rgba(229,213,176,0.0)');
+      c.fillStyle = fg;
+      c.globalAlpha = 0.52;
+      c.fill();
+    }
+
+    // Song Dynasty Pima-cun / Fupi-cun textured brush strokes (披麻皴与斧劈皴)
+    c.globalAlpha = cfg.strokeAlpha;
+    for (let i = 2; i < pts.length - 2; i += 2) {
+      const [x, y] = pts[i];
+      const slope = (pts[i + 1][1] - pts[i - 1][1]) / (step * 2);
+      const peakHeight = (ch - cfg.basePad) - y;
+      if (peakHeight < 55) continue;
+
+      const strokes = cfg.isHero ? 5 : 3;
+      for (let s = 0; s < strokes; s++) {
+        const sx = x + (rnd() - 0.5) * 14;
+        const sy = y + 8 + rnd() * (peakHeight * 0.65);
+        const len = 26 + rnd() * 58;
+        const dir = slope >= 0 ? 1 : -1;
+        c.beginPath();
+        c.moveTo(sx, sy);
+        c.quadraticCurveTo(sx + dir * len * 0.35, sy + len * 0.45, sx + dir * len * 0.72, sy + len * 0.92);
+        c.strokeStyle = s === 0 ? cfg.inkColor : (s % 2 === 0 ? cfg.mineralAccent : cfg.goldHighlight);
+        c.lineWidth = s === 0 ? 1.5 : 1.05;
+        c.stroke();
+      }
+    }
+
+    // Soft mist base dissolution + smooth alpha feather at bottom edge so zero horizontal seam appears
+    const mistG = c.createLinearGradient(0, ch - cfg.basePad - 95, 0, ch - 18);
+    mistG.addColorStop(0, 'rgba(229, 213, 176, 0)');
+    mistG.addColorStop(0.68, `rgba(229, 213, 176, ${cfg.baseMist})`);
+    mistG.addColorStop(1, 'rgba(229, 213, 176, 0.92)');
+    c.globalAlpha = 1;
+    c.fillStyle = mistG;
+    c.fillRect(0, ch - cfg.basePad - 95, cw, cfg.basePad + 95);
+    c.restore();
+
+    // Smooth destination-out alpha feather on very bottom 48px of offscreen canvas
+    c.save();
+    c.globalCompositeOperation = 'destination-out';
+    const alphaCut = c.createLinearGradient(0, ch - 52, 0, ch);
+    alphaCut.addColorStop(0, 'rgba(0,0,0,0)');
+    alphaCut.addColorStop(1, 'rgba(0,0,0,1)');
+    c.fillStyle = alphaCut;
+    c.fillRect(0, ch - 52, cw, 52);
+    c.restore();
+
+    // Crisp Iron-Wire Ink Crest Contour (铁线描峰脊) + delicate mineral gold highlight
+    c.save();
+    c.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const [x, y] = pts[i];
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.strokeStyle = cfg.contourColor;
+    c.lineWidth = cfg.contourWidth;
+    c.lineJoin = 'round';
+    c.stroke();
+
+    if (cfg.goldEdge) {
+      c.beginPath();
+      for (let i = 0; i < pts.length; i++) {
+        const [x, y] = pts[i];
+        if (i === 0) c.moveTo(x, y + 2.2); else c.lineTo(x, y + 2.2);
+      }
+      c.strokeStyle = 'rgba(218, 185, 108, 0.42)';
+      c.lineWidth = 1.6;
+      c.stroke();
+    }
+    c.restore();
+
+    // Add tiny ink pine clusters on hero mid/front ridges
+    if (cfg.trees) {
+      for (let i = 8; i < pts.length - 8; i += 9) {
+        const [x, y] = pts[i];
+        const peakH = (ch - cfg.basePad) - y;
+        if (peakH > 90 && rnd() < 0.45) {
+          drawTinyPineCluster(c, x, y + 18 + rnd() * 45, 0.55 + rnd() * 0.45, cfg.inkColor);
+        }
+      }
+    }
+
+    return cv;
+  }
+
+  function drawTinyPineCluster(c, x, y, sc, col) {
+    c.save();
+    c.translate(x, y);
+    c.scale(sc, sc);
+    c.strokeStyle = col;
+    c.lineWidth = 2.0;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(-3, -12, 2, -24);
+    c.stroke();
+    c.fillStyle = '#1d4a46';
+    for (let k = 0; k < 3; k++) {
+      c.beginPath();
+      c.ellipse((k - 1) * 7, -19 - k * 3.5, 10 - k * 1.4, 3.6, (k - 1) * 0.12, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.restore();
+  }
+
+  // 6 Rich Parallax Layers (Far -> Near)
+  const layers = [
+    {
+      speed: 22, yOff: 92,
+      cv: buildMountainLayer({
+        width: 2450, basePad: 260, minH: 95, ampH: 235, freq: 0.0024, offset: 11.2,
+        clusterFreq: 0.0032, clusterPhase: 0.6, folds: 1, strokeAlpha: 0.14, baseMist: 0.72,
+        topColor: '#7A9996', midColor: '#97B0A4', lowColor: '#C2BA9A', ochreColor: '#D6C49C', fadeColor: 'rgba(229,213,176,0)',
+        foldDark: '#698886', foldMineral: '#87A599', inkColor: 'rgba(42,68,70,0.35)', mineralAccent: 'rgba(84,132,118,0.28)',
+        goldHighlight: 'rgba(210,180,115,0.2)', contourColor: 'rgba(54,84,88,0.38)', contourWidth: 1.2, goldEdge: false, isHero: false, trees: false
+      })
+    },
+    {
+      speed: 42, yOff: 126,
+      cv: buildMountainLayer({
+        width: 2550, basePad: 230, minH: 115, ampH: 310, freq: 0.0028, offset: 43.8,
+        clusterFreq: 0.0036, clusterPhase: 2.1, folds: 2, strokeAlpha: 0.24, baseMist: 0.62,
+        topColor: '#376C78', midColor: '#4E8C7A', lowColor: '#939E76', ochreColor: '#C49A64', fadeColor: 'rgba(229,213,176,0)',
+        foldDark: '#2C5C69', foldMineral: '#3E7E6C', inkColor: 'rgba(25,52,58,0.48)', mineralAccent: 'rgba(65,126,105,0.38)',
+        goldHighlight: 'rgba(218,186,110,0.28)', contourColor: 'rgba(28,58,64,0.52)', contourWidth: 1.5, goldEdge: true, isHero: false, trees: false
+      })
+    },
+    {
+      speed: 68, yOff: 162,
+      cv: buildMountainLayer({
+        width: 2650, basePad: 205, minH: 130, ampH: 375, freq: 0.0032, offset: 78.4,
+        clusterFreq: 0.0041, clusterPhase: 0.15, folds: 3, strokeAlpha: 0.34, baseMist: 0.52,
+        topColor: '#1B4E63', midColor: '#2E7665', lowColor: '#568E6C', ochreColor: '#B8834E', fadeColor: 'rgba(229,213,176,0)',
+        foldDark: '#163F52', foldMineral: '#2B6E5C', inkColor: 'rgba(20,38,42,0.62)', mineralAccent: 'rgba(38,112,92,0.45)',
+        goldHighlight: 'rgba(224,190,108,0.36)', contourColor: 'rgba(22,42,46,0.72)', contourWidth: 1.9, goldEdge: true, isHero: true, trees: true
+      })
+    },
+    {
+      speed: 98, yOff: 204,
+      cv: buildMountainLayer({
+        width: 2750, basePad: 175, minH: 105, ampH: 335, freq: 0.0038, offset: 119.5,
+        clusterFreq: 0.0048, clusterPhase: 1.85, folds: 3, strokeAlpha: 0.42, baseMist: 0.44,
+        topColor: '#154459', midColor: '#276B59', lowColor: '#488160', ochreColor: '#AE7842', fadeColor: 'rgba(229,213,176,0)',
+        foldDark: '#103447', foldMineral: '#215E4F', inkColor: 'rgba(18,30,32,0.72)', mineralAccent: 'rgba(42,108,86,0.52)',
+        goldHighlight: 'rgba(226,192,106,0.42)', contourColor: 'rgba(18,32,35,0.82)', contourWidth: 2.1, goldEdge: true, isHero: true, trees: true
+      })
+    },
+    {
+      speed: 132, yOff: 256,
+      cv: buildMountainLayer({
+        width: 2850, basePad: 135, minH: 60, ampH: 220, freq: 0.0044, offset: 162.1,
+        clusterFreq: 0.0052, clusterPhase: 3.3, folds: 2, strokeAlpha: 0.48, baseMist: 0.34,
+        topColor: '#163E4F', midColor: '#26614F', lowColor: '#6C7D4F', ochreColor: '#A66F3B', fadeColor: 'rgba(229,213,176,0)',
+        foldDark: '#12313F', foldMineral: '#205545', inkColor: 'rgba(18,26,26,0.78)', mineralAccent: 'rgba(34,94,74,0.5)',
+        goldHighlight: 'rgba(222,186,102,0.42)', contourColor: 'rgba(20,28,28,0.85)', contourWidth: 2.2, goldEdge: true, isHero: true, trees: true
+      })
+    }
+  ];
+
+  // =========================================================================
+  // 3. Poetic Living Elements: Silk Mist, Song Pavilion, Skiff, Cranes, Seal
+  // =========================================================================
+  function drawMistBand(yBase, amp, speed, t, alpha) {
+    ctx.save();
+    for (let i = 0; i < 6; i++) {
+      const mx = ((i * 420 - t * speed + 2400) % 2500) - 300;
+      const my = yBase + Math.sin(i * 1.7 + t * 0.6) * amp;
+      const rx = 280 + (i % 3) * 110;
+      const ry = 46 + (i % 2) * 24;
+      const g = ctx.createRadialGradient(mx, my, 12, mx, my, rx);
+      g.addColorStop(0, `rgba(243, 234, 210, ${alpha})`);
+      g.addColorStop(0.55, `rgba(235, 222, 192, ${alpha * 0.55})`);
+      g.addColorStop(1, 'rgba(229, 213, 176, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(mx, my, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawForegroundPromontory(xShift) {
+    // 6th Parallax Layer: Foreground rocky bank + Song Pavilion + Gnarled Pines
+    ctx.save();
+    ctx.translate(xShift, 0);
+
+    // Lower-left ochre/malachite foreground craggy cliff bank (organic Song rock slope)
+    ctx.beginPath();
+    ctx.moveTo(-120, 1020);
+    ctx.lineTo(-120, 865);
+    ctx.bezierCurveTo(20, 822, 130, 792, 235, 796);
+    ctx.bezierCurveTo(325, 800, 395, 822, 462, 858);
+    ctx.bezierCurveTo(518, 888, 565, 916, 650, 945);
+    ctx.bezierCurveTo(705, 964, 745, 995, 790, 1020);
+    ctx.closePath();
+    const bankG = ctx.createLinearGradient(0, 790, 0, 1010);
+    bankG.addColorStop(0, '#266350');
+    bankG.addColorStop(0.38, '#4F7753');
+    bankG.addColorStop(0.75, '#A67240');
+    bankG.addColorStop(1, '#84572D');
+    ctx.fillStyle = bankG;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(28, 40, 36, 0.78)';
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    // Subtle Song rock-face cun lines along foreground promontory
+    ctx.strokeStyle = 'rgba(30, 38, 34, 0.35)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(220, 828); ctx.quadraticCurveTo(310, 868, 415, 915);
+    ctx.moveTo(355, 835); ctx.quadraticCurveTo(445, 882, 545, 942);
+    ctx.moveTo(105, 845); ctx.quadraticCurveTo(195, 888, 285, 938);
+    ctx.stroke();
+
+    // Song Dynasty Waterfront Pavilion (飞檐水榭) on cliff
+    const px = 295, py = 808;
+    ctx.save();
+    ctx.translate(px, py);
+    // Stone terrace
+    ctx.fillStyle = '#C9B387';
+    ctx.strokeStyle = '#2B241B';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(-46, 2, 92, 12);
+    ctx.strokeRect(-46, 2, 92, 12);
+    // Vermilion columns
+    ctx.strokeStyle = '#8F2D22';
+    ctx.lineWidth = 3.2;
+    [-32, -11, 11, 32].forEach(cx => {
+      ctx.beginPath(); ctx.moveTo(cx, 2); ctx.lineTo(cx, -32); ctx.stroke();
+    });
+    // Wooden railing
+    ctx.strokeStyle = '#6E261E';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.moveTo(-36, -8); ctx.lineTo(36, -8); ctx.stroke();
+    // Swept double eaves roof (飞檐)
+    ctx.fillStyle = '#244A52';
+    ctx.strokeStyle = '#162629';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-58, -29);
+    ctx.quadraticCurveTo(-22, -36, 0, -52);
+    ctx.quadraticCurveTo(22, -36, 58, -29);
+    ctx.quadraticCurveTo(20, -24, 0, -26);
+    ctx.quadraticCurveTo(-20, -24, -58, -29);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Roof finial
+    ctx.fillStyle = '#C69D4F';
+    ctx.beginPath(); ctx.arc(0, -55, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Graceful Gnarled Ancient Pine (迎客古松) flanking left side of pavilion
+    ctx.save();
+    ctx.translate(155, 818);
+    ctx.strokeStyle = '#282018';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 12);
+    ctx.bezierCurveTo(-18, -32, 16, -68, -8, -118);
+    ctx.stroke();
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.moveTo(-2, -64);
+    ctx.quadraticCurveTo(44, -84, 78, -74);
+    ctx.moveTo(-4, -92);
+    ctx.quadraticCurveTo(-48, -108, -72, -96);
+    ctx.stroke();
+    // Layered malachite pine needle pads
+    const pads = [
+      [-10, -124, 38, 12], [38, -108, 32, 10], [72, -78, 34, 10],
+      [-58, -98, 32, 10], [-28, -84, 28, 9], [16, -92, 26, 8]
+    ];
+    for (const [cx, cy, rx, ry] of pads) {
+      ctx.fillStyle = '#1E5245';
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#337A63';
+      ctx.beginPath(); ctx.ellipse(cx - 2, cy - 2.5, rx * 0.78, ry * 0.65, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#152924';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawRiverAndSkiff(t) {
+    // Calm Song Silk River Water (y=835..985)
+    const waterG = ctx.createLinearGradient(0, 820, 0, 985);
+    waterG.addColorStop(0, 'rgba(229, 213, 176, 0.0)');
+    waterG.addColorStop(0.28, 'rgba(130, 168, 158, 0.24)');
+    waterG.addColorStop(0.7, 'rgba(92, 138, 134, 0.30)');
+    waterG.addColorStop(1, 'rgba(164, 138, 96, 0.22)');
+    ctx.fillStyle = waterG;
+    ctx.fillRect(0, 820, W, 170);
+
+    // Subtle classical Song water ripple lines (水波纹)
+    ctx.save();
+    ctx.strokeStyle = 'rgba(42, 74, 76, 0.22)';
+    ctx.lineWidth = 1.25;
+    for (let i = 0; i < 24; i++) {
+      const rx = ((i * 145 - t * (36 + (i % 3) * 14) + 2800) % 2100) - 100;
+      const ry = 852 + (i * 37) % 112;
+      const rw = 42 + (i % 4) * 26;
+      ctx.beginPath();
+      ctx.moveTo(rx, ry);
+      ctx.quadraticCurveTo(rx + rw * 0.5, ry - 2.2, rx + rw, ry);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Lone Wooden Skiff & Boatman (一叶扁舟)
+    const bx = 780 + t * 52;
+    const by = 905 + Math.sin(t * 2.2) * 3.2;
+    ctx.save();
+    ctx.translate(bx, by);
+
+    // Water wake ripples behind boat
+    ctx.strokeStyle = 'rgba(246, 238, 214, 0.52)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-48, 8);
+    ctx.quadraticCurveTo(-82, 10, -118, 7);
+    ctx.moveTo(-42, 12);
+    ctx.quadraticCurveTo(-74, 15, -104, 13);
+    ctx.stroke();
+
+    // Soft shadow under hull
+    ctx.fillStyle = 'rgba(26, 46, 48, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(0, 9, 44, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Boat hull
+    ctx.fillStyle = '#4B3624';
+    ctx.strokeStyle = '#1E1610';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(-44, -2);
+    ctx.quadraticCurveTo(0, 14, 48, -3);
+    ctx.quadraticCurveTo(26, 4, -28, 4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Woven bamboo canopy (乌篷)
+    ctx.fillStyle = '#9D7B4E';
+    ctx.beginPath();
+    ctx.moveTo(-14, 1);
+    ctx.quadraticCurveTo(-4, -18, 14, -16);
+    ctx.lineTo(18, 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Boatman silhouette with bamboo hat (蓑笠舟翁) & pole
+    ctx.fillStyle = '#2B2520';
+    ctx.beginPath();
+    ctx.arc(-22, -13, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-22, -9); ctx.lineTo(-24, 1); ctx.lineTo(-18, 1); ctx.closePath();
+    ctx.fill();
+    // Conical hat
+    ctx.fillStyle = '#C7A972';
+    ctx.beginPath();
+    ctx.moveTo(-31, -14); ctx.lineTo(-22, -20); ctx.lineTo(-13, -14); ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Oar/Pole
+    ctx.strokeStyle = '#2C231B';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-18, -8); ctx.lineTo(-42, 12);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFlyingBirds(t) {
+    ctx.save();
+    ctx.strokeStyle = '#232C2C';
+    ctx.lineWidth = 2.0;
+    ctx.lineCap = 'round';
+    const birds = [
+      [560, 240, 1.0, 0.0],
+      [608, 224, 0.85, 0.7],
+      [650, 248, 0.78, 1.4],
+      [522, 266, 0.72, 2.1],
+      [694, 232, 0.65, 2.8]
+    ];
+    for (const [bx, by, sc, ph] of birds) {
+      const x = bx + t * 56;
+      const y = by - t * 10 + Math.sin(t * 2.4 + ph) * 8;
+      const flap = Math.sin(t * 7.5 + ph * 2) * 5.5;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(sc, sc);
+      ctx.beginPath();
+      ctx.moveTo(-12, flap);
+      ctx.quadraticCurveTo(-5, -5 - flap * 0.4, 0, 0);
+      ctx.quadraticCurveTo(5, -5 - flap * 0.4, 12, flap);
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // Carved Vermilion Seal Stamp (朱红篆刻印章)
+  function drawVermilionSeal(cx, cy, size, text, alpha, scale) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+
+    const half = size / 2;
+    // Vermilion square seal with slight organic distressed edges
+    ctx.fillStyle = P.vermilion || '#B92B22';
+    ctx.beginPath();
+    ctx.roundRect(-half, -half, size, size, 4);
+    ctx.fill();
+
+    // Inner carved ivory border
+    ctx.strokeStyle = '#E8D9B5';
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(-half + 5, -half + 5, size - 10, size - 10);
+
+    // Carved seal characters
+    ctx.fillStyle = '#EFE3C4';
+    ctx.font = `700 ${Math.round(size * 0.40)}px 'SimSun', 'STSong', 'FangSong', 'NotoSansSC', serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const chars = Array.from(text);
+    if (chars.length >= 2) {
+      ctx.fillText(chars[0], 0, -size * 0.19);
+      ctx.fillText(chars[1], 0, size * 0.21);
+    } else {
+      ctx.fillText(text, 0, 2);
+    }
+
+    // Authentic subtle silk-grain stone distress flecks on seal
+    ctx.fillStyle = 'rgba(229, 213, 176, 0.34)';
+    for (let i = 0; i < 18; i++) {
+      const fx = -half + ((i * 29) % size);
+      const fy = -half + ((i * 41) % size);
+      ctx.fillRect(fx, fy, 2.2, 1.4);
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 4. Antique Brocade Scroll Borders & Wooden Roller (装裱绫边与檀木卷轴)
+  // =========================================================================
+  const TOP_BORDER = 74;
+  const BOT_BORDER = 74;
+
+  function drawScrollMounting() {
+    // Upper & Lower antique silk brocade strips
+    const drawStrip = (y, h) => {
+      const bg = ctx.createLinearGradient(0, y, 0, y + h);
+      bg.addColorStop(0, '#362B20');
+      bg.addColorStop(0.5, '#463829');
+      bg.addColorStop(1, '#2D231A');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, y, W, h);
+
+      // Subtle classical diamond brocade pattern
+      ctx.strokeStyle = 'rgba(196, 165, 106, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = -20; x < W + 40; x += 36) {
+        ctx.beginPath();
+        ctx.moveTo(x, y + h / 2);
+        ctx.lineTo(x + 18, y + 10);
+        ctx.lineTo(x + 36, y + h / 2);
+        ctx.lineTo(x + 18, y + h - 10);
+        ctx.closePath();
+        ctx.stroke();
+      }
+    };
+    drawStrip(0, TOP_BORDER);
+    drawStrip(H - BOT_BORDER, BOT_BORDER);
+
+    // Gilded mineral gold inner silk lines (泥金隔水线)
+    ctx.fillStyle = '#C3A25D';
+    ctx.fillRect(0, TOP_BORDER - 5, W, 2.5);
+    ctx.fillRect(0, TOP_BORDER + 2, W, 1.2);
+    ctx.fillRect(0, H - BOT_BORDER + 2.5, W, 2.5);
+    ctx.fillRect(0, H - BOT_BORDER - 3.2, W, 1.2);
+  }
+
+  function drawWoodenRoller(rx) {
+    if (rx >= W + 38) return;
+    // Right dark background behind unopened scroll
+    ctx.fillStyle = '#1E1711';
+    ctx.fillRect(rx, 0, W - rx, H);
+
+    // Cast soft shadow onto silk to the left of roller
+    const sh = ctx.createLinearGradient(rx - 52, 0, rx, 0);
+    sh.addColorStop(0, 'rgba(30, 22, 14, 0)');
+    sh.addColorStop(1, 'rgba(30, 22, 14, 0.42)');
+    ctx.fillStyle = sh;
+    ctx.fillRect(rx - 52, TOP_BORDER, 52, H - TOP_BORDER - BOT_BORDER);
+
+    // Cylindrical Rosewood Scroll Roller (雕花檀木画轴)
+    const rw = 42;
+    const rg = ctx.createLinearGradient(rx - rw / 2, 0, rx + rw / 2, 0);
+    rg.addColorStop(0, '#2C1B12');
+    rg.addColorStop(0.32, '#6E462C');
+    rg.addColorStop(0.55, '#8A5B3C');
+    rg.addColorStop(0.85, '#3E2517');
+    rg.addColorStop(1, '#1E110A');
+    ctx.fillStyle = rg;
+    ctx.fillRect(rx - rw / 2, 24, rw, H - 48);
+
+    // Jade/Brass roller end caps (轴头)
+    const drawCap = (cy) => {
+      const cg = ctx.createLinearGradient(rx - 26, 0, rx + 26, 0);
+      cg.addColorStop(0, '#6F5832');
+      cg.addColorStop(0.45, '#DFC384');
+      cg.addColorStop(1, '#584423');
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.roundRect(rx - 25, cy, 50, 32, 6);
+      ctx.fill();
+    };
+    drawCap(10);
+    drawCap(H - 42);
+  }
+
+  // =========================================================================
+  // 5. Right-Side Vertical Classical Colophon (竖排宋韵题跋)
+  // =========================================================================
+  function drawVerticalText(text, x, startY, stepY, font, color, alpha, letterRevealProg = 1) {
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const chars = Array.from(text);
+    chars.forEach((ch, i) => {
+      const charAlpha = clamp((letterRevealProg * chars.length - i * 0.72), 0, 1) * alpha;
+      if (charAlpha <= 0.01) return;
+      ctx.globalAlpha = charAlpha;
+      const yOff = (1 - charAlpha) * 8;
+      ctx.fillText(ch, x, startY + i * stepY + yOff);
+    });
+    ctx.restore();
+  }
+
+  function renderAt(t) {
+    t = clamp(Number(t) || 0, 0, DUR);
+
+    // Scroll unroll x position: starts at 74% open at t=0 so t=0.15s is richly panoramic,
+    // smoothly glides all the way open past W by t=1.65s!
+    const unroll = smooth(0.0, 1.65, t);
+    const rollerX = lerp(W * 0.76, W + 46, unroll);
+
+    // Clip visible scroll painting area
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, TOP_BORDER, Math.min(W, rollerX), H - TOP_BORDER - BOT_BORDER);
+    ctx.clip();
+
+    // 1. Aged Silk Background
+    ctx.drawImage(silkCanvas, 0, 0);
+
+    // Subtle warm sun haze in upper-left sky
+    const sunG = ctx.createRadialGradient(480, 210, 20, 480, 210, 520);
+    sunG.addColorStop(0, 'rgba(255, 246, 220, 0.42)');
+    sunG.addColorStop(1, 'rgba(255, 246, 220, 0)');
+    ctx.fillStyle = sunG;
+    ctx.fillRect(0, TOP_BORDER, W, H - TOP_BORDER - BOT_BORDER);
+
+    // 2. Draw 5 Parallax Mountain Ranges interwoven with drifting Silk Mist Bands
+    layers.forEach((lay, idx) => {
+      const xShift = -80 - t * lay.speed;
+      ctx.drawImage(lay.cv, xShift, lay.yOff);
+      if (idx === 0) drawMistBand(430, 14, 18, t, 0.56);
+      if (idx === 1) drawMistBand(540, 18, 28, t, 0.62);
+      if (idx === 2) drawMistBand(655, 16, 42, t, 0.58);
+      if (idx === 3) drawMistBand(765, 14, 56, t, 0.54);
+    });
+
+    // 3. Flying Ink Birds in upper sky
+    drawFlyingBirds(t);
+
+    // 4. Calm River Water + Lone Skiff
+    drawRiverAndSkiff(t);
+
+    // 5. Foreground 6th Parallax Promontory (Pavilion & Pines)
+    drawForegroundPromontory(-24 - t * 34);
+
+    // 6. Soft Silk Breathing Halo behind Right Colophon so typography reads like museum ink
+    const colReveal = smooth(1.25, 2.35, t);
+    const haloG = ctx.createLinearGradient(W - 430, 0, W, 0);
+    haloG.addColorStop(0, 'rgba(229, 213, 176, 0)');
+    haloG.addColorStop(0.45, `rgba(229, 213, 176, ${0.58 * colReveal})`);
+    haloG.addColorStop(1, `rgba(226, 209, 170, ${0.84 * colReveal})`);
+    ctx.fillStyle = haloG;
+    ctx.fillRect(W - 430, TOP_BORDER, 430, H - TOP_BORDER - BOT_BORDER);
+
+    // 7. Right-Side Vertical Classical Song Colophon
+    const titleProg = smooth(1.35, 2.85, t);
+    const subProg = smooth(2.05, 3.35, t);
+    const insProg = smooth(2.55, 3.55, t);
+
+    // Delicate vertical framing ink hairline beside title
+    if (colReveal > 0.02) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(146, 118, 72, ${0.42 * colReveal})`;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(W - 118, 175);
+      ctx.lineTo(W - 118, 175 + 485 * titleProg);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Main Vertical Title: 千里青绿
+    drawVerticalText(
+      P.title,
+      W - 178,
+      230,
+      108,
+      `700 84px 'STSong', 'Songti SC', 'SimSun', 'FangSong', 'NotoSansSC', serif`,
+      '#1C2522',
+      smooth(1.3, 1.8, t),
+      titleProg
+    );
+
+    // Secondary Vertical Subtitle: 见山见水·宋韵长卷
+    drawVerticalText(
+      P.subtitle,
+      W - 268,
+      238,
+      46,
+      `600 30px 'STSong', 'Songti SC', 'SimSun', 'FangSong', 'NotoSansSC', serif`,
+      '#2B4A48',
+      smooth(1.95, 2.45, t),
+      subProg
+    );
+
+    // Classical Inscription Column: 岁次丙午·焕影雅集
+    drawVerticalText(
+      P.inscription,
+      W - 322,
+      316,
+      32,
+      `500 20px 'FangSong', 'SimSun', 'NotoSansSC', serif`,
+      '#5B4A33',
+      smooth(2.45, 2.95, t),
+      insProg
+    );
+
+    // Vermilion Carved Seals stamping down before coverTime=3.9s
+    const sealAlpha = smooth(2.75, 3.25, t);
+    const sealScale = lerp(1.22, 1.0, smooth(2.75, 3.22, t));
+    drawVermilionSeal(W - 178, 678, 66, P.sealText || '焕影', sealAlpha, sealScale);
+    drawVermilionSeal(W - 322, 650, 42, P.sealSub || '青绿', smooth(3.05, 3.45, t), lerp(1.18, 1.0, smooth(3.05, 3.42, t)));
+
+    // Warm antique scroll edge vignette
+    const vig = ctx.createRadialGradient(W * 0.48, H * 0.5, 480, W * 0.5, H * 0.5, 1180);
+    vig.addColorStop(0, 'rgba(60, 42, 22, 0)');
+    vig.addColorStop(1, 'rgba(54, 38, 18, 0.24)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, TOP_BORDER, W, H - TOP_BORDER - BOT_BORDER);
+
+    ctx.restore();
+
+    // 8. Antique Silk Brocade Borders & Wooden Roller
+    drawScrollMounting();
+    drawWoodenRoller(rollerX);
+  }
+
+  renderAt(0);
+
+  let rafId = 0;
+  let playing = !window.location.search.includes('render=1');
+  const startMs = performance.now();
+  function loop(now) {
+    if (!playing || window.__RENDER_MODE__) return;
+    renderAt(((now - startMs) / 1000) % DUR);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.__timelines = {
+    main: {
+      duration: DUR,
+      seek(t) {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        renderAt(t);
+      },
+      pause() {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+    }
+  };
+  if (playing) rafId = requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<link rel="icon" href="data:," />
+<title>粘土定格动画12帧手作质感</title>
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #EFE0C9;
+    font-family: 'NotoSansSC', sans-serif;
+  }
+  #wrap {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+  }
+  canvas#gl {
+    display: block;
+    width: 1920px;
+    height: 1080px;
+  }
+  canvas#hud {
+    position: absolute;
+    left: 0; top: 0;
+    width: 1920px;
+    height: 1080px;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <canvas id="hud" width="1920" height="1080"></canvas>
+</div>
+<script src="../../../../shared/lib/three.min.js"></script>
+<script>
+(() => {
+  const W = 1920, H = 1080;
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothstep = (e0, e1, x) => {
+    const t = clamp((x - e0) / (e1 - e0), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+  const easeOutBack = (x) => {
+    const t = clamp(x, 0, 1);
+    const c1 = 1.75, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+
+  // Procedural macro fingerprint + micro-dimple bumpMap texture for polymer clay
+  function createClayBumpTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    const rand = mulberry32(230101);
+
+    g.fillStyle = '#808080';
+    g.fillRect(0, 0, 512, 512);
+
+    // Subtle soft lumpy clay dimples
+    for (let i = 0; i < 65; i++) {
+      const x = rand() * 512, y = rand() * 512, r = 18 + rand() * 55;
+      const v = rand() > 0.5 ? 168 : 88;
+      const rg = g.createRadialGradient(x, y, 2, x, y, r);
+      rg.addColorStop(0, `rgba(${v},${v},${v},0.32)`);
+      rg.addColorStop(1, 'rgba(128,128,128,0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+
+    // Concentric swirling thumbprint ridges (微距指纹凹凸纹!)
+    for (let p = 0; p < 14; p++) {
+      const cx = rand() * 512, cy = rand() * 512;
+      const rxScale = 0.72 + rand() * 0.45;
+      const ang = rand() * Math.PI;
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(ang);
+      g.scale(rxScale, 1);
+      for (let r = 8; r < 95; r += 6.2) {
+        g.strokeStyle = 'rgba(225,225,225,0.28)';
+        g.lineWidth = 2.2;
+        g.beginPath();
+        g.arc(0, 0, r, 0, Math.PI * 2);
+        g.stroke();
+
+        g.strokeStyle = 'rgba(42,42,42,0.24)';
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.arc(1.2, 1.2, r + 2.4, 0, Math.PI * 2);
+        g.stroke();
+      }
+      g.restore();
+    }
+
+    // Fine matte clay mineral grain
+    const img = g.getImageData(0, 0, 512, 512);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const n = (rand() - 0.5) * 26;
+      img.data[i] = clamp(img.data[i] + n, 0, 255);
+      img.data[i+1] = clamp(img.data[i+1] + n, 0, 255);
+      img.data[i+2] = clamp(img.data[i+2] + n, 0, 255);
+    }
+    g.putImageData(img, 0, 0);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2.2, 2.2);
+    return tex;
+  }
+
+  // Hand-pinched organic vertex displacement for any Three.js BufferGeometry
+  function pinchGeometry(geo, amount = 0.055, freq = 3.1, seed = 1) {
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const n = Math.sin(x * freq + seed * 1.7) * Math.cos(y * freq * 1.15 - seed) * Math.sin(z * freq * 0.9 + seed * 2.3)
+              + 0.45 * Math.cos((x + y) * freq * 1.8 + seed * 3.1);
+      const len = Math.hypot(x, y, z) || 1;
+      pos.setXYZ(i, x + (x / len) * n * amount, y + (y / len) * n * amount, z + (z / len) * n * amount);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  // Create sculpted 3D clay title plaque texture (chunky molded polymer clay letters!)
+  function createClayTitleTextures(cfg) {
+    const w = 1024, h = 340;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    const rand = mulberry32(239944);
+
+    // Warm cream sculpted clay slab background
+    const bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#FAF0DF');
+    bg.addColorStop(0.5, '#F3E4CC');
+    bg.addColorStop(1, '#E6D0B0');
+    g.fillStyle = bg;
+    g.fillRect(0, 0, w, h);
+
+    // Subtle organic speckles & clay marbling
+    for (let i = 0; i < 420; i++) {
+      g.fillStyle = rand() > 0.5 ? 'rgba(195,155,112,0.16)' : 'rgba(255,250,240,0.35)';
+      g.beginPath();
+      g.arc(rand() * w, rand() * h, 1.2 + rand() * 3.5, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    // Hand-rolled terracotta clay border coil around slab
+    g.strokeStyle = '#DE674C';
+    g.lineWidth = 18;
+    g.lineJoin = 'round';
+    g.strokeRect(20, 20, w - 40, h - 40);
+    g.strokeStyle = 'rgba(255, 224, 198, 0.55)';
+    g.lineWidth = 4;
+    g.strokeRect(15, 15, w - 30, h - 30);
+
+    // Cute colorful clay pin-dots in corners
+    const pinColors = ['#E26A4F', '#F5CA5C', '#74A882', '#4B6D9A'];
+    const pins = [[56, 56], [w - 56, 56], [56, h - 56], [w - 56, h - 56]];
+    pins.forEach(([px, py], idx) => {
+      g.fillStyle = 'rgba(80, 42, 24, 0.25)';
+      g.beginPath(); g.arc(px + 3, py + 4, 14, 0, Math.PI * 2); g.fill();
+      g.fillStyle = pinColors[idx];
+      g.beginPath(); g.arc(px, py, 14, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.45)';
+      g.beginPath(); g.arc(px - 4, py - 4, 4.5, 0, Math.PI * 2); g.fill();
+    });
+
+    // Chunky sculpted multi-color clay letters for「手作定格」
+    const chars = (cfg.title || '手作定格').split('');
+    const letterCols = ['#DE6449', '#5A956B', '#E5B23A', '#446896'];
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.font = "900 144px 'NotoSansSC', sans-serif";
+    const span = w - 280;
+    const step = span / Math.max(1, chars.length);
+    const startX = 140 + step / 2;
+
+    chars.forEach((ch, idx) => {
+      const lx = startX + idx * step;
+      const ly = 138 + (idx % 2 === 0 ? -4 : 4);
+      const col = letterCols[idx % letterCols.length];
+
+      // Deep clay drop shadow onto slab
+      g.save();
+      g.translate(lx, ly);
+      g.rotate((idx % 2 === 0 ? -0.045 : 0.045));
+      g.fillStyle = 'rgba(98, 58, 32, 0.34)';
+      g.fillText(ch, 7, 10);
+
+      // Thick rounded clay stroke silhouette (makes font look puffy & molded!)
+      g.lineJoin = 'round';
+      g.lineWidth = 18;
+      g.strokeStyle = col;
+      g.strokeText(ch, 0, 0);
+
+      // Main clay color body
+      g.fillStyle = col;
+      g.fillText(ch, 0, 0);
+
+      // Soft warm studio top-left highlight bevel on clay letters
+      g.fillStyle = 'rgba(255, 250, 236, 0.36)';
+      g.fillText(ch, -3.5, -4.5);
+
+      // Matte clay core re-fill slightly smaller feel
+      g.fillStyle = col;
+      g.globalAlpha = 0.72;
+      g.fillText(ch, 0.5, 0.5);
+      g.restore();
+    });
+
+    // Subtitle embossed clay strip below main title
+    g.font = "700 34px 'NotoSansSC', sans-serif";
+    g.fillStyle = '#6D4A35';
+    g.fillText(cfg.subtitle || '12帧软陶粘土微缩剧场 · 匠心塑形', w / 2, 268);
+
+    const colorTex = new THREE.CanvasTexture(c);
+    colorTex.colorSpace = THREE.SRGBColorSpace;
+    return colorTex;
+  }
+
+  async function init() {
+    let cfg = {
+      title: '手作定格',
+      subtitle: '12帧软陶粘土微缩剧场 · 匠心塑形',
+      badge: '12 FPS · 粘土定格',
+      duration: 5.5,
+      coverTime: 3.8
+    };
+    try {
+      const res = await fetch('./params.json');
+      if (res.ok) cfg = { ...cfg, ...(await res.json()) };
+    } catch (_) {}
+
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+    const glCanvas = document.getElementById('gl');
+    const hudCanvas = document.getElementById('hud');
+    const hctx = hudCanvas.getContext('2d');
+
+    const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(W, H, false);
+    renderer.setPixelRatio(1);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#EFE0CA');
+    scene.fog = new THREE.Fog('#EFE0CA', 18, 42);
+
+    const camera = new THREE.PerspectiveCamera(34, W / H, 0.1, 100);
+    camera.position.set(0, 3.8, 13.5);
+    camera.lookAt(0, 1.45, 0);
+
+    // Warm Stop-Motion Tabletop Softbox Studio Lighting Rig
+    const hemi = new THREE.HemisphereLight('#FFF8EC', '#D6B18F', 0.85);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight('#FFF5E0', 1.75);
+    keyLight.position.set(6.5, 11.5, 8.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 2;
+    keyLight.shadow.camera.far = 30;
+    keyLight.shadow.camera.left = -9;
+    keyLight.shadow.camera.right = 9;
+    keyLight.shadow.camera.top = 8;
+    keyLight.shadow.camera.bottom = -6;
+    keyLight.shadow.bias = -0.0005;
+    keyLight.shadow.radius = 4;
+    scene.add(keyLight);
+
+    // Warm peach bounce/subsurface rim light from back-left
+    const rimLight = new THREE.DirectionalLight('#FFC99E', 0.72);
+    rimLight.position.set(-7.5, 5.5, -5.0);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.PointLight('#FFE8C8', 0.55, 22);
+    fillLight.position.set(-4.5, 3.5, 7.0);
+    scene.add(fillLight);
+
+    // Shared procedural fingerprint clay bumpMap
+    const clayBump = createClayBumpTexture();
+    function makeClayMat(hex, bumpScale = 0.055, roughness = 0.80) {
+      return new THREE.MeshStandardMaterial({
+        color: new THREE.Color(hex),
+        roughness,
+        metalness: 0.02,
+        bumpMap: clayBump,
+        bumpScale
+      });
+    }
+
+    // 1. Studio Cyclorama & Sculpted Clay Hill Stage (always full & warm from t=0!)
+    const floorMat = makeClayMat('#EAD7BC', 0.03, 0.88);
+    const floorGeo = new THREE.PlaneGeometry(54, 44, 32, 32);
+    floorGeo.rotateX(-Math.PI / 2);
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.position.y = -0.05;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Curved seamless studio paper backdrop sweep
+    const backWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(24, 24, 22, 32, 1, true, Math.PI * 0.65, Math.PI * 0.7),
+      new THREE.MeshStandardMaterial({ color: '#F3E5D0', roughness: 0.94, side: THREE.BackSide })
+    );
+    backWall.position.set(0, 9.5, 6);
+    scene.add(backWall);
+
+    // Sculpted sage-green clay hill mound in center (low & broad so mushrooms & title plaque sit cleanly ON TOP!)
+    const hillGeo = pinchGeometry(new THREE.SphereGeometry(6.8, 36, 22, 0, Math.PI * 2, 0, Math.PI * 0.42), 0.12, 1.4, 7);
+    const hill = new THREE.Mesh(hillGeo, makeClayMat('#8AB38A', 0.06, 0.82));
+    hill.scale.set(1.26, 0.14, 0.82);
+    hill.position.set(0, -0.64, -0.4);
+    hill.receiveShadow = true;
+    hill.castShadow = true;
+    scene.add(hill);
+
+    // Secondary warm biscuit clay foreground mounds
+    const mound2Geo = pinchGeometry(new THREE.SphereGeometry(3.4, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.45), 0.08, 1.8, 13);
+    const mound2 = new THREE.Mesh(mound2Geo, makeClayMat('#DFC39F', 0.05, 0.84));
+    mound2.scale.set(1.5, 0.11, 0.9);
+    mound2.position.set(-4.4, -0.22, 1.8);
+    mound2.receiveShadow = true;
+    scene.add(mound2);
+
+    const mound3 = new THREE.Mesh(mound2Geo, makeClayMat('#DFC39F', 0.05, 0.84));
+    mound3.scale.set(1.4, 0.11, 0.85);
+    mound3.position.set(4.6, -0.22, 1.6);
+    mound3.receiveShadow = true;
+    scene.add(mound3);
+
+    // 2. Charming Miniature Clay Trees & Spotted Mushrooms flanking the stage (present at t=0.15!)
+    function makeClayTree(x, z, sc, foliageHex, seed) {
+      const grp = new THREE.Group();
+      const trunk = new THREE.Mesh(
+        pinchGeometry(new THREE.CylinderGeometry(0.16, 0.24, 1.15, 12, 6), 0.025, 4.5, seed),
+        makeClayMat('#9B6B49', 0.05, 0.85)
+      );
+      trunk.position.y = 0.52;
+      trunk.castShadow = true; trunk.receiveShadow = true;
+      grp.add(trunk);
+
+      const crown1 = new THREE.Mesh(
+        pinchGeometry(new THREE.SphereGeometry(0.68, 18, 14), 0.06, 3.6, seed + 1),
+        makeClayMat(foliageHex, 0.06, 0.78)
+      );
+      crown1.position.set(0, 1.38, 0);
+      crown1.scale.set(1.05, 0.94, 1.0);
+      crown1.castShadow = true; crown1.receiveShadow = true;
+      grp.add(crown1);
+
+      const crown2 = new THREE.Mesh(
+        pinchGeometry(new THREE.SphereGeometry(0.46, 16, 12), 0.05, 4.0, seed + 2),
+        makeClayMat(foliageHex, 0.06, 0.78)
+      );
+      crown2.position.set(0.36, 1.16, 0.14);
+      crown2.castShadow = true;
+      grp.add(crown2);
+
+      grp.position.set(x, 0.05, z);
+      grp.scale.setScalar(sc);
+      scene.add(grp);
+      return grp;
+    }
+
+    function makeClayMushroom(x, z, sc, capHex, seed) {
+      const grp = new THREE.Group();
+      const stem = new THREE.Mesh(
+        pinchGeometry(new THREE.CylinderGeometry(0.16, 0.23, 0.56, 12, 5), 0.022, 5, seed),
+        makeClayMat('#F7EBDA', 0.04, 0.82)
+      );
+      stem.position.y = 0.28;
+      stem.castShadow = true; stem.receiveShadow = true;
+      grp.add(stem);
+
+      const cap = new THREE.Mesh(
+        pinchGeometry(new THREE.SphereGeometry(0.48, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), 0.04, 4.2, seed + 3),
+        makeClayMat(capHex, 0.06, 0.74)
+      );
+      cap.position.y = 0.44;
+      cap.castShadow = true; cap.receiveShadow = true;
+      grp.add(cap);
+
+      // Tiny cream clay spots pinched onto cap
+      const spotMat = makeClayMat('#FFF6E8', 0.03, 0.8);
+      const spotCoords = [[0.24, 0.72, 0.18], [-0.22, 0.70, 0.2], [0.02, 0.86, 0.15], [-0.08, 0.68, -0.28]];
+      for (const [sx, sy, sz] of spotCoords) {
+        const sp = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), spotMat);
+        sp.position.set(sx, sy, sz);
+        sp.scale.set(1, 0.5, 1);
+        grp.add(sp);
+      }
+      grp.position.set(x, 0.16, z);
+      grp.scale.setScalar(sc);
+      scene.add(grp);
+      return grp;
+    }
+
+    const props = [
+      makeClayTree(-5.2, -1.6, 1.18, '#689A74', 11),
+      makeClayTree(-4.1, -2.8, 0.92, '#83B389', 12),
+      makeClayTree(5.3, -1.4, 1.15, '#6A9B76', 13),
+      makeClayTree(4.2, -2.7, 0.90, '#90BC8E', 14),
+      makeClayMushroom(-4.2, 1.55, 1.12, '#E26A4F', 21),
+      makeClayMushroom(-3.25, 2.25, 0.78, '#E896A0', 22),
+      makeClayMushroom(4.35, 1.45, 1.08, '#E26A4F', 23),
+      makeClayMushroom(3.35, 2.15, 0.74, '#F2BE4E', 24)
+    ];
+
+    // Tiny colorful scattered clay pebbles & clay flowers perched visibly ON the meadow!
+    const pebbleCols = ['#E26A4F', '#F5CA5C', '#74A882', '#4B6D9A', '#E695A2'];
+    const pRand = mulberry32(2388);
+    for (let i = 0; i < 20; i++) {
+      const peb = new THREE.Mesh(
+        pinchGeometry(new THREE.SphereGeometry(0.14 + pRand() * 0.10, 10, 8), 0.02, 6, i),
+        makeClayMat(pebbleCols[i % pebbleCols.length], 0.04, 0.78)
+      );
+      peb.scale.set(1.2, 0.55, 0.95);
+      const px = (pRand() - 0.5) * 9.8;
+      const pz = 1.0 + pRand() * 2.8;
+      peb.position.set(px, 0.25, pz);
+      peb.castShadow = true; peb.receiveShadow = true;
+      scene.add(peb);
+    }
+
+    // 3. Four-Band Hand-Rolled Clay Rainbow Arch (molded progressively from bouncing clay balls!)
+    const archSpecs = [
+      { radius: 3.15, tube: 0.34, color: '#E26A4F', z: -0.95, delay: 0.05, ballStartX: -4.8 },
+      { radius: 2.52, tube: 0.33, color: '#F5CA5C', z: -0.88, delay: 0.28, ballStartX: -4.2 },
+      { radius: 1.90, tube: 0.32, color: '#74A882', z: -0.81, delay: 0.50, ballStartX: 4.3 },
+      { radius: 1.30, tube: 0.30, color: '#4B6D9A', z: -0.74, delay: 0.72, ballStartX: 4.9 }
+    ];
+
+    const archObjs = archSpecs.map((sp, idx) => {
+      // Half-torus arch built from segments we reveal via scale/rotation pop
+      const geo = pinchGeometry(new THREE.TorusGeometry(sp.radius, sp.tube, 18, 44, Math.PI), 0.045, 3.2, 30 + idx);
+      const mat = makeClayMat(sp.color, 0.065, 0.76);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, 0.68, sp.z);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+
+      // Corresponding bouncing clay ball that rolls in and "molds" into the arch!
+      const ballGeo = pinchGeometry(new THREE.SphereGeometry(0.46, 18, 14), 0.04, 4.2, 40 + idx);
+      const ball = new THREE.Mesh(ballGeo, mat);
+      ball.castShadow = true;
+      ball.receiveShadow = true;
+      scene.add(ball);
+
+      return { ...sp, mesh, ball };
+    });
+
+    // 4. Sculpted Puffy Clay Clouds flanking rainbow base
+    function buildClayCloud(x, y, z, sc, seed) {
+      const grp = new THREE.Group();
+      const mat = makeClayMat('#FAF3E6', 0.055, 0.80);
+      const puffs = [
+        [0, 0.15, 0, 0.72],
+        [-0.62, -0.04, 0.08, 0.54],
+        [0.64, -0.02, 0.05, 0.56],
+        [-0.28, 0.46, -0.05, 0.48],
+        [0.32, 0.44, 0.06, 0.50]
+      ];
+      puffs.forEach(([px, py, pz, pr], i) => {
+        const m = new THREE.Mesh(
+          pinchGeometry(new THREE.SphereGeometry(pr, 16, 12), 0.045, 3.6, seed + i),
+          mat
+        );
+        m.position.set(px, py, pz);
+        m.castShadow = true; m.receiveShadow = true;
+        grp.add(m);
+      });
+      grp.position.set(x, y, z);
+      grp.userData = { baseY: y, baseScale: sc };
+      scene.add(grp);
+      return grp;
+    }
+
+    const cloudL = buildClayCloud(-3.15, 0.86, -0.2, 1.05, 61);
+    const cloudR = buildClayCloud(3.15, 0.86, -0.2, 1.02, 71);
+    const cloudTopL = buildClayCloud(-4.5, 3.65, -2.6, 0.72, 81);
+
+    // 5. Smiling Chunky Clay Sun behind upper-right rainbow
+    const sunGroup = new THREE.Group();
+    const sunCore = new THREE.Mesh(
+      pinchGeometry(new THREE.SphereGeometry(0.76, 20, 16), 0.045, 3.5, 91),
+      makeClayMat('#F8C548', 0.055, 0.74)
+    );
+    sunCore.scale.set(1, 1, 0.58);
+    sunCore.castShadow = true;
+    sunGroup.add(sunCore);
+
+    // Cute clay dot eyes & rosy cheeks on sun
+    const eyeMat = makeClayMat('#3A251B', 0.02, 0.65);
+    const cheekMat = makeClayMat('#E87D74', 0.02, 0.78);
+    for (const sx of [-0.22, 0.22]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), eyeMat);
+      eye.position.set(sx, 0.1, 0.43);
+      sunGroup.add(eye);
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 8), cheekMat);
+      cheek.position.set(sx * 1.55, -0.06, 0.40);
+      cheek.scale.set(1.1, 0.75, 0.5);
+      sunGroup.add(cheek);
+    }
+    // Clay smile noodle
+    const smile = new THREE.Mesh(
+      new THREE.TorusGeometry(0.15, 0.036, 8, 16, Math.PI),
+      eyeMat
+    );
+    smile.rotation.z = Math.PI;
+    smile.position.set(0, -0.04, 0.43);
+    sunGroup.add(smile);
+
+    // 10 pinched clay sun rays
+    const rayMat = makeClayMat('#F2A63C', 0.05, 0.76);
+    const sunRays = new THREE.Group();
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2;
+      const ray = new THREE.Mesh(
+        pinchGeometry(new THREE.ConeGeometry(0.16, 0.44, 10), 0.02, 5, 100 + i),
+        rayMat
+      );
+      ray.position.set(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0);
+      ray.rotation.z = a - Math.PI / 2;
+      ray.castShadow = true;
+      sunRays.add(ray);
+    }
+    sunGroup.add(sunRays);
+    sunGroup.position.set(3.65, 3.62, -1.85);
+    scene.add(sunGroup);
+
+    // 6. Cute Little Sculpted Clay Bird / Studio Buddy sitting atop the rainbow!
+    const buddyGroup = new THREE.Group();
+    const bBody = new THREE.Mesh(
+      pinchGeometry(new THREE.SphereGeometry(0.46, 18, 14), 0.035, 4.2, 120),
+      makeClayMat('#E893A0', 0.055, 0.76)
+    );
+    bBody.scale.set(1.0, 0.92, 1.08);
+    bBody.castShadow = true;
+    buddyGroup.add(bBody);
+    const bBeak = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.24, 10), makeClayMat('#F5C146', 0.03, 0.75));
+    bBeak.rotation.x = Math.PI / 2;
+    bBeak.position.set(0, 0.02, 0.52);
+    buddyGroup.add(bBeak);
+    for (const ex of [-0.17, 0.17]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), eyeMat);
+      eye.position.set(ex, 0.14, 0.41);
+      buddyGroup.add(eye);
+      const wing = new THREE.Mesh(pinchGeometry(new THREE.SphereGeometry(0.22, 12, 10), 0.02, 4, 125), makeClayMat('#DE7B8B', 0.04, 0.78));
+      wing.scale.set(0.55, 0.8, 1.1);
+      wing.position.set(ex * 2.75, -0.02, 0);
+      buddyGroup.add(wing);
+    }
+    buddyGroup.position.set(0, 4.42, -0.95);
+    scene.add(buddyGroup);
+
+    // 7. 3D Sculpted Clay Title Tablet Plaque (pops up cleanly in center foreground!)
+    const plaqueGroup = new THREE.Group();
+    const titleTex = createClayTitleTextures(cfg);
+    const plaqueSideMat = makeClayMat('#E4CEAE', 0.055, 0.80);
+    const plaqueFrontMat = new THREE.MeshStandardMaterial({
+      map: titleTex,
+      roughness: 0.76,
+      metalness: 0.02,
+      bumpMap: clayBump,
+      bumpScale: 0.038
+    });
+    const plaqueMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(5.6, 1.88, 0.36, 16, 6, 2),
+      [plaqueSideMat, plaqueSideMat, plaqueSideMat, plaqueSideMat, plaqueFrontMat, plaqueSideMat]
+    );
+    plaqueMesh.castShadow = true;
+    plaqueMesh.receiveShadow = true;
+    plaqueGroup.add(plaqueMesh);
+
+    // Two little wooden-clay dowel stilts holding the miniature title plaque in the clay hill!
+    for (const sx of [-1.75, 1.75]) {
+      const post = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.11, 0.14, 1.15, 10),
+        makeClayMat('#B27F58', 0.04, 0.84)
+      );
+      post.position.set(sx, -1.15, -0.05);
+      post.castShadow = true;
+      plaqueGroup.add(post);
+    }
+    plaqueGroup.position.set(0, 1.38, 1.55);
+    scene.add(plaqueGroup);
+
+    // Minimal handmade stop-motion HUD badge & subtle warm studio vignette on 2D overlay canvas
+    function drawOverlay(t, stepIdx) {
+      hctx.clearRect(0, 0, W, H);
+      // Warm soft vignette
+      const vig = hctx.createRadialGradient(W/2, H/2, 620, W/2, H/2, 1260);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(1, 'rgba(62, 36, 18, 0.24)');
+      hctx.fillStyle = vig;
+      hctx.fillRect(0, 0, W, H);
+
+    // Cute miniature studio clapper / stop-motion frame pill top-right (clear sky!)
+      const pw = 310, ph = 52;
+      const px = W - pw - 54, py = 46;
+      hctx.save();
+      hctx.fillStyle = 'rgba(250, 241, 224, 0.88)';
+      hctx.strokeStyle = '#DE674C';
+      hctx.lineWidth = 3;
+      hctx.beginPath();
+      hctx.roundRect(px, py, pw, ph, 26);
+      hctx.fill();
+      hctx.stroke();
+
+      // Blinking studio REC clay dot (ticks at 12fps)
+      hctx.fillStyle = (Math.floor(stepIdx / 6) % 2 === 0) ? '#E2533D' : '#F3A28E';
+      hctx.beginPath();
+      hctx.arc(px + 28, py + ph / 2, 7.5, 0, Math.PI * 2);
+      hctx.fill();
+
+      hctx.fillStyle = '#573624';
+      hctx.font = "800 22px 'NotoSansSC', sans-serif";
+      hctx.textBaseline = 'middle';
+      hctx.textAlign = 'left';
+      const frameStr = String(stepIdx + 1).padStart(2, '0');
+      hctx.fillText(`${cfg.badge || '12 FPS · 粘土定格'}  #${frameStr}`, px + 46, py + ph / 2 + 1);
+      hctx.restore();
+    }
+
+    function renderAt(tRaw) {
+      const dur = cfg.duration || 5.5;
+      const t = clamp(tRaw, 0, dur);
+
+      // HARD 12 FPS STOP-MOTION QUANTIZATION!
+      const stepIdx = Math.floor(t * 12);
+      const qt = stepIdx / 12;
+      const qp = qt / dur;
+
+      // Deterministic subtle animator fingerprint texture shift per 1/12s stop-motion frame!
+      const fRand = mulberry32(23000 + stepIdx * 137);
+      clayBump.offset.set((fRand() - 0.5) * 0.06, (fRand() - 0.5) * 0.06);
+
+      // Gentle 12fps quantized camera dolly & slight orbital showcase
+      const camAng = lerp(-0.16, 0.12, smoothstep(0, 1, qp));
+      const camDist = lerp(13.6, 12.1, smoothstep(0, 1, qp));
+      camera.position.set(
+        Math.sin(camAng) * camDist,
+        lerp(4.0, 3.15, smoothstep(0, 1, qp)) + (fRand() - 0.5) * 0.025,
+        Math.cos(camAng) * camDist
+      );
+      camera.lookAt(0, 1.65, 0);
+
+      // Animate bouncing clay balls -> molding into 4-band clay rainbow arch!
+      archObjs.forEach((a, idx) => {
+        // Ball bounce phase: rolls in & bounces across stage before morphing into arch
+        const bDur = 0.95;
+        const bProg = clamp((qt + 0.25 - a.delay) / bDur, 0, 1);
+        const targetX = a.ballStartX < 0 ? -a.radius : a.radius;
+
+        if (bProg < 1) {
+          a.ball.visible = true;
+          const bx = lerp(a.ballStartX, targetX, bProg);
+          const bounces = 3;
+          const bounceWave = Math.abs(Math.sin(bProg * Math.PI * bounces));
+          const by = 0.46 + bounceWave * (2.1 * (1 - bProg * 0.45));
+          a.ball.position.set(bx, by, a.z + 0.3);
+          a.ball.rotation.z = -bx * 1.4;
+          // Exaggerated stop-motion squash & stretch
+          const squash = bounceWave < 0.18 ? 0.72 : (1 + bounceWave * 0.22);
+          a.ball.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
+        } else {
+          a.ball.visible = false;
+        }
+
+        // Arch pops & extrudes upward out of the clay hill right as ball lands
+        const aProg = clamp((qt - (a.delay + 0.55)) / 0.85, 0, 1);
+        const pop = easeOutBack(aProg);
+        a.mesh.visible = aProg > 0.02;
+        const wobble = Math.sin(qt * 5.0 + idx * 1.1) * 0.015;
+        a.mesh.scale.set(Math.max(0.01, pop), Math.max(0.01, pop + wobble), Math.max(0.01, pop));
+        a.mesh.rotation.z = (fRand() - 0.5) * 0.016;
+      });
+
+      // Puffy clay clouds pop up with rubbery overshoot & gentle stop-motion bob
+      const cProgL = easeOutBack(clamp((qt - 0.85) / 0.75, 0, 1));
+      const cProgR = easeOutBack(clamp((qt - 1.05) / 0.75, 0, 1));
+      const cProgT = easeOutBack(clamp((qt - 0.45) / 0.75, 0, 1));
+      [
+        [cloudL, cProgL, 0],
+        [cloudR, cProgR, 1.5],
+        [cloudTopL, cProgT, 3.0]
+      ].forEach(([cl, pr, ph]) => {
+        const s = Math.max(0.001, pr * cl.userData.baseScale);
+        cl.scale.set(s * (1 + Math.sin(qt * 4 + ph) * 0.03), s * (1 - Math.sin(qt * 4 + ph) * 0.03), s);
+        cl.position.y = cl.userData.baseY + Math.sin(qt * 3.2 + ph) * 0.08;
+      });
+
+      // Smiling clay sun rises early so frame 1 is already joyful & rich!
+      const sunProg = easeOutBack(clamp((qt + 0.35) / 1.05, 0, 1));
+      sunGroup.scale.setScalar(Math.max(0.001, sunProg));
+      sunGroup.position.y = lerp(2.1, 3.72, clamp(sunProg, 0, 1)) + Math.sin(qt * 2.8) * 0.07;
+      sunRays.rotation.z = qt * 0.55;
+
+      // Cute clay buddy hops onto top of rainbow!
+      const budProg = easeOutBack(clamp((qt - 1.35) / 0.75, 0, 1));
+      buddyGroup.scale.setScalar(Math.max(0.001, budProg));
+      const hop = Math.abs(Math.sin(qt * 5.2)) * 0.22;
+      buddyGroup.position.y = 4.42 + hop;
+      buddyGroup.rotation.y = Math.sin(qt * 2.4) * 0.28;
+
+      // Miniature trees & mushrooms subtly wiggle in stop-motion rhythm
+      props.forEach((pr, idx) => {
+        pr.rotation.z = Math.sin(qt * 3.2 + idx * 0.9) * 0.04;
+      });
+
+      // 3D Sculpted Clay Title Plaque springs cleanly ABOVE the meadow (zero clipping of subtitle or bottom border!)
+      const titleProg = clamp((qt - 1.55) / 0.95, 0, 1);
+      const tPop = easeOutBack(titleProg);
+      plaqueGroup.visible = titleProg > 0.01;
+      plaqueGroup.scale.set(
+        Math.max(0.001, tPop),
+        Math.max(0.001, tPop * (1 + Math.sin(qt * 4.5) * 0.012)),
+        Math.max(0.001, tPop)
+      );
+      plaqueGroup.position.y = lerp(-0.8, 1.62, clamp(tPop, 0, 1.05));
+      plaqueGroup.rotation.y = Math.sin(qt * 1.8) * 0.045;
+      plaqueGroup.rotation.x = -0.05 + (fRand() - 0.5) * 0.012;
+
+      renderer.render(scene, camera);
+      drawOverlay(t, stepIdx);
+    }
+
+    renderAt(0);
+
+    let rafId = null;
+    window.__timelines = {
+      main: {
+        duration: cfg.duration || 5.5,
+        seek(sec) { renderAt(sec); },
+        pause() { if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+      }
+    };
+
+    const isRender = new URLSearchParams(location.search).get('render') === '1';
+    if (!isRender) {
+      let start = performance.now();
+      const loop = (now) => {
+        if (window.__RENDER_MODE__) return;
+        renderAt(((now - start) / 1000) % (cfg.duration || 5.5));
+        rafId = requestAnimationFrame(loop);
+      };
+      rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  init();
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

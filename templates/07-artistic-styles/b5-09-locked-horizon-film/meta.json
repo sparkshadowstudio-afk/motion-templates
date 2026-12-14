@@ -1,0 +1,17 @@
+{
+  "rank": 129,
+  "slug": "b5-09-locked-horizon-film",
+  "title_zh": "锁定地平线万物硬切发布电影",
+  "subtitleTag": "锁定地平线片",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 4.2,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
+  "hasStyleBible": true
+}

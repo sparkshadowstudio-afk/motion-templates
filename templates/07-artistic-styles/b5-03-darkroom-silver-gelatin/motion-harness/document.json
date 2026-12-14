@@ -1,0 +1,30 @@
+{
+  "version": 2,
+  "compositionId": "b5-03-darkroom-silver-gelatin",
+  "revision": 0,
+  "rootInstanceId": "5cfa0444-a0d5-55bc-9f6e-02485b953202",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "5cfa0444-a0d5-55bc-9f6e-02485b953202": {
+      "componentId": "b5-03-darkroom-silver-gelatin-scene",
+      "values": {
+        "title": "银盐显影",
+        "subtitle": "光影留存",
+        "developer": 1,
+        "wave": 1,
+        "grain": 1,
+        "safelight": "#ff3518",
+        "lightAt": 3.18
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

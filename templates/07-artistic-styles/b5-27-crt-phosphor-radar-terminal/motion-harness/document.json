@@ -1,0 +1,37 @@
+{
+  "version": 2,
+  "compositionId": "b5-27-crt-phosphor-radar-terminal",
+  "revision": 0,
+  "rootInstanceId": "a56516dc-a50c-511f-8e20-0090a36b2754",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "a56516dc-a50c-511f-8e20-0090a36b2754": {
+      "componentId": "b5-27-crt-phosphor-radar-terminal-scene",
+      "values": {
+        "titleLine1": "核心系统",
+        "titleLine2": "信号同步",
+        "subLabel": "相位锁定　／　全域同步",
+        "headerLeft": "地形回波",
+        "headerRight": "轨道捕获",
+        "chassisBadge": "八三型　·　绿磷显像管",
+        "phosphorMain": "#39ff86",
+        "phosphorBright": "#e1ffed",
+        "phosphorDim": "#0c502c",
+        "curvature": 1,
+        "scanlines": 1,
+        "bloom": 1,
+        "duration": 5.5,
+        "coverTime": 4.1
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

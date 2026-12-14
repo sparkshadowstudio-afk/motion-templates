@@ -1,0 +1,17 @@
+{
+  "rank": 126,
+  "slug": "b5-06-cartoon-3d-whatif",
+  "title_zh": "3D卡通脑洞原理拆解动画",
+  "subtitleTag": "3D脑洞科普",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 2.33,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
+  "hasStyleBible": true
+}

@@ -1,0 +1,42 @@
+{
+  "version": 2,
+  "compositionId": "b5-21-hk-neon-rain-alley",
+  "revision": 0,
+  "rootInstanceId": "8f4e3d75-bd8a-5b78-8fe2-bb2a7c7e27cf",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "8f4e3d75-bd8a-5b78-8fe2-bb2a7c7e27cf": {
+      "componentId": "b5-21-hk-neon-rain-alley-scene",
+      "values": {
+        "title": "霓虹雨夜",
+        "subtitle": "九龙半岛",
+        "quote": "雨还没停，末班车已经走了。",
+        "dateStamp": "一九九四年　夜十一时四十八分",
+        "signs": [
+          "光影冰室",
+          "午夜影院",
+          "焕影茶楼",
+          "星夜录像",
+          "金龙大押",
+          "海韵舞厅",
+          "南洋酒家",
+          "霓虹不夜"
+        ],
+        "rain": 1,
+        "bloom": 1,
+        "grain": 1,
+        "duration": 5.5,
+        "coverTime": 4
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

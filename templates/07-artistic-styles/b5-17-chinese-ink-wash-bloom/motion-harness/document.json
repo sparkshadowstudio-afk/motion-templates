@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "compositionId": "b5-17-chinese-ink-wash-bloom",
+  "revision": 0,
+  "rootInstanceId": "35d5998c-f1e5-50f3-bc50-5b625c339d20",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "35d5998c-f1e5-50f3-bc50-5b625c339d20": {
+      "componentId": "b5-17-chinese-ink-wash-bloom-scene",
+      "values": {
+        "title": "墨韵生境",
+        "subtitle": "新中式水墨美学 · 破墨成章",
+        "enSubtitle": "ORIENTAL INK DIFFUSION ON RAW XUAN PAPER",
+        "sealText": "焕影",
+        "paperColor": "#F4EFE2",
+        "inkDark": "#111417",
+        "inkMid": "#383F46",
+        "cinnabar": "#C72B24",
+        "seed": 1709,
+        "duration": 5.5
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "rank": 135,
+  "slug": "b5-15-model-arena-showdown",
+  "title_zh": "多模型擂台参数对决战报片",
+  "subtitleTag": "多维对决战报",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 4.1,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "motion-graphics-skills 焕影脱敏重构 (MIT)",
+  "hasStyleBible": true
+}

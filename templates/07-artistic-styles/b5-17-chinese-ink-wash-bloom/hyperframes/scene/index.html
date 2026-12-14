@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>新中式水墨晕染宣纸破墨片头</title>
+<style>
+@font-face {
+  font-family: 'NotoSansSC';
+  src: url('../../../../shared/fonts/NotoSansSC.ttf') format('truetype');
+  font-weight: 100 900;
+  font-display: swap;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #f4efe2;
+}
+#c {
+  display: block;
+  width: 1920px;
+  height: 1080px;
+}
+</style>
+</head>
+<body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+(async function () {
+  const DEFAULTS = {
+    title: '墨韵生境',
+    subtitle: '新中式水墨美学 · 破墨成章',
+    enSubtitle: 'ORIENTAL INK DIFFUSION ON RAW XUAN PAPER',
+    sealText: '焕影',
+    paperColor: '#F4EFE2',
+    inkDark: '#111417',
+    inkMid: '#383F46',
+    cinnabar: '#C72B24',
+    seed: 1709,
+    duration: 5.5
+  };
+
+  let P = { ...DEFAULTS };
+  try {
+    const res = await fetch('./params.json', { cache: 'no-store' });
+    if (res.ok) P = { ...DEFAULTS, ...(await res.json()) };
+  } catch (_) {}
+
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+  const W = 1920, H = 1080;
+  const DUR = Number(P.duration) || 5.5;
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+
+  // Deterministic PRNG
+  let seed = (Number(P.seed) || 1709) >>> 0;
+  function rnd() {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = (a, b, x) => { const u = clamp((x - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+  const easeOut3 = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+
+  // =========================================================================
+  // 1. Pre-bake Authentic Raw Xuan Rice Paper (生宣纸纤维纹理)
+  // =========================================================================
+  const paperCanvas = document.createElement('canvas');
+  paperCanvas.width = W; paperCanvas.height = H;
+  const pctx = paperCanvas.getContext('2d');
+  {
+    const pg = pctx.createRadialGradient(W * 0.5, H * 0.45, 140, W * 0.5, H * 0.5, 1300);
+    pg.addColorStop(0, '#F9F5EB');
+    pg.addColorStop(0.64, '#F2EBDC');
+    pg.addColorStop(1, '#E4D8C1');
+    pctx.fillStyle = pg;
+    pctx.fillRect(0, 0, W, H);
+
+    for (let i = 0; i < 48; i++) {
+      const cx = rnd() * W, cy = rnd() * H, r = 120 + rnd() * 300;
+      const g = pctx.createRadialGradient(cx, cy, 5, cx, cy, r);
+      g.addColorStop(0, rnd() < 0.5 ? 'rgba(182,165,134,0.055)' : 'rgba(255,253,246,0.10)');
+      g.addColorStop(1, 'rgba(182,165,134,0)');
+      pctx.fillStyle = g;
+      pctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    }
+
+    // Organic curved mulberry cellulose fibers (生宣桑皮纤维)
+    pctx.lineWidth = 0.85;
+    for (let i = 0; i < 3600; i++) {
+      const x = rnd() * W, y = rnd() * H;
+      const len = 8 + rnd() * 28;
+      const ang = rnd() * Math.PI * 2;
+      const curve = (rnd() - 0.5) * 9;
+      pctx.strokeStyle = rnd() < 0.6
+        ? `rgba(146, 132, 108, ${0.045 + rnd() * 0.06})`
+        : `rgba(255, 252, 245, ${0.08 + rnd() * 0.08})`;
+      pctx.beginPath();
+      pctx.moveTo(x, y);
+      pctx.quadraticCurveTo(
+        x + Math.cos(ang) * len * 0.5 - Math.sin(ang) * curve,
+        y + Math.sin(ang) * len * 0.5 + Math.cos(ang) * curve,
+        x + Math.cos(ang) * len,
+        y + Math.sin(ang) * len
+      );
+      pctx.stroke();
+    }
+
+    for (let i = 0; i < 1800; i++) {
+      pctx.fillStyle = `rgba(116, 104, 84, ${0.04 + rnd() * 0.06})`;
+      pctx.fillRect(rnd() * W, rnd() * H, 1.5, 1.5);
+    }
+  }
+
+  // =========================================================================
+  // 2. Pre-compute 2D Domain-Warped fBM Grid for Organic Capillary Ink Wash
+  // =========================================================================
+  const IW = 480, IH = 270;
+  const inkCanvas = document.createElement('canvas');
+  inkCanvas.width = IW; inkCanvas.height = IH;
+  const ictx = inkCanvas.getContext('2d');
+  const inkImg = ictx.createImageData(IW, IH);
+  const inkData = inkImg.data;
+
+  function hash2(ix, iy) {
+    let n = (ix * 374761393 + iy * 668265263 + 1442695041) | 0;
+    n = (n ^ (n >>> 13)) * 1274126177;
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+  }
+  function vnoise2(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = x - ix, fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(ix, iy), b = hash2(ix + 1, iy);
+    const c = hash2(ix, iy + 1), d = hash2(ix + 1, iy + 1);
+    return lerp(lerp(a, b, ux), lerp(c, d, ux), uy);
+  }
+  function fbm2(x, y) {
+    let v = 0, amp = 0.52, f = 1.0;
+    for (let o = 0; o < 5; o++) {
+      v += amp * vnoise2(x * f + o * 17.3, y * f + o * 29.1);
+      f *= 2.08;
+      amp *= 0.49;
+    }
+    return v;
+  }
+
+  // Domain-warped organic fBM fields for genuinely painterly, non-circular Xuan ink flow
+  const fbmFieldA = new Float32Array(IW * IH);
+  const fbmFieldB = new Float32Array(IW * IH);
+  for (let y = 0; y < IH; y++) {
+    for (let x = 0; x < IW; x++) {
+      const nx = x / IW * 5.2;
+      const ny = y / IH * 3.0;
+      const wx = fbm2(nx + 3.1, ny + 1.7) * 1.4;
+      const wy = fbm2(nx + 8.4, ny + 6.2) * 1.4;
+      const idx = y * IW + x;
+      fbmFieldA[idx] = fbm2(nx + wx, ny + wy);
+      fbmFieldB[idx] = fbm2(nx * 2.4 + 11.4, ny * 2.4 + 5.7);
+    }
+  }
+
+  // Asymmetric lyrical ink wash composition (leaves upper-right clean & airy for bold Ink Bamboo + vast center Liubai!)
+  const blooms = [
+    // Hero left-lower deep pine-soot mountain ink cloud (already blooming vividly at t=0.15s!)
+    { cx: 0.14, cy: 0.80, t0: -0.55, dur: 2.35, rMax: 0.56, warp: 0.42, dark: 0.82, waterHalo: 0.15, sx: 0.62, sy: 1.25 },
+    // Sweeping mid-left misty wash drifting upward
+    { cx: 0.24, cy: 0.52, t0: -0.25, dur: 2.65, rMax: 0.44, warp: 0.46, dark: 0.34, waterHalo: 0.16, sx: 0.68, sy: 1.12 },
+    // Upper-left delicate pale ink cloud
+    { cx: 0.08, cy: 0.18, t0: 0.05, dur: 2.50, rMax: 0.38, warp: 0.40, dark: 0.48, waterHalo: 0.14, sx: 0.72, sy: 1.20 },
+    // Lower-center-right horizontal mountain-foot ink river wash
+    { cx: 0.66, cy: 0.86, t0: 0.30, dur: 2.50, rMax: 0.52, warp: 0.44, dark: 0.68, waterHalo: 0.14, sx: 0.52, sy: 1.45 },
+    // Lower-right accent dark ink pool
+    { cx: 0.90, cy: 0.76, t0: 0.55, dur: 2.35, rMax: 0.36, warp: 0.42, dark: 0.62, waterHalo: 0.14, sx: 0.76, sy: 1.15 },
+    // Subtle translucent pale mist breath behind center-left calligraphy
+    { cx: 0.44, cy: 0.32, t0: 0.35, dur: 2.80, rMax: 0.34, warp: 0.45, dark: 0.15, waterHalo: 0.12, sx: 0.60, sy: 1.25 }
+  ];
+
+  function updateInkDiffusion(t) {
+    const aspect = IW / IH;
+    const active = blooms.map(b => {
+      const p = easeOut3((t - b.t0) / b.dur);
+      return { ...b, r: b.rMax * p, p };
+    });
+
+    for (let y = 0; y < IH; y++) {
+      const ny = y / IH;
+      const rowOff = y * IW;
+      for (let x = 0; x < IW; x++) {
+        const nx = x / IW;
+        const idx = rowOff + x;
+        const nA = fbmFieldA[idx];
+        const nB = fbmFieldB[idx];
+
+        let totalInk = 0;
+        for (let k = 0; k < active.length; k++) {
+          const b = active[k];
+          if (b.r <= 0.005) continue;
+          const dx = (nx - b.cx) * aspect * b.sx;
+          const dy = (ny - b.cy) * b.sy;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const distorted = dist - (nA - 0.48) * b.warp - (nB - 0.5) * (b.warp * 0.45);
+          const edge = b.r - distorted;
+
+          if (edge > -0.10) {
+            const halo = clamp((edge + 0.10) / 0.15, 0, 1);
+            const core = clamp(edge / Math.max(0.08, b.r * 0.68), 0, 1);
+            const coreSmooth = core * core * (3 - 2 * core);
+            // Authentic wet-on-wet capillary pigment pooling edge (水痕羽化边)
+            const ringDist = (edge - 0.025) / 0.022;
+            const wetRing = Math.exp(-ringDist * ringDist) * 0.20 * b.dark;
+            const grain = 0.72 + 0.42 * nB;
+            const contribution = (halo * b.waterHalo + coreSmooth * b.dark * grain + wetRing) * Math.min(1, b.p * 1.45);
+            totalInk = 1 - (1 - totalInk) * (1 - clamp(contribution, 0, 0.90));
+          }
+        }
+
+        const p4 = idx * 4;
+        if (totalInk < 0.004) {
+          inkData[p4] = 244;
+          inkData[p4 + 1] = 239;
+          inkData[p4 + 2] = 226;
+          inkData[p4 + 3] = 0;
+        } else {
+          const tint = clamp(totalInk, 0, 0.94);
+          inkData[p4] = Math.round(lerp(76, 17, tint));
+          inkData[p4 + 1] = Math.round(lerp(82, 20, tint));
+          inkData[p4 + 2] = Math.round(lerp(86, 24, tint));
+          inkData[p4 + 3] = Math.round(tint * 234);
+        }
+      }
+    }
+    ictx.putImageData(inkImg, 0, 0);
+  }
+
+  // =========================================================================
+  // 3. Pre-painted Expressive Calligraphic Dry-Brush Mountain Sweep (枯笔飞白扫山)
+  // =========================================================================
+  // Paint the full expressive dry-brush Sumi mountain onto an offscreen canvas ONCE,
+  // then reveal it dynamically with a soft feathered brush-tip mask so ZERO vertical cutoff ever appears!
+  const brushCanvas = document.createElement('canvas');
+  brushCanvas.width = W; brushCanvas.height = H;
+  const bctx = brushCanvas.getContext('2d');
+  {
+    const ridgeY = (x) => {
+      const u = clamp((x - 70) / 1780, 0, 1);
+      // Expressive asymmetric Chinese shanshui ridge (steep craggy left peak, sweeping mist valley, tall right hero peak)
+      const p1 = -185 * Math.exp(-Math.pow((u - 0.19) / 0.11, 2));
+      const p2 = -105 * Math.exp(-Math.pow((u - 0.36) / 0.08, 2));
+      const p3 = -255 * Math.exp(-Math.pow((u - 0.75) / 0.14, 2));
+      const p4 = -140 * Math.exp(-Math.pow((u - 0.89) / 0.09, 2));
+      const crag = Math.sin(u * 34) * 9 + Math.cos(u * 61) * 4.5;
+      return 928 + p1 + p2 + p3 + p4 + crag;
+    };
+
+    // 1) Soft layered misty mountain body washes fading seamlessly into paper below
+    bctx.save();
+    bctx.beginPath();
+    bctx.moveTo(60, H);
+    for (let x = 60; x <= 1860; x += 8) bctx.lineTo(x, ridgeY(x) + 12);
+    bctx.lineTo(1860, H);
+    bctx.closePath();
+    const bodyG = bctx.createLinearGradient(0, 650, 0, H);
+    bodyG.addColorStop(0.0, 'rgba(20, 24, 28, 0.56)');
+    bodyG.addColorStop(0.35, 'rgba(34, 40, 46, 0.28)');
+    bodyG.addColorStop(0.75, 'rgba(60, 68, 74, 0.08)');
+    bodyG.addColorStop(1.0, 'rgba(244, 239, 226, 0.0)');
+    bctx.fillStyle = bodyG;
+    bctx.fill();
+    bctx.clip();
+
+    // Organic side-brush axe-cut shading strokes (侧锋斧劈皴) cascading down mountain flanks
+    for (let x = 90; x <= 1820; x += 14) {
+      const ry = ridgeY(x);
+      const height = 960 - ry;
+      if (height < 50) continue;
+      for (let s = 0; s < 4; s++) {
+        const sx = x + (rnd() - 0.5) * 18;
+        const sy = ry + 6 + rnd() * (height * 0.48);
+        const len = 35 + rnd() * 95;
+        const ang = 0.72 + (rnd() - 0.5) * 0.45;
+        bctx.strokeStyle = `rgba(18, 22, 26, ${0.12 + rnd() * 0.34})`;
+        bctx.lineWidth = 2.5 + rnd() * 8.5;
+        bctx.lineCap = 'round';
+        bctx.beginPath();
+        bctx.moveTo(sx, sy);
+        bctx.quadraticCurveTo(
+          sx + Math.cos(ang) * len * 0.5 + (rnd() - 0.5) * 14,
+          sy + Math.sin(ang) * len * 0.5,
+          sx + Math.cos(ang) * len,
+          sy + Math.sin(ang) * len
+        );
+        bctx.stroke();
+      }
+    }
+    bctx.restore();
+
+    // 2) Authentic Organic Calligraphic Dry-Brush Crest with True Flying-White (焦墨枯笔飞白山脊)
+    // Each bristle wanders with independent organic turbulence & tapers sharply to dry hair tips!
+    bctx.save();
+    bctx.lineCap = 'round';
+    for (let b = 0; b < 46; b++) {
+      const frac = (b / 45) - 0.5; // -0.5..0.5
+      const baseOff = frac * 42 + (rnd() - 0.5) * 16;
+      const wobbleF = 0.008 + rnd() * 0.018;
+      const wobbleP = rnd() * 6.28;
+      const wobbleA = 4 + rnd() * 14;
+      const dryGate = 0.22 + rnd() * 0.54;
+      const startX = 75 + rnd() * 90;
+      const endX = 1835 - rnd() * 95;
+
+      bctx.strokeStyle = `rgba(14, 17, 20, ${0.22 + rnd() * 0.68})`;
+      bctx.lineWidth = 0.9 + rnd() * 3.2;
+
+      let penDown = false;
+      bctx.beginPath();
+      for (let x = startX; x <= endX; x += 6) {
+        const u = (x - startX) / (endX - startX);
+        // Taper brush thickness sharply at entry & exit tips
+        const env = Math.sin(u * Math.PI);
+        const spread = Math.pow(env, 0.65);
+        // More flying-white dry gaps near sweeping fast flanks & outer bristles
+        const dryWave = 0.5 + 0.5 * Math.sin(x * (0.014 + b * 0.0009) + wobbleP);
+        const isDry = dryWave < dryGate * (0.35 + 0.75 * Math.abs(frac) + 0.45 * u);
+        const py = ridgeY(x) + baseOff * spread + Math.sin(x * wobbleF + wobbleP) * wobbleA * spread;
+
+        if (!isDry) {
+          if (!penDown) { bctx.moveTo(x, py); penDown = true; }
+          else bctx.lineTo(x, py);
+        } else {
+          penDown = false;
+        }
+      }
+      bctx.stroke();
+    }
+
+    // 3) Expressive Ink Splatter Dots (飞墨星点) scattered naturally around peaks
+    for (let i = 0; i < 68; i++) {
+      const x = 140 + rnd() * 1640;
+      const ry = ridgeY(x);
+      const y = ry + (rnd() - 0.62) * 165;
+      const r = 1.2 + rnd() * 5.2;
+      bctx.fillStyle = `rgba(18, 22, 26, ${0.28 + rnd() * 0.58})`;
+      bctx.beginPath();
+      bctx.ellipse(x, y, r, r * (0.65 + rnd() * 0.5), rnd() * Math.PI, 0, Math.PI * 2);
+      bctx.fill();
+    }
+    bctx.restore();
+  }
+
+  // Offscreen scratch buffer for soft-feathered horizontal reveal of the dry-brush mountain
+  const revealCanvas = document.createElement('canvas');
+  revealCanvas.width = W; revealCanvas.height = H;
+  const rctx = revealCanvas.getContext('2d');
+
+  function drawDryBrushMountain(t) {
+    const prog = easeOut3((t + 0.22) / 2.55);
+    const edgeX = lerp(260, W + 260, prog);
+
+    rctx.clearRect(0, 0, W, H);
+    rctx.globalCompositeOperation = 'source-over';
+    rctx.drawImage(brushCanvas, 0, 0);
+
+    // Soft feathered brush-front mask (280px smooth gradient so zero vertical cutoff line ever exists!)
+    rctx.globalCompositeOperation = 'destination-in';
+    const maskG = rctx.createLinearGradient(edgeX - 280, 0, edgeX, 0);
+    maskG.addColorStop(0, 'rgba(0,0,0,1)');
+    maskG.addColorStop(1, 'rgba(0,0,0,0)');
+    rctx.fillStyle = maskG;
+    rctx.fillRect(0, 0, W, H);
+    rctx.globalCompositeOperation = 'source-over';
+
+    ctx.drawImage(revealCanvas, 0, 0);
+  }
+
+  // =========================================================================
+  // 4. Bold Poetic Upper-Right Ink Bamboo Branch (写意墨竹 · 留白清逸)
+  // =========================================================================
+  function drawInkBamboo(t) {
+    const g = smooth(0.10, 1.95, t);
+    if (g <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = 0.92 * g;
+    ctx.lineCap = 'round';
+
+    // Segmented calligraphic bamboo culms sweeping gracefully from upper-right margin
+    const drawCulm = (pts, w, col) => {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+      ctx.stroke();
+      // Bamboo nodes (竹节)
+      for (let i = 1; i < pts.length - 1; i++) {
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.ellipse(pts[i][0], pts[i][1], w * 0.95, w * 0.42, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const sway = Math.sin(t * 1.1) * 5;
+    drawCulm([[1930, 38], [1810, 118], [1695, 224 + sway * 0.5], [1575, 355 + sway]], 7.2, '#1A1F23');
+    drawCulm([[1810, 118], [1700, 128], [1568, 175 + sway * 0.7]], 4.0, '#2A3036');
+    drawCulm([[1695, 224 + sway * 0.5], [1610, 228 + sway * 0.6], [1518, 268 + sway]], 3.0, '#3D444B');
+
+    // Crisp calligraphic "个/介" bamboo leaf clusters
+    const leaves = [
+      [1575, 355 + sway, 2.55, 96, 13.5, '#14181B'],
+      [1580, 350 + sway, 2.08, 86, 11.5, '#1D2226'],
+      [1590, 344 + sway, 2.98, 76, 10.5, '#2E353B'],
+      [1568, 175 + sway * 0.7, 2.68, 92, 12.5, '#181C20'],
+      [1576, 172 + sway * 0.7, 2.22, 80, 11.0, '#2C3238'],
+      [1582, 168 + sway * 0.7, 3.05, 68, 9.5, '#464E56'],
+      [1518, 268 + sway, 2.48, 78, 10.5, '#252B30'],
+      [1524, 265 + sway, 1.98, 66, 9.0, '#3C434A'],
+      [1705, 132, 2.38, 72, 10.0, '#1D2226'],
+      [1712, 130, 1.88, 62, 8.8, '#383F46']
+    ];
+    leaves.forEach(([lx, ly, ang, len, wid, col], i) => {
+      const lp = smooth(0.32 + i * 0.09, 1.15 + i * 0.09, t);
+      if (lp <= 0.01) return;
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.rotate(ang + Math.sin(t * 1.5 + i) * 0.028);
+      ctx.scale(lp, lp);
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.quadraticCurveTo(len * 0.34, -wid, len, 0);
+      ctx.quadraticCurveTo(len * 0.34, wid, 0, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  // Carved Cinnabar Red Square Seal (鲜红朱砂落章)
+  function drawCinnabarSeal(cx, cy, size, text, t) {
+    const startT = 2.50;
+    const p = smooth(startT, startT + 0.36, t);
+    if (p <= 0.01) return;
+    const impact = lerp(1.36, 1.0, easeOut3((t - startT) / 0.30));
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(impact, impact);
+    ctx.globalAlpha = p;
+
+    const half = size / 2;
+    ctx.fillStyle = P.cinnabar || '#C72B24';
+    ctx.beginPath();
+    ctx.roundRect(-half, -half, size, size, 5);
+    ctx.fill();
+
+    ctx.strokeStyle = '#F5EFE2';
+    ctx.lineWidth = 2.8;
+    ctx.strokeRect(-half + 6, -half + 6, size - 12, size - 12);
+
+    ctx.fillStyle = '#F7F1E5';
+    ctx.font = `700 ${Math.round(size * 0.42)}px 'SimSun', 'STSong', 'KaiTi', 'NotoSansSC', serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const chars = Array.from(text);
+    if (chars.length >= 2) {
+      ctx.fillText(chars[0], 0, -size * 0.19);
+      ctx.fillText(chars[1], 0, size * 0.21);
+    } else {
+      ctx.fillText(text, 0, 2);
+    }
+
+    ctx.fillStyle = 'rgba(244, 239, 226, 0.38)';
+    for (let i = 0; i < 24; i++) {
+      const fx = -half + ((i * 23) % size);
+      const fy = -half + ((i * 37) % size);
+      ctx.fillRect(fx, fy, 2.6, 1.6);
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // 5. Main Deterministic renderAt(t)
+  // =========================================================================
+  function renderAt(t) {
+    t = clamp(Number(t) || 0, 0, DUR);
+
+    // 1. Raw Xuan Paper Base
+    ctx.drawImage(paperCanvas, 0, 0);
+
+    // 2. Domain-Warped Multi-Wave Capillary Ink Diffusion
+    updateInkDiffusion(t);
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(inkCanvas, 0, 0, W, H);
+    ctx.restore();
+
+    // 3. Feathered Calligraphic Dry-Brush Flying-White Mountain + Upper-Right Bamboo
+    drawDryBrushMountain(t);
+    drawInkBamboo(t);
+
+    // 4. Delicate Zen Framing Hairlines
+    const frameA = smooth(0.08, 0.8, t);
+    ctx.save();
+    ctx.strokeStyle = `rgba(38, 42, 46, ${0.15 * frameA})`;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(42, 42, W - 84, H - 84);
+    ctx.restore();
+
+    // 5. Monumental Centered Calligraphic Title ("墨韵生境")
+    const titleChars = Array.from(P.title);
+    const titleStart = 1.10;
+    ctx.save();
+    const totalW = (titleChars.length - 1) * 168;
+    const baseX = W * 0.5 - totalW * 0.5 - 24;
+    const baseY = H * 0.445;
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    titleChars.forEach((ch, idx) => {
+      const cp = smooth(titleStart + idx * 0.24, titleStart + idx * 0.24 + 0.65, t);
+      if (cp <= 0.01) return;
+      const cx = baseX + idx * 168;
+      const cy = baseY + (1 - cp) * 14;
+      const sc = lerp(1.08, 1.0, cp);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(sc, sc);
+      ctx.font = `700 142px 'KaiTi', 'STKaiti', 'SimSun', 'STSong', 'NotoSansSC', serif`;
+
+      ctx.globalAlpha = cp * 0.16;
+      ctx.fillStyle = '#2B3136';
+      ctx.shadowColor = 'rgba(20, 24, 28, 0.45)';
+      ctx.shadowBlur = 18;
+      ctx.fillText(ch, 0, 0);
+
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = cp * 0.96;
+      ctx.fillStyle = '#131619';
+      ctx.fillText(ch, 0, 0);
+      ctx.restore();
+    });
+
+    const subA = smooth(2.00, 2.70, t);
+    if (subA > 0.01) {
+      const subY = baseY + 116;
+      const lineLen = 112 * subA;
+      ctx.save();
+      ctx.globalAlpha = subA;
+      ctx.strokeStyle = 'rgba(30, 35, 40, 0.38)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(W * 0.5 - 255 - lineLen, subY);
+      ctx.lineTo(W * 0.5 - 255, subY);
+      ctx.moveTo(W * 0.5 + 255, subY);
+      ctx.lineTo(W * 0.5 + 255 + lineLen, subY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#2F363C';
+      ctx.font = `600 28px 'SimSun', 'STSong', 'FangSong', 'NotoSansSC', serif`;
+      ctx.fillText(P.subtitle, W * 0.5, subY + 1);
+
+      ctx.fillStyle = 'rgba(68, 74, 80, 0.65)';
+      ctx.font = `600 13px monospace`;
+      ctx.fillText(P.enSubtitle, W * 0.5, subY + 38);
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // 6. Bright Cinnabar Red Square Seal ("焕影")
+    drawCinnabarSeal(baseX + totalW + 120, baseY + 18, 76, P.sealText || '焕影', t);
+  }
+
+  renderAt(0);
+
+  let rafId = 0;
+  let playing = !window.location.search.includes('render=1');
+  const startMs = performance.now();
+  function loop(now) {
+    if (!playing || window.__RENDER_MODE__) return;
+    renderAt(((now - startMs) / 1000) % DUR);
+    rafId = requestAnimationFrame(loop);
+  }
+
+  window.__timelines = {
+    main: {
+      duration: DUR,
+      seek(t) {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        renderAt(t);
+      },
+      pause() {
+        playing = false;
+        if (rafId) cancelAnimationFrame(rafId);
+      }
+    }
+  };
+  if (playing) rafId = requestAnimationFrame(loop);
+})();
+</script>
+
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body>
+</html>

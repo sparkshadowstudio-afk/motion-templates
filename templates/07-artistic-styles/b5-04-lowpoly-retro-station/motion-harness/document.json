@@ -1,0 +1,32 @@
+{
+  "version": 2,
+  "compositionId": "b5-04-lowpoly-retro-station",
+  "revision": 0,
+  "rootInstanceId": "bd2b4d03-02b4-5abd-aaf2-dfe3807feda7",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "bd2b4d03-02b4-5abd-aaf2-dfe3807feda7": {
+      "componentId": "b5-04-lowpoly-retro-station-scene",
+      "values": {
+        "stationName": "新雪站",
+        "prevStation": "杉林",
+        "nextStation": "海港",
+        "dateStamp": "1998.12.24 · 22:15",
+        "line1": "每班夜车进站时，它都在黄线后静静守候",
+        "line2Title": "十年前的那个冬夜",
+        "line2Sub": "大雪落满站台，站台的暖灯依然亮着",
+        "speakerTag": "冬夜纪事",
+        "snapResolution": 180
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

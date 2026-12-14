@@ -1,0 +1,31 @@
+{
+  "version": 2,
+  "compositionId": "b5-12-bw-line-growth-philosophy",
+  "revision": 0,
+  "rootInstanceId": "eb1ac88e-0910-590b-878e-bb5eedf8a49c",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "eb1ac88e-0910-590b-878e-bb5eedf8a49c": {
+      "componentId": "b5-12-bw-line-growth-philosophy-scene",
+      "values": {
+        "line1": "一次微小的选择",
+        "line2": "一次选择，决定整片森林",
+        "caption": "复利生长 · 从 1 到 256 的静默分叉",
+        "exhibitLeft": "MONOGRAPH · XII",
+        "exhibitRight": "DEPTH 09 · NODES",
+        "depth": 9,
+        "seed": 17,
+        "grain": 0.08
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

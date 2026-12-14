@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "compositionId": "b5-05-voxel-block-build",
+  "revision": 0,
+  "rootInstanceId": "6915ae16-e7f7-59bd-b445-e2dcc0d02505",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "6915ae16-e7f7-59bd-b445-e2dcc0d02505": {
+      "componentId": "b5-05-voxel-block-build-scene",
+      "values": {
+        "buildTag": "逐格落位 · 匠心筑造",
+        "doneTitle": "体素工坊 · 落成",
+        "doneSub": "原生像素方块 · 微缩创客木屋",
+        "phaseLabels": [
+          "地基铺设",
+          "原木墙体",
+          "斜顶红瓦",
+          "烟囱点亮"
+        ],
+        "skyColor": "#86d2ff",
+        "roofColor": "#c9593c",
+        "windowGlowColor": "#ffcf66"
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}

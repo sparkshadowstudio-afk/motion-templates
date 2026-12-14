@@ -1,0 +1,6 @@
+/* 体素方块逐格拼装微缩建筑 (b5-05-voxel-block-build) · 焕影双轨模板主题变量 */
+:root {
+  --template-slug: 'b5-05-voxel-block-build';
+  --canvas-width: 1920px;
+  --canvas-height: 1080px;
+}

@@ -1,0 +1,17 @@
+{
+  "rank": 124,
+  "slug": "b5-04-lowpoly-retro-station",
+  "title_zh": "初代主机低多边形抖动3D漫游",
+  "subtitleTag": "低模抖动3D",
+  "category_zh": "07-艺术风格",
+  "category_slug": "07-artistic-styles",
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "duration": 5.5,
+  "coverTime": 3.9,
+  "license": "MIT",
+  "commercialPolicy": "commercial",
+  "upstreamAuthor": "claude-animation-skills 焕影脱敏重构 (MIT)",
+  "hasStyleBible": true
+}

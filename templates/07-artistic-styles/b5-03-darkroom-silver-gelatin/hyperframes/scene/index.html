@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>银盐显影 · 光影留存</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face { font-family: 'NotoSansSC'; src: url('../../../../shared/fonts/NotoSansSC.ttf'); }
+html,body,canvas{margin:0;width:1920px;height:1080px;overflow:hidden;display:block}
+body{position:relative;background:#08090d;color:#f3e8d5;font-family:'Songti SC','SimSun','STSong','NotoSansSC',serif}
+#print{position:absolute;top:244px;right:154px;height:592px;display:flex;flex-direction:row-reverse;align-items:center;gap:39px;color:#edece6;writing-mode:horizontal-tb;text-shadow:1px 3px 15px #030309}
+#name,#sub{writing-mode:vertical-rl;font-weight:400}
+#name{font-size:77px;letter-spacing:.25em;align-self:flex-start}
+#sub{font-size:42px;letter-spacing:.46em;align-self:flex-end;color:#c7cbd0}
+#sep{font:42px NotoSansSC;color:#c88f76;position:relative;line-height:1}
+#sep:before,#sep:after{content:"";height:147px;width:1px;background:linear-gradient(transparent,#b8886d);position:absolute;left:50%;bottom:42px}
+#sep:after{top:42px;transform:scaleY(-1)}
+</style></head>
+<body><canvas id="film" width="1920" height="1080"></canvas>
+<div id="print"><div id="name"></div><div id="sep">·</div><div id="sub"></div></div>
+
+<script>
+'use strict';
+const defaults={"title":"银盐显影","subtitle":"光影留存","developer":1,"wave":1,"grain":1,"safelight":"#ff3518","lightAt":3.18};
+let P={...defaults},time=0;
+const canvas=document.getElementById('film'),W=1920,H=1080;
+const clamp=x=>Math.max(0,Math.min(1,x)),smooth=(a,b,x)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u)};
+
+const gl=canvas.getContext('webgl2',{alpha:false,preserveDrawingBuffer:true});
+const program=gl.createProgram();
+function compile(type,src){
+ const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);
+ if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+ gl.attachShader(program,sh)
+}
+compile(gl.VERTEX_SHADER,`#version 300 es
+void main(){gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);}`);
+compile(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;
+out vec4 pixel;
+uniform float t,developer,wave,grain,lightAt;
+uniform vec3 red;
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+float hash(vec2 p){
+ vec3 q=fract(p.xyx*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);
+ return fract((q.x+q.y)*q.z);
+}
+float noise(vec2 p){
+ vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
+ return mix(mix(hash(a),hash(a+vec2(1,0)),b.x),mix(hash(a+vec2(0,1)),hash(a+1.),b.x),b.y);
+}
+float fbm(vec2 p){
+ float v=0.,w=.5;
+ for(int i=0;i<6;i++){v+=w*noise(p);p=mat2(1.61,1.23,-1.23,1.61)*p+3.4;w*=.5;}
+ return v;
+}
+float box(vec2 p,vec2 b,float r){
+ vec2 d=abs(p)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;
+}
+float line(float d,float radius){return exp(-abs(d)/radius);}
+float mask(float d){return 1.-smoothstep(-.84,.84,d);}
+float seam(float a){return abs(fract(a)-.5);}
+float ink(float d){return 1.-smoothstep(-.007,.007,d);}
+float person(vec2 q){
+ q.x+=.05*q.y;
+ float head=length(q-vec2(.02,.56))-.053;
+ float coat=box(q-vec2(.0,.342),vec2(.057+.062*(.52-q.y),.155),.04);
+ float legs=min(abs(q.x-.05+.19*q.y),abs(q.x+.042-.21*q.y))-.016;
+ return ink(min(min(head,coat),max(legs,abs(q.y-.11)-.113)));
+}
+// 用视线穿过连续的拱门截面，分开计算拱腹、券面、踏步立面及向阳面。
+float negative(vec2 uv){
+ vec2 v=(uv-vec2(-.38,.018))/1.86;
+ vec2 eye=vec2(-1.72,-1.45);
+ float tone=.993-.07*uv.y;
+ float nearest=70.;
+ vec2 farP=eye+v*19.;
+ float body=person(farP-vec2(.19,.09));
+ tone=mix(tone,.025,body);
+ // 逆光的台阶和斜穿石板的日光
+ for(int i=0;i<17;i++){
+  float j=float(i),z=3.15+j*.482,y=-2.69+j*.134;
+  vec2 p=eye+z*v;
+  if(p.y<y){
+   
+   float sun=smoothstep(-.035,.03,p.x+.93*z-6.45);
+   float cut=1.-smoothstep(-.018,.036,p.x+.95*z-9.45);
+   float sun2=smoothstep(-.02,.036,p.x+.95*z-10.72);
+   float light=max(sun*cut,sun2)*smoothstep(-1.7,.72,p.x);
+   float tread=smoothstep(.0,.012,y-.134-p.y);
+   float grout=1.-.55*line(seam(p.x*.69+mod(j,2.)*.5),.006);
+   tone=(mix(.038,.35,tread)+light*mix(.24,.64,tread))*grout;
+   tone+=.18*line(p.y-y,.007);
+   tone*=.76+.24*smoothstep(-2.9,.3,p.x);
+   nearest=z;
+   break;
+  }
+ }
+ // 拱廊向深处消失。每道石券留出内边、接缝及背光面。
+ for(int j=5;j>=0;j--){
+  float i=float(j),z=6.95+i*2.86;
+  if(z>nearest)continue;
+  vec2 p=eye+v*z;
+  float foot=-1.67+min(i,2.)*.54;
+  float spring=.02+min(i,2.)*.35;
+  vec2 local=p-vec2(0,spring);
+  float R=2.35-.058*i;
+  float d=length(vec2(local.x,max(local.y,0.)))-R;
+  vec2 inner=local+v*.74;
+  float intrados=length(vec2(inner.x,max(inner.y,0.)))-R;
+  float depth=i/6.;
+  if(p.y<foot-.12&&d<0.)continue;
+  float left=1.-smoothstep(-.21,.11,local.x);
+  float facing=.073+.07*depth;
+  float shadow=p.x-.81*p.y-1.86+sin(i)*1.76;
+  float sun=smoothstep(-.037,.037,shadow);
+  facing+=sun*(.76-.055*i);
+  facing+=.065*exp(-max(0.,d)*2.);
+  float joint=local.y>0.?seam(atan(local.y,local.x)*6.048+.5):seam(local.y*1.95+.5);
+  float stone=.043*line(joint,.013)+.065*line(d-.24,.009)+.032*line(d-.31,.01);
+  if(d>.32)stone=.047*line(seam(p.y*1.33),.007)+.032*line(seam(p.x*.69+floor(p.y*1.33)*.5),.006);
+  float inset=.027+depth*.11+(.75-.28*depth)*left*(1.-smoothstep(-1.8,.4,local.y));
+  inset+=.21*exp(-abs(intrados)*4.);
+  float ao=.63+.37*smoothstep(0.,.32,d);
+  if(intrados>-.009)tone=mix(tone,inset,1.-ink(intrados));
+  float cap=step(abs(local.y+.025),.038)*step(d,.32);
+  if(d>-.009)tone=mix(tone,(facing-stone)*ao+cap*.14+.31*line(d,.012),1.-ink(d));
+ }
+ float wall=fbm(uv*68.)-.5;
+ return clamp(tone+.13*wall+.046*(noise(uv*607.)-.5),.013,1.);
+}
+float ripple(vec2 p,float start,vec2 origin){
+ float age=t-start,d=length(p-origin);
+ return sin(d*.101-age*19.)*exp(-abs(d-age*184.)*.014)*smoothstep(0.,.43,age);
+}
+float water(vec2 p){
+ return .53*sin(.024*p.y+.011*p.x+t*2.66+1.7*sin(p.x*.009+t))+
+ .25*sin(.032*p.x-.028*p.y-t*3.91+.86*sin(p.y*.041+t))+
+ 1.32*ripple(p,-.71,vec2(-416,252))+1.08*ripple(p,1.52,vec2(377,-185))+ripple(p,2.96,vec2(-18,287));
+}
+float bubble(vec2 p,float width){
+ vec2 cell=floor(p/width),u=fract(p/width);
+ float h=hash(cell);
+ vec2 center=.24+.52*vec2(hash(cell+13.),hash(cell-7.));
+ float size=(.037+.16*pow(h,6.))*width,d=length(u-center)*width-size;
+ return step(.48,h)*(line(d,.53)*(.19+.65*smoothstep(-.1,.1,u.y-center.y))-.15*mask(d));
+}
+void main(){
+ vec2 screen=gl_FragCoord.xy,uv=screen/vec2(1920,1080);
+ float reveal=smoothstep(lightAt,lightAt+1.47,t),move=smoothstep(0.,4.93,t);
+ vec2 p=rot(.055-.039*move)*(screen-vec2(745.-19.*move,538.))*(.895+.117*move);
+ float d=box(p,vec2(669.,472.),67.);
+ float angleLight=.5+.5*cos(atan(p.y,p.x)*3.+t*.27);
+ float table=.041+.026*noise(screen*.42)+.032*noise(screen*.016);
+ // 片夹边缘垂下的三十五毫米试条，按每格八孔排布
+ vec2 strip=rot(-.34)*(screen-vec2(1902.,882.));
+ float filmEdge=abs(strip.x)-95.;
+ if(filmEdge<2.){
+  vec2 perf=vec2(abs(strip.x)-80.,mod(strip.y,25.6)-12.8);
+  float hole=mask(box(perf,vec2(6.2,4.98),1.8));
+  float frame=floor(strip.y/204.8);
+  vec2 contact=vec2(mod(strip.y,204.8)-102.4,-strip.x);
+  float gate=mask(box(contact,vec2(97.,64.),1.));
+  float sampleTone=0.;
+  if(gate>.0)sampleTone=1.-negative(contact/64.+vec2(frame*.13,0.));
+  float film=.115+.13*gate*sampleTone+.2*line(filmEdge,1.32)+.06*line(abs(strip.x)-70.,.72);
+  film+=.13*pow(.5+.5*sin(.017*strip.y+t*.42),6.);
+  table=mix(table,film,mask(filmEdge)*(1.-hole));
+ }
+ float lum=table*(1.-.83*mask(d-21.));
+ // 暗色搪瓷盘的翻边与内壁
+ float lip=.063+.19*line(d,11.)+.57*line(d,.94)+.21*line(d+8.,3.)+.12*line(d+22.,1.1);
+ lip+=.45*line(d+29.,1.3)+.13*line(d+42.,3.5);
+ lum=mix(lum,lip*(.27+angleLight*1.05),mask(d));
+ vec2 n=vec2(water(p+vec2(1,0))-water(p-vec2(1,0)),water(p+vec2(0,1))-water(p-vec2(0,1)))*wave*(1.-.92*reveal);
+ vec2 paper=rot(-.093+.036*move+.005*sin(t*1.6))*(p+vec2(2.,2.)-n*29.);
+ float edge=box(paper,vec2(556,385),2.);
+ float pool=.072+.046*sin((p.y+n.x*4.)*.114)*smoothstep(520.,615.,abs(p.x));
+ pool+=.15*line(d+51.,4.)+.5*line(d+53.+n.y*17.,.91)*angleLight;
+ pool*=1.-.82*mask(edge-12.);
+ if(edge<3.){
+  vec2 q=paper/350.;
+  float bg=.93+.045*noise(paper*.2);
+  float border=box(paper,vec2(525,350),.38);
+  float image=negative(q);
+  float chemistry=fbm(q*2.3+vec2(.17*t,-.23*t)+fbm(q*3.22+t*.18)*1.74);
+  float front=.34+.188*q.x+.14*q.y+.65*(chemistry-.5)+.08*sin(q.x*3.+q.y);
+  float soak=t*developer*.325+.073-front;
+  float developed=smoothstep(-.13,.39,soak+.128*(1.-image));
+  float density=mix(.82-.21*chemistry,image,developed);
+  float salt=(hash(floor(paper*1.07)+floor(t*12.)*3.1)-.5)+(hash(floor(paper*.73))-.5)*.56;
+  density+=grain*salt*(.072+.14*developed*(1.-developed)+.056*image*(1.-image));
+  density-=.063*line(soak-.014,.047);
+  bg=mix(bg,density,mask(border));
+  pool=mix(pool,bg,mask(edge));
+  pool+=.13*line(edge,.9);
+ }
+ float glint=.0019+pow(max(0.,.5+.5*sin(p.x*.010+p.y*.007+t*.52+4.*n.x+9.*n.y)),22.)*.156;
+ glint*=.32+smoothstep(200.,600.,abs(p.x));
+ pool+=glint+(.21*bubble(p+n*22.,24.)+.4*bubble(p+n*11.,11.))*smoothstep(-107.,-46.,d);
+ pool+=.18*line(edge+2.,1.24)+smoothstep(.068,.18,n.y+.012)*.48;
+ lum=mix(lum,pool,mask(d+42.));
+ float safepower=1.04+.073*sin(t*3.6)+.045*sin(8.*t);
+ float falloff=1.-.84*dot(uv-.5,uv-.5);
+ vec3 warm=red*(lum*.94+.098*exp(-length(uv-vec2(.13,.9))*4.))*safepower;
+ vec3 cold=vec3(.94,.985,1.03)*lum;
+ vec3 rgb=mix(warm,cold,reveal)*falloff;
+ rgb+=vec3(.009,.007,.01)+.028*(hash(screen)-.5);
+ pixel=vec4(rgb,1.);
+}`);
+gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const loc=name=>gl.getUniformLocation(program,name);
+function draw(t){
+ for(const name of ['developer','wave','grain','lightAt'])gl.uniform1f(loc(name),P[name]);
+ gl.uniform1f(loc('t'),t);
+ gl.uniform3fv(loc('red'),P.safelight.match(/[a-f\d]{2}/gi).map(x=>parseInt(x,16)/255));
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ const type=document.getElementById('print');
+ document.getElementById('name').textContent=P.title;document.getElementById('sub').textContent=P.subtitle;
+ type.style.opacity=smooth(2.16,4.12,t);type.style.transform='translateY('+(25*(1-smooth(2.16,4.25,t)))+'px)';
+}
+window.__timelines = { main: { duration: 5.5, seek(t) {
+  time=Math.min(5.5,Math.max(0,Number(t)||0));
+  draw(time);
+} } };
+draw(0);
+window.ready=Promise.all([
+  fetch('./params.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+  document.fonts.load("64px NotoSansSC").catch(()=>[])
+]).then(([edits])=>{
+  P={...defaults,...edits};
+  draw(time);
+  window.__ready=true;
+});
+</script>
+<script>
+(function(){
+  function seekBridge(t){
+    if(window.__timelines && window.__timelines.main && typeof window.__timelines.main.seek==='function'){
+      window.__timelines.main.seek(t);
+    }
+  }
+  if(!window.renderAt) window.renderAt = seekBridge;
+  if(!window.__hfSeek) window.__hfSeek = seekBridge;
+})();
+</script>
+</body></html>

@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "compositionId": "b5-18-woodblock-wave-print",
+  "revision": 0,
+  "rootInstanceId": "dbb17618-d40e-5c33-87cd-25c89e6cf056",
+  "settings": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "duration": 5.5
+  },
+  "instances": {
+    "dbb17618-d40e-5c33-87cd-25c89e6cf056": {
+      "componentId": "b5-18-woodblock-wave-print-scene",
+      "values": {
+        "title": "惊涛拍岸",
+        "subtitle": "浮世绘卷·木刻套印",
+        "sealText": "焕影",
+        "paperBase": "#EFE2C7",
+        "prussianDark": "#143559",
+        "prussianMid": "#2A608F",
+        "prussianLight": "#5E93BA",
+        "vermilion": "#C93D29",
+        "foamCream": "#F7F0DE",
+        "sumiBlack": "#17191C",
+        "seed": 1831,
+        "duration": 5.5
+      },
+      "tracks": {},
+      "timing": {
+        "start": 0
+      }
+    }
+  }
+}
