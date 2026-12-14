@@ -25,7 +25,7 @@ function findTemplate(slug) {
 
 function isSameOrAncestor(candidate, target) {
   const rel = path.relative(candidate, target);
-  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+  return rel === '' || (rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel));
 }
 
 const rawArgs = process.argv.slice(2);

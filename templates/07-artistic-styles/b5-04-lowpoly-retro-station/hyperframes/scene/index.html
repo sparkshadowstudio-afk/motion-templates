@@ -722,8 +722,7 @@
   const recSq = document.getElementById('recSq');
 
   function applyParams() {
-    if (signKey() === initialSign) signCtx.putImageData(initialPixels, 0, 0);
-    else paintSign(signCtx, signTex.image.width, signTex.image.height);
+    paintSign(signCtx, signTex.image.width, signTex.image.height);
     signTex.needsUpdate = true;
     dateStamp.textContent = params.dateStamp;
     routeTag.textContent = `◀ ${params.prevStation} · [ ${params.stationName} ] · ${params.nextStation} ▶`;

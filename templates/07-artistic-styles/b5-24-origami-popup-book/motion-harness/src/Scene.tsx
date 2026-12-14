@@ -47,26 +47,29 @@ export const templateComponent = defineComponent({
         | null
         | undefined;
       if (!win) return;
-      let handledDirect = false;
+      let paramsHandled = false;
+      let seekHandled = false;
       try {
         if (typeof win.__applyParams === 'function') {
           win.__applyParams(nextParams);
-          handledDirect = true;
-        }
-        if (typeof win.__hfSeek === 'function') {
-          win.__hfSeek(nextTime);
-          handledDirect = true;
-        } else if (typeof win.renderAt === 'function') {
-          win.renderAt(nextTime);
-          handledDirect = true;
+          paramsHandled = true;
         }
       } catch {
-        handledDirect = false;
+        paramsHandled = false;
       }
-      if (!handledDirect) {
-        win.postMessage({ type: 'mh:params', params: nextParams }, '*');
-        win.postMessage({ type: 'mh:seek', time: nextTime }, '*');
+      try {
+        if (typeof win.__hfSeek === 'function') {
+          win.__hfSeek(nextTime);
+          seekHandled = true;
+        } else if (typeof win.renderAt === 'function') {
+          win.renderAt(nextTime);
+          seekHandled = true;
+        }
+      } catch {
+        seekHandled = false;
       }
+      if (!paramsHandled) win.postMessage({ type: 'mh:params', params: nextParams }, '*');
+      if (!seekHandled) win.postMessage({ type: 'mh:seek', time: nextTime }, '*');
     };
 
     useEffect(() => {

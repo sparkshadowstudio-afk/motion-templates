@@ -1043,18 +1043,9 @@
       g.fillText(plate, w / 2, h / 2 + 1);
     }
     const plateTex = makeCanvasTex(128, 48, paintPlate);
-    // Keep the pre-font-load V2 glyphs when restoring the original plate.
-    const originalPlate = plate;
-    const plateCtx = plateTex.image.getContext('2d');
-    const originalPixels = !isPatrol && plateCtx.getImageData(0, 0, 128, 48);
     function updatePlate(text) {
       plate = text;
-      if (originalPixels && plate === originalPlate) {
-        plateCtx.putImageData(originalPixels, 0, 0);
-        plateTex.needsUpdate = true;
-      } else {
-        repaintTexture(plateTex, paintPlate);
-      }
+      repaintTexture(plateTex, paintPlate);
     }
     const plateMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(0.68, 0.24),
